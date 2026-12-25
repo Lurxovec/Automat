@@ -159,6 +159,14 @@ let loaded = G.loadGame();
 assert.ok(loaded, 'starý save se nenačetl');
 for (let i = 0; i < 20 && !loaded.dead; i += 1) loaded = act(liveYear(G.ageUp(loaded)));
 
+/* --- Uprchlík dopadený v roce závěrečné zkoušky nesmí hru shodit --- */
+for (let i = 0; i < 300; i += 1) {
+  let g = { ...G.createCharacter(), age: 22, education: 'maturita', flags: ['uprchlik'] };
+  g = { ...g, school: { ...G.PRAZDNA_SKOLA, stage: 'vs', program: 'prava', year: 4, prospech: 80 } };
+  g = liveYear(G.ageUp(g));
+  if (g.vezeni) assert.equal(g.school.stage, 'zadna');
+}
+
 const q = (list, p) => [...list].sort((a, b) => a - b)[Math.floor(list.length * p)];
 const avg = (key) => Math.round(stats.ve40.reduce((s, x) => s + x[key], 0) / stats.ve40.length);
 console.log(`OK: ${LIVES} životů, ${G.EVENTS.length} událostí + ${G.MILESTONES.length} milníky, ${Object.keys(G.JOBS).length} povolání`);

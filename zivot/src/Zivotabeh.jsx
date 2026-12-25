@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Activity, ArrowLeft, Baby, Beer, BookOpen, Brain, Briefcase, Cake, CalendarPlus, Car, Castle, ChevronRight, Clock, Clover, Coins,
-  Dices, DoorOpen, Dumbbell, Flame, Flower2, Footprints, Gavel, Gift, GraduationCap, Heart, HeartPulse, Home, Landmark, Library, MapPin,
+  Activity, ArrowLeft, Baby, Beer, BookOpen, Brain, Briefcase, Cake, Car, Castle, ChevronDown, ChevronRight, Clock, Clover,
+  Dices, DoorOpen, Dumbbell, Flame, Flower2, Footprints, Gavel, Gift, GraduationCap, Heart, HeartPulse, Home, Landmark, Library, Lock,
   Menu, PartyPopper, Plus, RotateCcw, Save, ScrollText, Smile, Sparkles, Star, ThumbsUp, Ticket, TrendingUp, Users, Wallet, X,
 } from 'lucide-react';
 
@@ -14,13 +14,9 @@ const SAVE_VERSION = 3;
 const EVENT_CHANCE = 0.8;
 
 const COLORS = {
-  modra: '#11457e',
-  modraSvetla: '#2a659f',
-  cervena: '#d7141a',
-  cervenaTmava: '#9d0d12',
-  zelena: '#1b8a4b',
-  zluta: '#e3a008',
-  obloha: '#bcd9f2',
+  pozadi: '#0a0a0b', plocha: '#161618', plocha2: '#232327', linka: '#2a2a2e',
+  text: '#fafafa', starsi: '#b4b4bb', tlumeny: '#8e8e97',
+  zelena: '#4ade80', zelenaPlocha: '#12301f', zluta: '#facc15', cervena: '#ff7a73', cervenaPlocha: '#3a1a1a',
 };
 
 const FIRST_NAMES = {
@@ -3174,7 +3170,8 @@ function imprison(g, years) {
   if (next.job) next = endJob(next, `Zaměstnavatel (${JOBS[next.job.id].firma}) se s tebou rozloučil dopisem do cely.`);
   if (next.school.stage !== 'zadna') next = { ...next, school: { ...PRAZDNA_SKOLA } };
   if (next.housing !== 'vlastni') next = { ...next, housing: maRodice(next) ? 'rodice' : 'pokoj' };
-  next = { ...next, vezeni: { zbyva, celkem: zbyva, chovani: 40 }, flags: next.flags.filter((f) => f !== 'uprchlik') };
+  // Rozjednaná zkouška nebo přihláška ve vězení propadá
+  next = { ...next, pending: null, vezeni: { zbyva, celkem: zbyva, chovani: 40 }, flags: next.flags.filter((f) => f !== 'uprchlik') };
   return addLog(next, 'zlocin', `Trest odnětí svobody: ${yearsLabel(zbyva)}.`);
 }
 
@@ -3299,17 +3296,23 @@ function clearSave() {
    ===================================================================================== */
 
 const GLOBAL_CSS = `
-  html, body, #root { height: 100%; margin: 0; }
-  .zb-app { font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif; color-scheme: light; }
-  .zb-app button:focus-visible { outline: 3px solid ${COLORS.zluta}; outline-offset: 2px; }
+  html, body, #root { height: 100%; margin: 0; background: ${COLORS.pozadi}; }
+  .zb-app { font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; color-scheme: dark; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+  .zb-app button:focus-visible, .zb-app main:focus-visible { outline: 2px solid ${COLORS.text}; outline-offset: 2px; }
+  .zb-app main:focus-visible { outline-offset: -2px; }
   .zb-app [tabindex="-1"]:focus { outline: none; }
-  @keyframes zb-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .zb-app h1, .zb-app h2 { letter-spacing: -.02em; text-wrap: balance; }
+  .zb-app * { scrollbar-width: thin; scrollbar-color: ${COLORS.linka} transparent; }
+  .zb-app li:last-child, .zb-app .zb-row:last-child { border-bottom-color: transparent; }
+  @media (max-width: 389px) { .zb-stat { gap: 4px; font-size: 13px; } .zb-stat svg { display: none; } }
+  @keyframes zb-up { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes zb-fade { from { opacity: 0; } to { opacity: 1; } }
-  .zb-up { animation: zb-up .24s ease-out; }
-  .zb-fade { animation: zb-fade .18s ease-out; }
-  .zb-bar { transition: width .5s ease-out, background-color .3s; }
-  .zb-press { transition: transform .1s; }
-  .zb-press:active { transform: scale(.95); }
+  .zb-up { animation: zb-up .3s cubic-bezier(.2, .8, .2, 1); }
+  .zb-fade { animation: zb-fade .2s ease-out; }
+  .zb-bar { transition: width .6s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
+  .zb-press { transition: transform .12s, background-color .15s, opacity .15s; }
+  .zb-press:active:not(:disabled) { transform: scale(.96); }
+  @media (hover: hover) { .zb-press:hover:not(:disabled) { filter: brightness(1.12); } }
   @media (prefers-reduced-motion: reduce) { .zb-up, .zb-fade { animation: none; } .zb-bar, .zb-press { transition: none; } }
 `;
 
@@ -3335,8 +3338,8 @@ function Avatar({ gender, age, look, mood = 70, dead = false, size = 64 }) {
         <clipPath id={`${uid}f`}><ellipse cx="50" cy={face.cy} rx={face.rx} ry={face.ry} /></clipPath>
       </defs>
       <g clipPath={`url(#${uid}c)`}>
-        <rect width="100" height="100" fill={COLORS.obloha} />
-        <circle cx="80" cy="20" r="26" fill="#d8eafa" />
+        <rect width="100" height="100" fill="#34343c" />
+        <circle cx="80" cy="20" r="26" fill="#42424c" />
         {/* vlasy vzadu */}
         {long && stage === 'child' && (<g fill={hair}><ellipse cx="22" cy="58" rx="8" ry="13" /><ellipse cx="78" cy="58" rx="8" ry="13" /></g>)}
         {long && (stage === 'teen' || stage === 'adult') && (
@@ -3384,7 +3387,7 @@ function Avatar({ gender, age, look, mood = 70, dead = false, size = 64 }) {
         <path d={`M50 ${eyeY + 3} q2.4 4 -.6 4.6`} stroke="#000" strokeOpacity=".28" strokeWidth="1.5" fill="none" strokeLinecap="round" />
         {/* ústa */}
         {stage === 'baby' ? (
-          <g><ellipse cx="50" cy={mouthY} rx="7" ry="5" fill={COLORS.cervena} /><circle cx="50" cy={mouthY} r="2.6" fill="#fff" /></g>
+          <g><ellipse cx="50" cy={mouthY} rx="7" ry="5" fill="#e5484d" /><circle cx="50" cy={mouthY} r="2.6" fill="#fff" /></g>
         ) : (
           <path d={`M43 ${mouthY} Q50 ${mouthY + curve} 57 ${mouthY} ${mood > 80 ? 'Z' : ''}`} fill={mood > 80 ? '#fff' : 'none'} stroke="#8f2f2a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         )}
@@ -3392,7 +3395,7 @@ function Avatar({ gender, age, look, mood = 70, dead = false, size = 64 }) {
         {stage === 'baby' && <path d={`M50 ${top + 2} q-9 -3 -5 -9 q5 -5 8 0 q1 4 -4 4`} stroke={hair} strokeWidth="3" fill="none" strokeLinecap="round" />}
         {stage === 'child' && male && <path d={`M27 ${face.cy - 3} Q25 ${top - 7} 50 ${top - 6} Q75 ${top - 7} 73 ${face.cy - 3} Q69 ${top + 11} 50 ${top + 11} Q31 ${top + 11} 27 ${face.cy - 3} Z`} fill={hair} />}
         {stage === 'child' && !male && (
-          <g><path d={`M27 ${face.cy} Q24 ${top - 6} 50 ${top - 5} Q76 ${top - 6} 73 ${face.cy} Q68 ${top + 14} 50 ${top + 5} Q32 ${top + 14} 27 ${face.cy} Z`} fill={hair} /><circle cx="26" cy="47" r="3.5" fill={COLORS.cervena} /><circle cx="74" cy="47" r="3.5" fill={COLORS.cervena} /></g>
+          <g><path d={`M27 ${face.cy} Q24 ${top - 6} 50 ${top - 5} Q76 ${top - 6} 73 ${face.cy} Q68 ${top + 14} 50 ${top + 5} Q32 ${top + 14} 27 ${face.cy} Z`} fill={hair} /><circle cx="26" cy="47" r="3.5" fill="#e5484d" /><circle cx="74" cy="47" r="3.5" fill="#e5484d" /></g>
         )}
         {stage === 'teen' && male && <path d={`M29 ${face.cy - 1} Q24 ${top - 8} 46 ${top - 8} Q74 ${top - 12} 72 ${face.cy - 2} Q69 ${top + 13} 62 ${top + 9} Q44 ${top + 18} 36 ${top + 12} Q32 ${top + 18} 29 ${face.cy - 1} Z`} fill={hair} />}
         {stage === 'adult' && male && <path d={`M29 ${face.cy - 3} Q26 ${top - 5} 50 ${top - 6} Q74 ${top - 5} 71 ${face.cy - 3} Q69 ${top + 13} 64 ${top + 8} Q48 ${top + 10} 40 ${top + 6} Q31 ${top + 10} 29 ${face.cy - 3} Z`} fill={hair} />}
@@ -3410,57 +3413,55 @@ function Avatar({ gender, age, look, mood = 70, dead = false, size = 64 }) {
   );
 }
 
-// Silueta města: kopce, panelák, kostel a chalupy
+// Noční silueta města: kopce, paneláky, kostel a pár rozsvícených oken
 function Skyline({ className = '', style }) {
+  const lit = [3, 8, 14, 17, 23, 29, 34, 41, 47, 52, 58];
+  let n = 0;
+  const windows = (x, y, cols, rows) => Array.from({ length: cols * rows }, (_, i) => {
+    n += 1;
+    return <rect key={`${x}-${i}`} x={x + (i % cols) * 13} y={y + Math.floor(i / cols) * 14} width="6" height="7" fill={lit.includes(n) ? '#f7d488' : '#2b2b31'} />;
+  });
   return (
-    <svg viewBox="0 0 480 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className={className} style={style}>
-      <path d="M0 62 Q70 30 150 56 T310 46 T480 58 V90 H0 Z" fill="#fff" opacity=".08" />
-      <g fill="#fff" opacity=".14">
-        <path d="M18 90 V34 H72 V90 Z M78 90 V46 H122 V90 Z" />
-        <path d="M214 90 V46 L223 18 L232 46 V60 H268 V90 Z M221 18 h4 v-8 h-4 Z" />
-        <path d="M300 90 V64 L320 48 L340 64 V90 Z M346 90 V68 L364 54 L382 68 V90 Z" />
-        <path d="M410 90 V30 H424 V90 Z M430 90 V52 H474 V90 Z" />
+    <svg viewBox="0 0 480 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className={className} style={style}>
+      <path d="M0 96 Q80 52 170 84 T330 70 T480 90 V150 H0 Z" fill="#131316" />
+      <g fill="#1b1b1f">
+        <path d="M22 150 V54 H84 V150 Z M92 150 V74 H142 V150 Z" />
+        <path d="M206 150 V84 L218 40 L230 84 V104 H274 V150 Z M216.500 42 V28 h3 V42 Z" />
+        <path d="M296 150 V112 L318 92 L340 112 V150 Z M344 150 V116 L364 98 L384 116 V150 Z" />
+        <path d="M398 150 V46 H424 V150 Z M430 150 V78 H480 V150 Z" />
       </g>
-      <g fill={COLORS.modra} opacity=".55">
-        {[0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3].map((c) => <rect key={`${r}-${c}`} x={24 + c * 12} y={40 + r * 10} width="6" height="5" />))}
-        {[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => <rect key={`b${r}-${c}`} x={84 + c * 12} y={52 + r * 10} width="6" height="5" />))}
-      </g>
+      {windows(31, 64, 4, 6)}{windows(100, 84, 3, 5)}{windows(438, 88, 3, 4)}{windows(405, 56, 1, 6)}
+      <rect x="312" y="120" width="8" height="9" fill="#f7d488" /><rect x="360" y="123" width="8" height="9" fill="#2b2b31" />
     </svg>
   );
 }
 
 function Header({ game, onMenu }) {
+  const role = game.vezeni ? `Ve vězení, zbývá ${yearsLabel(game.vezeni.zbyva)}` : game.job ? jobTitle(game) : game.pension > 0 ? tvar(game, 'Důchodce', 'Důchodkyně')
+    : game.school.stage === 'vs' ? tvar(game, 'Student VŠ', 'Studentka VŠ') : game.school.stage === 'ss' ? tvar(game, 'Středoškolák', 'Středoškolačka') : game.school.stage === 'zs' ? tvar(game, 'Školák', 'Školačka') : game.age < 6 ? 'Předškolní věk' : 'Bez práce';
   return (
-    <header className="relative overflow-hidden text-white" style={{ background: COLORS.modra, flex: 'none' }}>
-      <Skyline className="absolute inset-x-0 bottom-0 w-full h-full" />
-      <div className="relative flex items-center gap-3 px-4 py-3">
-        <div className="rounded-full border-4 border-white" style={{ flex: 'none' }}>
-          <Avatar gender={game.gender} age={game.age} look={game.look} mood={game.stats.stesti} dead={Boolean(game.dead)} size={64} />
-        </div>
+    <header className="px-5 pt-4 pb-4" style={{ flex: 'none', borderBottom: `1px solid ${COLORS.linka}` }}>
+      <div className="flex items-center gap-3">
+        <Avatar gender={game.gender} age={game.age} look={game.look} mood={game.stats.stesti} dead={Boolean(game.dead)} size={52} />
         <div className="flex-1 min-w-0">
-          <h1 className="text-lg font-extrabold leading-tight break-words m-0">{fullName(game)}</h1>
-          <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium m-0">
-            <span>{yearsLabel(game.age)}</span>
-            {(game.job || (game.pension > 0 && !game.vezeni)) && <span>{game.job ? jobTitle(game) : 'v důchodu'}</span>}
-            {game.vezeni && <span>ve vězení, zbývá {yearsLabel(game.vezeni.zbyva)}</span>}
-            <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden="true" />{game.city.name}</span>
-          </p>
-          <p className="inline-flex items-center gap-1 mt-1 mb-0 px-2 rounded-full bg-white text-base font-extrabold" style={{ color: game.money < 0 ? COLORS.cervena : COLORS.zelena }}>
-            <Wallet size={15} aria-hidden="true" />{formatKc(game.money)}
-          </p>
+          <h1 className="text-lg font-semibold leading-tight break-words m-0">{fullName(game)}</h1>
+          <p className="text-sm m-0 text-zinc-400">{role}, {game.city.name}</p>
         </div>
-        <button type="button" onClick={onMenu} aria-label="Otevřít menu" className="zb-press w-11 h-11 rounded-full flex items-center justify-center text-white self-start" style={{ background: COLORS.modraSvetla, flex: 'none' }}>
-          <Menu size={22} />
+        <button type="button" onClick={onMenu} aria-label="Otevřít menu" className="zb-press w-11 h-11 rounded-full flex items-center justify-center" style={{ background: COLORS.plocha, flex: 'none' }}>
+          <Menu size={20} />
         </button>
+      </div>
+      <div className="flex items-end justify-between gap-4 mt-4">
+        <p className="m-0 min-w-0"><span className="block text-sm text-zinc-400">Na účtu</span><span className="block text-2xl font-semibold leading-tight" style={{ color: game.money < 0 ? COLORS.cervena : game.money > 0 ? COLORS.zelena : COLORS.text, letterSpacing: '-.02em' }}>{formatKc(game.money)}</span></p>
+        <p className="m-0 text-right" style={{ flex: 'none' }}><span className="block text-sm text-zinc-400">Věk</span><span className="block text-2xl font-semibold leading-tight" style={{ letterSpacing: '-.02em' }}>{yearsLabel(game.age)}</span></p>
       </div>
     </header>
   );
 }
 
 const LOG_ICONS = {
-  narozeni: { icon: Baby, color: COLORS.cervena }, rodina: { icon: Heart, color: '#c2255c' }, skola: { icon: GraduationCap, color: COLORS.modra },
-  prace: { icon: Briefcase, color: '#7a4a1e' }, laska: { icon: Heart, color: COLORS.cervena }, majetek: { icon: Home, color: '#7a4a1e' }, aktivita: { icon: Dumbbell, color: COLORS.modra },
-  zdravi: { icon: HeartPulse, color: COLORS.cervena }, loterie: { icon: Clover, color: COLORS.zelena }, zlocin: { icon: Gavel, color: '#44403c' }, penize: { icon: Coins, color: COLORS.zelena }, udalost: { icon: Star, color: '#b7791f' }, klid: { icon: Cake, color: '#78716c' }, smrt: { icon: Activity, color: '#1c1917' },
+  narozeni: Baby, rodina: Users, skola: GraduationCap, prace: Briefcase, laska: Heart, majetek: Home, aktivita: Dumbbell, zdravi: HeartPulse,
+  loterie: Clover, zlocin: Gavel, penize: Wallet, udalost: Star, klid: Cake, smrt: Activity,
 };
 
 function Journal({ log }) {
@@ -3477,42 +3478,54 @@ function Journal({ log }) {
   }, [count]);
 
   return (
-    <main ref={ref} tabIndex={0} aria-label="Deník života" className="flex-1 min-h-0 overflow-y-auto bg-white px-4 pt-3 pb-6">
-      {log.map((block) => (
-        <section key={block.age} className="mb-4">
-          <h2 className="text-lg font-extrabold m-0 mb-1 pb-1 border-b-2 border-stone-200" style={{ color: COLORS.modra }}>Věk {block.age}</h2>
-          <ul className="list-none m-0 p-0">
-            {block.items.map((item, i) => {
-              const { icon: Icon, color } = LOG_ICONS[item.kind] || LOG_ICONS.klid;
-              return (
-                <li key={i} className="flex gap-2 py-1 text-base leading-snug text-stone-800">
-                  <Icon size={17} aria-hidden="true" style={{ color, flex: 'none', marginTop: 2 }} />
-                  <span className="min-w-0 break-words">{item.text}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+    <main ref={ref} tabIndex={0} aria-label="Deník života" className="flex-1 min-h-0 overflow-y-auto px-5 pt-5 pb-4">
+      {log.map((block, index) => {
+        const current = index === log.length - 1;
+        return (
+          <section key={block.age} className="grid gap-x-3 pb-6" style={{ gridTemplateColumns: '44px minmax(0, 1fr)' }}>
+            <h2 className="m-0 font-semibold leading-none" style={{ color: current ? COLORS.text : COLORS.tlumeny }}><span className="block font-normal mb-1" style={{ fontSize: 13, letterSpacing: 0, color: COLORS.tlumeny }}>Věk </span><span className="text-2xl leading-none">{block.age}</span></h2>
+            <ul className="list-none m-0 p-0">
+              {block.items.map((item, i) => {
+                const Icon = LOG_ICONS[item.kind] || Cake;
+                return (
+                  <li key={i} className="flex gap-3 pb-2 text-base leading-snug" style={{ color: current ? COLORS.text : COLORS.starsi }}>
+                    <Icon size={16} aria-hidden="true" style={{ color: COLORS.tlumeny, flex: 'none', marginTop: 3 }} />
+                    <span className="min-w-0 break-words">{item.text}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
     </main>
   );
 }
 
-function Bar({ value, label, height = 10 }) {
+function Bar({ value, label, height = 6 }) {
   return (
-    <div role="progressbar" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} className="w-full rounded-full bg-stone-200 overflow-hidden" style={{ height }}>
-      <div className="zb-bar h-full rounded-full" style={{ width: `${value}%`, background: statColor(value) }} />
-    </div>
+    <span role="progressbar" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} className="block w-full rounded-full overflow-hidden" style={{ height, background: COLORS.linka }}>
+      <span className="zb-bar block h-full rounded-full" style={{ width: `${value}%`, background: statColor(value) }} />
+    </span>
   );
 }
 
 function StatsPanel({ stats }) {
+  const previous = useRef(stats);
+  const [delta, setDelta] = useState({});
+  useEffect(() => {
+    const change = Object.fromEntries(STATS.map(({ key }) => [key, Math.round(stats[key] - previous.current[key])]));
+    if (Object.values(change).some(Boolean)) setDelta(change);
+    previous.current = stats;
+  }, [stats]);
   return (
-    <section aria-label="Statistiky" className="grid grid-cols-2 gap-x-4 gap-y-2 px-4 pt-3 pb-5 bg-stone-50 border-t border-stone-200" style={{ flex: 'none' }}>
+    <section aria-label="Statistiky" className="grid grid-cols-2 gap-x-6 gap-y-3 px-5 pt-4 pb-4" style={{ flex: 'none', borderTop: `1px solid ${COLORS.linka}` }}>
       {STATS.map(({ key, label, icon: Icon }) => (
         <div key={key} className="min-w-0">
-          <div className="flex items-center gap-1 text-sm font-bold text-stone-800 mb-1">
-            <Icon size={16} aria-hidden="true" /><span className="flex-1">{label}</span><span>{Math.round(stats[key])} %</span>
+          <div className="zb-stat flex items-center gap-2 text-sm mb-2 leading-none whitespace-nowrap">
+            <Icon size={15} aria-hidden="true" style={{ color: COLORS.tlumeny, flex: 'none' }} /><span className="flex-1 text-zinc-300">{label}</span>
+            {delta[key] ? <span className="font-medium" style={{ color: delta[key] > 0 ? COLORS.zelena : COLORS.cervena, fontSize: 13 }}>{delta[key] > 0 ? '+' : '−'}{Math.abs(delta[key])}</span> : null}
+            <span className="font-semibold">{Math.round(stats[key])} %</span>
           </div>
           <Bar value={stats[key]} label={label} />
         </div>
@@ -3523,20 +3536,20 @@ function StatsPanel({ stats }) {
 
 function NavButton({ icon: Icon, label, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="zb-press flex flex-col items-center justify-center gap-1 py-2 font-bold text-white min-w-0" style={{ minHeight: 60, fontSize: 13, lineHeight: 1.1 }}>
-      <Icon size={22} aria-hidden="true" /><span>{label}</span>
+    <button type="button" onClick={onClick} className="zb-press flex flex-col items-center justify-center gap-1 font-medium text-zinc-300 min-w-0" style={{ height: 64, fontSize: 13, lineHeight: 1.1 }}>
+      <Icon size={21} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>
     </button>
   );
 }
 
 function BottomNav({ onOpen, onAge, disabled }) {
   return (
-    <nav aria-label="Hlavní ovládání" className="relative grid grid-cols-5 items-center px-1" style={{ background: COLORS.modra, flex: 'none' }}>
+    <nav aria-label="Hlavní ovládání" className="grid items-center mx-3 mb-3 px-1 rounded-3xl" style={{ gridTemplateColumns: '1fr 1fr 80px 1fr 1fr', background: COLORS.plocha, flex: 'none' }}>
       <NavButton icon={GraduationCap} label="Škola / Práce" onClick={() => onOpen('skola')} />
       <NavButton icon={Home} label="Majetek" onClick={() => onOpen('majetek')} />
       <div className="flex justify-center">
-        <button type="button" id="plus-rok" onClick={onAge} disabled={disabled} aria-label="Zestárnout o jeden rok" className="zb-press absolute flex flex-col items-center justify-center rounded-full text-white border-4 border-white shadow-lg disabled:opacity-60" style={{ width: 80, height: 80, bottom: 8, background: COLORS.cervena, boxShadow: `0 5px 0 ${COLORS.cervenaTmava}` }}>
-          <Plus size={26} strokeWidth={3.5} aria-hidden="true" /><span className="text-sm font-extrabold leading-none">1 ROK</span>
+        <button type="button" id="plus-rok" onClick={onAge} disabled={disabled} aria-label="Zestárnout o jeden rok" className="zb-press flex flex-col items-center justify-center rounded-full disabled:opacity-60" style={{ width: 68, height: 68, margin: '-8px 0', flex: 'none', background: COLORS.text, color: COLORS.pozadi, boxShadow: `0 0 0 6px ${COLORS.pozadi}` }}>
+          <Plus size={24} strokeWidth={2.6} aria-hidden="true" /><span className="font-semibold leading-none" style={{ fontSize: 13 }}>1 ROK</span>
         </button>
       </div>
       <NavButton icon={Users} label="Vztahy" onClick={() => onOpen('vztahy')} />
@@ -3572,12 +3585,12 @@ function Dialog({ title, onClose, children, bottom = false }) {
   }, []);
 
   return (
-    <div className={`zb-fade absolute inset-0 z-20 flex justify-center ${bottom ? 'items-end' : 'items-center p-4'}`} style={{ background: 'rgba(12, 32, 56, .62)' }} onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={`zb-up w-full bg-white overflow-hidden flex flex-col shadow-2xl ${bottom ? 'rounded-t-3xl' : 'rounded-3xl'}`} style={{ maxHeight: bottom ? '82%' : '100%' }}>
+    <div className={`zb-fade absolute inset-0 z-20 flex justify-center ${bottom ? 'items-end' : 'items-center p-4'}`} style={{ background: 'rgba(0, 0, 0, .66)' }} onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={`zb-up w-full overflow-hidden flex flex-col ${bottom ? 'rounded-t-3xl' : 'rounded-3xl'}`} style={{ background: COLORS.plocha, maxHeight: bottom ? '88%' : '100%' }}>
         {onClose && (
-          <div className="flex items-center justify-between pl-5 pr-2 pt-2" style={{ flex: 'none' }}>
-            <h2 className="text-xl font-extrabold m-0" style={{ color: COLORS.modra }}>{title}</h2>
-            <button type="button" onClick={onClose} aria-label="Zavřít" className="w-11 h-11 flex items-center justify-center rounded-full text-stone-600"><X size={22} /></button>
+          <div className="flex items-center justify-between pl-5 pr-3 pt-4 pb-2" style={{ flex: 'none' }}>
+            <h2 className="text-2xl font-semibold m-0">{title}</h2>
+            <button type="button" onClick={onClose} aria-label="Zavřít" className="zb-press w-11 h-11 flex items-center justify-center rounded-full" style={{ background: COLORS.plocha2 }}><X size={20} /></button>
           </div>
         )}
         <div className="overflow-y-auto min-h-0">{children}</div>
@@ -3586,9 +3599,12 @@ function Dialog({ title, onClose, children, bottom = false }) {
   );
 }
 
-function PrimaryButton({ children, onClick, tone = 'modra' }) {
+function PrimaryButton({ children, onClick, tone = 'hlavni' }) {
+  const styles = {
+    hlavni: { background: COLORS.text, color: COLORS.pozadi }, vedlejsi: { background: COLORS.plocha2, color: COLORS.text }, nebezpeci: { background: COLORS.cervenaPlocha, color: COLORS.cervena },
+  };
   return (
-    <button type="button" onClick={onClick} className="zb-press w-full rounded-2xl px-4 py-3 text-base font-extrabold text-white flex items-center justify-center gap-2" style={{ background: COLORS[tone], minHeight: 48 }}>
+    <button type="button" onClick={onClick} className="zb-press w-full rounded-2xl px-4 py-3 text-base font-semibold flex items-center justify-center gap-2" style={{ ...styles[tone], minHeight: 52 }}>
       {children}
     </button>
   );
@@ -3596,8 +3612,8 @@ function PrimaryButton({ children, onClick, tone = 'modra' }) {
 
 function ChoiceButton({ children, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="zb-press w-full rounded-2xl px-4 py-3 text-base font-bold text-left border-2 bg-white flex items-center justify-between gap-2" style={{ borderColor: COLORS.modra, color: COLORS.modra, minHeight: 48 }}>
-      <span className="min-w-0">{children}</span><ChevronRight size={18} aria-hidden="true" style={{ flex: 'none' }} />
+    <button type="button" onClick={onClick} className="zb-press w-full rounded-2xl px-4 py-3 text-base font-medium text-left flex items-center justify-between gap-3" style={{ background: COLORS.plocha2, minHeight: 56 }}>
+      <span className="min-w-0">{children}</span><ChevronRight size={18} aria-hidden="true" style={{ flex: 'none', color: COLORS.tlumeny }} />
     </button>
   );
 }
@@ -3606,20 +3622,17 @@ function EventModal({ game, onChoose, onClose }) {
   const event = getEvent(game.pending.eventId);
   const { result } = game.pending;
   return (
-    <Dialog title={event.title} key={result ? 'vysledek' : 'volba'}>
-      <div className="relative overflow-hidden px-5 py-4 text-white" style={{ background: result ? COLORS.modra : COLORS.cervena }}>
-        <Skyline className="absolute inset-x-0 bottom-0 w-full h-full" />
-        <p className="relative m-0 text-sm font-bold">{result ? `Tvoje volba: ${result.choice}` : event.stitek || `Věk ${game.age}`}</p>
-        <h2 className="relative m-0 text-2xl font-extrabold leading-tight">{event.title}</h2>
-      </div>
-      <div className="p-5">
-        <p className="m-0 mb-4 text-lg leading-snug text-stone-800">{result ? result.text : fill(event.text, game)}</p>
+    <Dialog title={event.title} key={result ? 'vysledek' : 'volba'} bottom>
+      <div className="px-5 pt-7 pb-5">
+        <p className="m-0 mb-2 text-sm text-zinc-400">{result ? result.choice : event.stitek || `Věk ${game.age}`}</p>
+        <h2 className="m-0 mb-3 text-3xl font-semibold leading-tight">{event.title}</h2>
+        <p className="m-0 mb-6 text-lg leading-snug text-zinc-300">{result ? result.text : fill(event.text, game)}</p>
         {result ? (
           <div>
             {result.changes.length > 0 && (
-              <ul className="list-none flex flex-wrap gap-2 m-0 mb-5 p-0">
+              <ul className="list-none flex flex-wrap gap-2 m-0 mb-6 p-0">
                 {result.changes.map((c) => (
-                  <li key={c.label} className="rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: c.delta > 0 ? COLORS.zelena : COLORS.cervena }}>
+                  <li key={c.label} className="rounded-full px-3 py-1 text-sm font-medium" style={{ background: c.delta > 0 ? COLORS.zelenaPlocha : COLORS.cervenaPlocha, color: c.delta > 0 ? COLORS.zelena : COLORS.cervena }}>
                     {c.label} {c.delta > 0 ? '+' : '−'}{c.money ? formatKc(Math.abs(c.delta)) : `${Math.abs(Math.round(c.delta))}${c.percent ? ' %' : ''}`}
                   </li>
                 ))}
@@ -3639,8 +3652,8 @@ function EventModal({ game, onChoose, onClose }) {
 
 function InfoRow({ label, children }) {
   return (
-    <div className="flex justify-between gap-4 py-2 border-b border-stone-200 text-base">
-      <span className="text-stone-600">{label}</span><span className="font-bold text-stone-900 text-right">{children}</span>
+    <div className="zb-row flex justify-between gap-4 py-3 border-b border-zinc-800 text-base leading-snug">
+      <span className="text-zinc-400">{label}</span><span className="font-medium text-right">{children}</span>
     </div>
   );
 }
@@ -3650,9 +3663,9 @@ function ActionList({ actions, onAction }) {
   return (
     <div className="flex flex-col gap-2">
       {Object.entries(actions).map(([key, a]) => (
-        <button key={key} type="button" onClick={() => onAction(key)} className="zb-press flex items-center gap-3 w-full text-left rounded-2xl border-2 border-stone-200 bg-white px-4 py-3">
-          <a.icon size={24} aria-hidden="true" style={{ color: COLORS.modra, flex: 'none' }} />
-          <span className="min-w-0"><span className="block font-extrabold text-stone-900">{a.label}</span><span className="block text-sm text-stone-600">{a.hint}</span></span>
+        <button key={key} type="button" onClick={() => onAction(key)} className="zb-press flex items-center gap-4 w-full text-left rounded-2xl px-4 py-3" style={{ background: COLORS.plocha2 }}>
+          <a.icon size={24} aria-hidden="true" style={{ color: COLORS.tlumeny, flex: 'none' }} />
+          <span className="min-w-0"><span className="block font-semibold">{a.label}</span><span className="block text-sm text-zinc-400">{a.hint}</span></span>
         </button>
       ))}
     </div>
@@ -3662,31 +3675,47 @@ function ActionList({ actions, onAction }) {
 // Řádek nabídky (práce, obor, bydlení). Nedostupná položka rovnou říká proč.
 function OfferRow({ title, detail, price, blocker, action, onClick }) {
   return (
-    <li className="flex items-center gap-3 py-3 border-b border-stone-200">
-      <div className="flex-1 min-w-0">
-        <p className="m-0 font-extrabold text-stone-900 leading-tight">{title}</p>
-        {detail && <p className="m-0 text-sm text-stone-600">{detail}</p>}
-        {price && <p className="m-0 text-sm font-bold" style={{ color: COLORS.zelena }}>{price}</p>}
-        {blocker && <p className="m-0 text-sm font-bold" style={{ color: COLORS.cervena }}>{blocker}</p>}
+    <li className="flex items-center gap-3 py-3 border-b border-zinc-800">
+      <div className="flex-1 min-w-0" style={{ opacity: blocker ? 0.75 : 1 }}>
+        <p className="m-0 font-semibold leading-tight">{title}</p>
+        {detail && <p className="m-0 mt-1 text-sm text-zinc-400">{detail}</p>}
+        {price && <p className="m-0 mt-1 text-sm font-medium">{price}</p>}
+        {blocker && <p className="m-0 mt-1 text-sm flex items-center gap-1" style={{ color: COLORS.zluta }}><Lock size={13} aria-hidden="true" style={{ flex: 'none' }} />{blocker}</p>}
       </div>
-      {!blocker && (
-        <button type="button" onClick={onClick} aria-label={`${action}: ${title}`} className="zb-press rounded-xl px-3 text-sm font-extrabold text-white" style={{ background: COLORS.modra, minHeight: 44, flex: 'none' }}>{action}</button>
-      )}
+      {!blocker && <SmallButton onClick={onClick} label={`${action}: ${title}`}>{action}</SmallButton>}
     </li>
+  );
+}
+
+// Dostupné nabídky nahoře, zamčené schované pod jedním tlačítkem
+function OfferList({ offers }) {
+  const [showLocked, setShowLocked] = useState(false);
+  const open = offers.filter((o) => !o.blocker);
+  const locked = offers.filter((o) => o.blocker);
+  return (
+    <div>
+      {open.length > 0 && <ul className="list-none m-0 p-0">{open.map((o) => <OfferRow key={o.id} {...o} />)}</ul>}
+      {locked.length > 0 && (
+        <button type="button" aria-expanded={showLocked} onClick={() => setShowLocked(!showLocked)} className="zb-press w-full flex items-center justify-between text-sm text-zinc-400" style={{ minHeight: 44 }}>
+          <span>{showLocked ? 'Skrýt' : 'Zobrazit'} nedostupné ({locked.length})</span><ChevronDown size={18} aria-hidden="true" style={{ transform: showLocked ? 'rotate(180deg)' : 'none' }} />
+        </button>
+      )}
+      {showLocked && <ul className="list-none m-0 p-0">{locked.map((o) => <OfferRow key={o.id} {...o} />)}</ul>}
+    </div>
   );
 }
 
 function ConfirmButton({ label, question, yes, onConfirm }) {
   const [confirming, setConfirming] = useState(false);
   if (!confirming) {
-    return <button type="button" onClick={() => setConfirming(true)} className="w-full py-3 mt-2 font-bold underline" style={{ color: COLORS.cervena }}>{label}</button>;
+    return <button type="button" onClick={() => setConfirming(true)} className="w-full py-3 mt-3 text-base font-medium" style={{ color: COLORS.cervena }}>{label}</button>;
   }
   return (
-    <div className="rounded-2xl p-4 mt-3" style={{ background: '#fde8e8' }}>
-      <p className="m-0 mb-3 font-bold">{question}</p>
+    <div className="rounded-2xl p-4 mt-3" style={{ background: COLORS.plocha2 }}>
+      <p className="m-0 mb-3 font-medium">{question}</p>
       <div className="grid grid-cols-2 gap-2">
-        <PrimaryButton onClick={() => setConfirming(false)}>Zpět</PrimaryButton>
-        <PrimaryButton tone="cervena" onClick={onConfirm}>{yes}</PrimaryButton>
+        <PrimaryButton tone="vedlejsi" onClick={() => setConfirming(false)}>Zpět</PrimaryButton>
+        <PrimaryButton tone="nebezpeci" onClick={onConfirm}>{yes}</PrimaryButton>
       </div>
     </div>
   );
@@ -3709,12 +3738,12 @@ function SchoolTab({ game, on }) {
           <InfoRow label="Škola">{school.stage === 'zs' ? 'Základní škola' : getProgram(school.program).label}</InfoRow>
           <InfoRow label={school.stage === 'zs' ? 'Třída' : 'Ročník'}>{school.year === 0 ? 'nastupuješ v září' : `${school.year}. ${school.stage === 'zs' ? 'třída' : 'ročník'}`}</InfoRow>
           <div className="py-3">
-            <div className="flex justify-between text-base mb-1"><span className="text-stone-600">Prospěch</span><span className="font-bold">průměr {formatGrade(school.prospech)}</span></div>
+            <div className="flex justify-between text-base mb-1"><span className="text-zinc-400">Prospěch</span><span className="font-medium">průměr {formatGrade(school.prospech)}</span></div>
             <Bar value={school.prospech} label="Prospěch" />
           </div>
-          <h3 className="text-base font-extrabold mt-2 mb-2">Jak letos přistoupíš ke škole?</h3>
+          <h3 className="text-base font-semibold mt-2 mb-2">Jak letos přistoupíš ke škole?</h3>
           {chosen
-            ? <p className="m-0 rounded-2xl bg-stone-100 p-4 text-base">Pro tento rok už máš vybráno: <strong>{chosen.label.toLowerCase()}</strong>. Další volba přijde s novým školním rokem.</p>
+            ? <p className="m-0 rounded-2xl bg-zinc-800 p-4 text-base">Pro tento rok už máš vybráno: <strong>{chosen.label.toLowerCase()}</strong>. Další volba přijde s novým školním rokem.</p>
             : <ActionList actions={actions} onAction={on.school} />}
           {school.stage !== 'zs' && <ConfirmButton label="Ukončit školu" question="Opravdu ukončit školu bez závěrečné zkoušky?" yes="Ukončit" onConfirm={on.dropOut} />}
         </div>
@@ -3722,15 +3751,13 @@ function SchoolTab({ game, on }) {
       {!inSchool && game.age < 6 && <p className="text-base">Do školy nastoupíš v šesti letech. Zatím si užívej, že nejtěžší úkol dne je oběd.</p>}
       {canReturnToSchool(game) && <div className="mt-4"><PrimaryButton onClick={on.returnToSchool}><GraduationCap size={20} aria-hidden="true" />Podat přihlášku na střední</PrimaryButton></div>}
       {canExtend(game) && <div className="mt-4"><PrimaryButton onClick={on.extend}><GraduationCap size={20} aria-hidden="true" />Nástavba s maturitou (2 roky)</PrimaryButton></div>}
-      {!inSchool && pracuje(game) && (canExtend(game) || canReturnToSchool(game) || showVs) && <p className="m-0 mt-3 text-sm text-stone-600">Studium je denní. Nástupem do školy skončíš v práci, brigáda ti zůstane.</p>}
+      {!inSchool && pracuje(game) && (canExtend(game) || canReturnToSchool(game) || showVs) && <p className="m-0 mt-3 text-sm text-zinc-400">Studium je denní. Nástupem do školy skončíš v práci, brigáda ti zůstane.</p>}
       {showVs && (
         <div>
-          <h3 className="text-base font-extrabold mt-4 mb-0">Vysoké školy</h3>
-          <ul className="list-none m-0 p-0">
-            {Object.entries(VS_PROGRAMS).map(([key, p]) => (
-              <OfferRow key={key} title={p.label} detail={`${yearsLabel(p.years)}, titul ${p.title}, doporučená inteligence ${p.minInt} %`} blocker={fill(vsBlocker(game, key), game)} action="Přihláška" onClick={() => on.university(key)} />
-            ))}
-          </ul>
+          <h3 className="text-base font-semibold mt-4 mb-0">Vysoké školy</h3>
+          <OfferList offers={Object.entries(VS_PROGRAMS).map(([key, p]) => ({
+            id: key, title: p.label, detail: `${yearsLabel(p.years)}, titul ${p.title}, doporučená inteligence ${p.minInt} %`, blocker: fill(vsBlocker(game, key), game), action: 'Přihláška', onClick: () => on.university(key),
+          }))} />
         </div>
       )}
     </div>
@@ -3739,8 +3766,7 @@ function SchoolTab({ game, on }) {
 
 function WorkTab({ game, on }) {
   const { job } = game;
-  const offers = Object.keys(JOBS).filter((id) => !job || job.id !== id).map((id) => ({ id, blocker: jobBlocker(game, id) }));
-  const sorted = [...offers.filter((o) => !o.blocker), ...offers.filter((o) => o.blocker)];
+  const offers = Object.keys(JOBS).filter((id) => !job || job.id !== id).map((id) => ({ id, blocker: jobBlocker(game, id) })).sort((a, b) => JOBS[b.id].plat - JOBS[a.id].plat);
   return (
     <div>
       {game.pension > 0 && <InfoRow label="Důchod">{formatKc(game.pension)} měsíčně</InfoRow>}
@@ -3752,18 +3778,18 @@ function WorkTab({ game, on }) {
           <InfoRow label="Čistá mzda">{formatKc(monthlyNet(game))} měsíčně</InfoRow>
           <InfoRow label="Odpracováno">{job.roky ? yearsLabel(job.roky) : 'méně než rok'}</InfoRow>
           <div className="py-3">
-            <div className="flex justify-between text-base mb-1"><span className="text-stone-600">Pracovní výkon</span><span className="font-bold">{Math.round(job.vykon)} %</span></div>
+            <div className="flex justify-between text-base mb-1"><span className="text-zinc-400">Pracovní výkon</span><span className="font-medium">{Math.round(job.vykon)} %</span></div>
             <Bar value={job.vykon} label="Pracovní výkon" />
           </div>
-          <h3 className="text-base font-extrabold mt-2 mb-2">Jak letos přistoupíš k práci?</h3>
+          <h3 className="text-base font-semibold mt-2 mb-2">Jak letos přistoupíš k práci?</h3>
           {job.approach
-            ? <p className="m-0 rounded-2xl bg-stone-100 p-4 text-base">Pro tento rok už máš vybráno: <strong>{WORK_ACTIONS[job.approach].label.toLowerCase()}</strong>.</p>
+            ? <p className="m-0 rounded-2xl bg-zinc-800 p-4 text-base">Pro tento rok už máš vybráno: <strong>{WORK_ACTIONS[job.approach].label.toLowerCase()}</strong>.</p>
             : <ActionList actions={WORK_ACTIONS} onAction={on.work} />}
           {canBePromoted(game) && (
             <div className="mt-3">
               {game.yearly.povyseni
-                ? <p className="m-0 text-sm text-stone-600">O povýšení už letos padlo slovo. Zkus to zase za rok.</p>
-                : <PrimaryButton onClick={on.promotion}><TrendingUp size={20} aria-hidden="true" />Říct si o povýšení</PrimaryButton>}
+                ? <p className="m-0 text-sm text-zinc-400">O povýšení už letos padlo slovo. Zkus to zase za rok.</p>
+                : <PrimaryButton tone="vedlejsi" onClick={on.promotion}><TrendingUp size={20} aria-hidden="true" />Říct si o povýšení</PrimaryButton>}
             </div>
           )}
           <ConfirmButton label="Dát výpověď" question="Opravdu odejít z práce?" yes="Odejít" onConfirm={on.quit} />
@@ -3772,12 +3798,10 @@ function WorkTab({ game, on }) {
       {game.age < 15 && <p className="text-base">Na první brigádu můžeš od patnácti let.</p>}
       {game.age >= 15 && game.age < RETIREMENT_AGE && (
         <div>
-          <h3 className="text-base font-extrabold mt-4 mb-0">{job ? 'Jiné nabídky práce' : 'Nabídky práce'}</h3>
-          <ul className="list-none m-0 p-0">
-            {sorted.map(({ id, blocker }) => (
-              <OfferRow key={id} title={JOBS[id].zebricek[0][game.gender === 'm' ? 0 : 1]} detail={`${JOBS[id].firma}${JOBS[id].brigada ? ', jde i při škole' : ''}`} price={`${formatKc(JOBS[id].plat)} hrubého`} blocker={blocker} action="Pohovor" onClick={() => on.interview(id)} />
-            ))}
-          </ul>
+          <h3 className="text-base font-semibold mt-4 mb-0">{job ? 'Jiné nabídky práce' : 'Nabídky práce'}</h3>
+          <OfferList offers={offers.map(({ id, blocker }) => ({
+            id, blocker, title: JOBS[id].zebricek[0][game.gender === 'm' ? 0 : 1], detail: `${JOBS[id].firma}${JOBS[id].brigada ? ', jde i při škole' : ''}`, price: `${formatKc(JOBS[id].plat)} hrubého`, action: 'Pohovor', onClick: () => on.interview(id),
+          }))} />
         </div>
       )}
     </div>
@@ -3797,7 +3821,7 @@ function SchoolSheet({ game, onClose, on }) {
 }
 
 function SectionTitle({ children }) {
-  return <h3 className="text-base font-extrabold mt-5 mb-0" style={{ color: COLORS.modra }}>{children}</h3>;
+  return <h3 className="text-lg font-semibold mt-7 mb-1">{children}</h3>;
 }
 
 const PARTNER_STATUS = {
@@ -3810,8 +3834,8 @@ function PersonLine({ person, status }) {
     <span className="flex items-center gap-3 w-full">
       <Avatar gender={person.gender} age={person.age} look={person.look} mood={person.relation} dead={!person.alive} size={56} />
       <span className="block flex-1 min-w-0 text-left">
-        <span className="block font-extrabold text-stone-900">{person.firstName} {person.lastName}</span>
-        <span className="block mb-1 text-sm text-stone-600">{status}, {person.alive ? `${yearsLabel(person.age)}${work ? `, ${work}` : ''}` : `${tvar(person, 'zesnul', 'zesnula')} ve věku ${yearsGen(person.age)}`}</span>
+        <span className="block font-semibold">{person.firstName} {person.lastName}</span>
+        <span className="block mb-1 text-sm text-zinc-400">{status}, {person.alive ? `${yearsLabel(person.age)}${work ? `, ${work}` : ''}` : `${tvar(person, 'zesnul', 'zesnula')} ve věku ${yearsGen(person.age)}`}</span>
         {person.alive && <Bar value={person.relation} label={`Vztah: ${person.firstName}`} height={8} />}
       </span>
     </span>
@@ -3825,7 +3849,7 @@ function PersonView({ game, person, on, onBack }) {
   const isPartner = person.role === 'partner';
   return (
     <div>
-      <button type="button" onClick={onBack} className="flex items-center gap-1 font-bold mb-2" style={{ color: COLORS.modra, minHeight: 44 }}><ArrowLeft size={18} aria-hidden="true" />Zpět na vztahy</button>
+      <button type="button" onClick={onBack} className="zb-press flex items-center gap-1 text-sm text-zinc-400 mb-2" style={{ minHeight: 44 }}><ArrowLeft size={18} aria-hidden="true" />Zpět na vztahy</button>
       <PersonLine person={person} status={personStatus(person)} />
       {isPartner && <p className="m-0 mt-3 text-base">Povaha: {person.povaha}.</p>}
       {person.role === 'child' && <InfoRow label="Inteligence">{person.inteligence} %</InfoRow>}
@@ -3841,7 +3865,7 @@ function PersonView({ game, person, on, onBack }) {
           {isPartner && person.status === 'zasnoubeni' && <OfferRow title="Uspořádat svatbu" detail="Od 18 000 Kč" blocker={partnerBlocker(game, 'svatba')} action="Vybrat" onClick={() => on.partner('svatba')} />}
           {isPartner && <OfferRow title="Zkusit miminko" detail="Šance klesá s věkem" blocker={partnerBlocker(game, 'dite')} action="Zkusit" onClick={() => on.partner('dite')} />}
         </ul>
-      ) : <p className="mt-3 text-base text-stone-600">Zůstaly vzpomínky.</p>}
+      ) : <p className="mt-3 text-base text-zinc-400">Zůstaly vzpomínky.</p>}
       {isPartner && <ConfirmButton label={person.status === 'manzele' ? 'Rozvést se' : 'Rozejít se'} question={person.status === 'manzele' ? 'Opravdu podat žádost o rozvod?' : 'Opravdu se rozejít?'} yes="Ano" onConfirm={on.breakUp} />}
     </div>
   );
@@ -3851,27 +3875,27 @@ function DatingView({ game, on, onBack }) {
   const offers = game.yearly.seznamka;
   return (
     <div>
-      <button type="button" onClick={onBack} className="flex items-center gap-1 font-bold mb-2" style={{ color: COLORS.modra, minHeight: 44 }}><ArrowLeft size={18} aria-hidden="true" />Zpět na vztahy</button>
-      <p className="m-0 mb-2 text-base font-bold">Koho hledáš?</p>
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-stone-200">
+      <button type="button" onClick={onBack} className="zb-press flex items-center gap-1 text-sm text-zinc-400 mb-2" style={{ minHeight: 44 }}><ArrowLeft size={18} aria-hidden="true" />Zpět na vztahy</button>
+      <p className="m-0 mb-2 text-base font-medium">Koho hledáš?</p>
+      <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-zinc-950">
         {[['f', 'Ženu'], ['m', 'Muže'], ['oba', 'Na tom nesejde']].map(([key, label]) => {
           const active = offers && game.hleda === key;
-          return <button key={key} type="button" aria-pressed={Boolean(active)} onClick={() => on.dating(key)} disabled={Boolean(offers)} className="rounded-xl text-sm font-extrabold px-1" style={{ minHeight: 44, background: active ? COLORS.modra : 'transparent', color: active ? '#fff' : '#292524' }}>{label}</button>;
+          return <button key={key} type="button" aria-pressed={Boolean(active)} onClick={() => on.dating(key)} disabled={Boolean(offers)} className="rounded-xl text-sm font-semibold px-1" style={{ minHeight: 44, background: active ? COLORS.plocha2 : 'transparent', color: active ? COLORS.text : COLORS.starsi }}>{label}</button>;
         })}
       </div>
-      {!offers && <p className="text-base text-stone-600">Seznamka nabídne každý rok tři profily.</p>}
-      {offers && offers.length === 0 && <p className="text-base text-stone-600">Pro letošek jsou profily vyčerpané. Za rok přijdou nové.</p>}
+      {!offers && <p className="text-base text-zinc-400">Seznamka nabídne každý rok tři profily.</p>}
+      {offers && offers.length === 0 && <p className="text-base text-zinc-400">Pro letošek jsou profily vyčerpané. Za rok přijdou nové.</p>}
       {offers && (
         <ul className="list-none m-0 p-0">
           {offers.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 py-3 border-b border-stone-200">
+            <li key={p.id} className="flex items-center gap-3 py-3 border-b border-zinc-800">
               <Avatar gender={p.gender} age={p.age} look={p.look} mood={75} size={64} />
               <div className="flex-1 min-w-0">
-                <p className="m-0 font-extrabold">{p.firstName}, {yearsLabel(p.age)}</p>
-                <p className="m-0 text-sm text-stone-600">{p.job}, {p.povaha}</p>
-                <p className="m-0 text-sm font-bold">Šance {matchChance(game, p)} %</p>
+                <p className="m-0 font-semibold">{p.firstName}, {yearsLabel(p.age)}</p>
+                <p className="m-0 text-sm text-zinc-400">{p.job}, {p.povaha}</p>
+                <p className="m-0 text-sm font-medium">Šance {matchChance(game, p)} %</p>
               </div>
-              <button type="button" onClick={() => on.askOut(p.id)} aria-label={`Pozvat: ${p.firstName}`} className="zb-press rounded-xl px-3 text-sm font-extrabold text-white" style={{ background: COLORS.cervena, minHeight: 44 }}>Pozvat</button>
+              <SmallButton tone="hlavni" onClick={() => on.askOut(p.id)} label={`Pozvat: ${p.firstName}`}>Pozvat</SmallButton>
             </li>
           ))}
         </ul>
@@ -3896,17 +3920,17 @@ function RelationsSheet({ game, onClose, on }) {
           <div>
             {game.age >= 18 && !getPartner(game) && (
               <div className="mt-2">
-                {datingBlocker(game) ? <p className="m-0 font-bold" style={{ color: COLORS.cervena }}>{datingBlocker(game)}</p>
-                  : <PrimaryButton tone="cervena" onClick={() => setView('seznamka')}><Heart size={20} aria-hidden="true" />Otevřít seznamku</PrimaryButton>}
+                {datingBlocker(game) ? <p className="m-0 text-zinc-400">{datingBlocker(game)}</p>
+                  : <PrimaryButton onClick={() => setView('seznamka')}><Heart size={20} aria-hidden="true" />Otevřít seznamku</PrimaryButton>}
               </div>
             )}
-            {game.tehotenstvi && <p className="m-0 mt-2 rounded-2xl p-3 text-base font-bold" style={{ background: '#fff4d1' }}>Příští rok čekáte miminko.</p>}
+            {game.tehotenstvi && <p className="m-0 mt-2 rounded-2xl p-3 text-base font-medium" style={{ background: COLORS.plocha2 }}>Příští rok čekáte miminko.</p>}
             {groups.map(([label, list]) => (
               <div key={label}>
                 <SectionTitle>{label}</SectionTitle>
                 <ul className="list-none m-0 p-0">
                   {list.map((p) => (
-                    <li key={p.id} className="border-b border-stone-200">
+                    <li key={p.id} className="border-b border-zinc-800">
                       <button type="button" onClick={() => setView(p.id)} className="flex items-center gap-2 w-full py-3">
                         <PersonLine person={p} status={personStatus(p)} /><ChevronRight size={18} aria-hidden="true" style={{ flex: 'none' }} />
                       </button>
@@ -3928,8 +3952,9 @@ function RelationsSheet({ game, onClose, on }) {
   );
 }
 
-function SmallButton({ children, onClick, disabled, tone = 'modra' }) {
-  return <button type="button" onClick={onClick} disabled={disabled} className="zb-press rounded-xl px-3 text-sm font-extrabold text-white disabled:opacity-40" style={{ background: COLORS[tone], minHeight: 44 }}>{children}</button>;
+function SmallButton({ children, onClick, disabled, label, tone = 'vedlejsi' }) {
+  const styles = { vedlejsi: { background: COLORS.plocha2, color: COLORS.text }, hlavni: { background: COLORS.text, color: COLORS.pozadi }, nebezpeci: { background: 'transparent', color: COLORS.cervena } };
+  return <button type="button" onClick={onClick} disabled={disabled} aria-label={label} className="zb-press rounded-full px-4 text-sm font-semibold disabled:opacity-40" style={{ ...styles[tone], minHeight: 44, flex: 'none' }}>{children}</button>;
 }
 
 function CarsTab({ game, on }) {
@@ -3940,24 +3965,22 @@ function CarsTab({ game, on }) {
         <ul className="list-none m-0 p-0"><OfferRow title="Autoškola" detail="Bez řidičáku ti auto nikdo neprodá" price={formatKc(DRIVING_SCHOOL_COST)} blocker={fill(drivingBlocker(game), game)} action="Zapsat se" onClick={on.drivingSchool} /></ul>
       )}
       <SectionTitle>Tvoje auta</SectionTitle>
-      {game.auta.length === 0 && <p className="m-0 mt-1 text-base text-stone-600">Zatím jezdíš tramvají.</p>}
+      {game.auta.length === 0 && <p className="m-0 mt-1 text-base text-zinc-400">Zatím jezdíš tramvají.</p>}
       {game.auta.map((c) => (
-        <div key={c.id} className="py-3 border-b border-stone-200">
-          <div className="flex justify-between gap-3 text-base font-extrabold"><span>{CARS[c.model].label}</span><span>{formatKc(carValue(c))}</span></div>
-          <div className="flex justify-between text-sm text-stone-600 my-1"><span>Technický stav</span><span className="font-bold">{c.stav} %</span></div>
+        <div key={c.id} className="py-3 border-b border-zinc-800">
+          <div className="flex justify-between gap-3 text-base font-semibold"><span>{CARS[c.model].label}</span><span>{formatKc(carValue(c))}</span></div>
+          <div className="flex justify-between text-sm text-zinc-400 my-1"><span>Technický stav</span><span className="font-medium">{c.stav} %</span></div>
           <Bar value={c.stav} label={`Stav: ${CARS[c.model].label}`} />
           <div className="flex flex-wrap gap-2 mt-3">
             <SmallButton onClick={() => on.repairCar(c.id)} disabled={c.stav >= 95 || game.money < repairCost(c)}>{c.stav >= 95 ? 'Bez závad' : `Opravit za ${formatKc(repairCost(c))}`}</SmallButton>
-            <SmallButton tone="cervena" onClick={() => on.sellCar(c.id)}>Prodat</SmallButton>
+            <SmallButton tone="nebezpeci" onClick={() => on.sellCar(c.id)}>Prodat</SmallButton>
           </div>
         </div>
       ))}
       <SectionTitle>Autobazar a prodejna</SectionTitle>
-      <ul className="list-none m-0 p-0">
-        {offers.map((o) => (
-          <OfferRow key={o.id} title={CARS[o.model].label} detail={`${o.roky ? `Ojeté, ${yearsLabel(o.roky)}, stav ${o.stav} %` : 'Nové, stav 100 %'}. Provoz ${formatKc(CARS[o.model].provoz)} ročně`} price={formatKc(carValue(o))} blocker={carBlocker(game, o)} action="Koupit" onClick={() => on.buyCar(o)} />
-        ))}
-      </ul>
+      <OfferList offers={offers.map((o) => ({
+        id: o.id, title: CARS[o.model].label, detail: `${o.roky ? `Ojeté, ${yearsLabel(o.roky)}, stav ${o.stav} %` : 'Nové, stav 100 %'}. Provoz ${formatKc(CARS[o.model].provoz)} ročně`, price: formatKc(carValue(o)), blocker: carBlocker(game, o), action: 'Koupit', onClick: () => on.buyCar(o),
+      }))} />
     </div>
   );
 }
@@ -3966,21 +3989,21 @@ function HomesTab({ game, on }) {
   return (
     <div>
       <SectionTitle>Tvoje nemovitosti</SectionTitle>
-      {game.nemovitosti.length === 0 && <p className="m-0 mt-1 text-base text-stone-600">Zatím nic. Realitní kancelář je níž.</p>}
+      {game.nemovitosti.length === 0 && <p className="m-0 mt-1 text-base text-zinc-400">Zatím nic. Realitní kancelář je níž.</p>}
       {game.nemovitosti.map((n) => {
         const home = game.domov === n.id;
         return (
-          <div key={n.id} className="py-3 border-b border-stone-200">
-            <div className="flex justify-between gap-3 text-base font-extrabold"><span>{PROPERTIES[n.typ].label}</span><span>{formatKc(propertyValue(n))}</span></div>
-            <p className="m-0 text-sm text-stone-600">{home ? 'Tady bydlíš' : n.pronajem ? `Pronajato, ${formatKc(rentIncome(n) / 12)} měsíčně` : 'Stojí prázdné'}</p>
-            {n.hypoteka && <p className="m-0 text-sm text-stone-600">Hypotéka: zbývá {formatKc(n.hypoteka.zbyva)}, {yearsLabel(n.hypoteka.roky)}, splátka {formatKc(n.hypoteka.splatka / 12)} měsíčně</p>}
-            <div className="flex justify-between text-sm text-stone-600 my-1"><span>Stav</span><span className="font-bold">{n.stav} %</span></div>
+          <div key={n.id} className="py-3 border-b border-zinc-800">
+            <div className="flex justify-between gap-3 text-base font-semibold"><span>{PROPERTIES[n.typ].label}</span><span>{formatKc(propertyValue(n))}</span></div>
+            <p className="m-0 text-sm text-zinc-400">{home ? 'Tady bydlíš' : n.pronajem ? `Pronajato, ${formatKc(rentIncome(n) / 12)} měsíčně` : 'Stojí prázdné'}</p>
+            {n.hypoteka && <p className="m-0 text-sm text-zinc-400">Hypotéka: zbývá {formatKc(n.hypoteka.zbyva)}, {yearsLabel(n.hypoteka.roky)}, splátka {formatKc(n.hypoteka.splatka / 12)} měsíčně</p>}
+            <div className="flex justify-between text-sm text-zinc-400 my-1"><span>Stav</span><span className="font-medium">{n.stav} %</span></div>
             <Bar value={n.stav} label={`Stav: ${PROPERTIES[n.typ].label}`} />
             <div className="flex flex-wrap gap-2 mt-3">
               {!home && <SmallButton onClick={() => on.moveHome(n.id)}>Nastěhovat se</SmallButton>}
               {!home && <SmallButton onClick={() => on.toggleRent(n.id)}>{n.pronajem ? 'Ukončit pronájem' : 'Pronajmout'}</SmallButton>}
               {n.stav < 95 && <SmallButton onClick={() => on.renovate(n.id)} disabled={game.money < renovationCost(n)}>Opravit za {formatKc(renovationCost(n))}</SmallButton>}
-              <SmallButton tone="cervena" onClick={() => on.sellHome(n.id)}>Prodat</SmallButton>
+              <SmallButton tone="nebezpeci" onClick={() => on.sellHome(n.id)}>Prodat</SmallButton>
             </div>
           </div>
         );
@@ -3991,25 +4014,23 @@ function HomesTab({ game, on }) {
         const cash = propertyBlocker(game, key, false);
         const credit = propertyBlocker(game, key, true);
         return (
-          <div key={key} className="py-3 border-b border-stone-200">
-            <div className="flex justify-between gap-3 text-base font-extrabold"><span>{p.label}</span><span>{formatKc(price)}</span></div>
-            <p className="m-0 mb-2 text-sm text-stone-600">Akontace {formatKc(price * MORTGAGE.akontace)}{mortgageYears(game) >= 5 ? `, splátka ${formatKc(yearlyPayment(price * (1 - MORTGAGE.akontace), mortgageYears(game)) / 12)} měsíčně` : ''}</p>
+          <div key={key} className="py-3 border-b border-zinc-800">
+            <div className="flex justify-between gap-3 text-base font-semibold"><span>{p.label}</span><span>{formatKc(price)}</span></div>
+            <p className="m-0 mb-2 text-sm text-zinc-400">Akontace {formatKc(price * MORTGAGE.akontace)}{mortgageYears(game) >= 5 ? `, splátka ${formatKc(yearlyPayment(price * (1 - MORTGAGE.akontace), mortgageYears(game)) / 12)} měsíčně` : ''}</p>
             <div className="flex flex-wrap gap-2">
               <SmallButton onClick={() => on.buyHome(key, true)} disabled={Boolean(credit)}>Na hypotéku</SmallButton>
               <SmallButton onClick={() => on.buyHome(key, false)} disabled={Boolean(cash)}>Hotově</SmallButton>
             </div>
-            {credit && cash && <p className="m-0 mt-2 text-sm font-bold" style={{ color: COLORS.cervena }}>{credit}</p>}
+            {credit && cash && <p className="m-0 mt-2 text-sm" style={{ color: COLORS.zluta }}>{credit}</p>}
           </div>
         );
       })}
       {game.age >= 18 && !game.vezeni && (
         <div>
           <SectionTitle>Nájem</SectionTitle>
-          <ul className="list-none m-0 p-0">
-            {Object.entries(HOUSING).filter(([key]) => key !== 'vlastni').map(([key, h]) => (
-              <OfferRow key={key} title={h.label} price={h.najem ? `${formatKc(rentOf(game, key))} měsíčně` : 'Bez nájmu'} blocker={fill(housingBlocker(game, key), game)} action="Nastěhovat" onClick={() => on.move(key)} />
-            ))}
-          </ul>
+          <OfferList offers={Object.entries(HOUSING).filter(([key]) => key !== 'vlastni').map(([key, h]) => ({
+            id: key, title: h.label, price: h.najem ? `${formatKc(rentOf(game, key))} měsíčně` : 'Bez nájmu', blocker: fill(housingBlocker(game, key), game), action: 'Nastěhovat', onClick: () => on.move(key),
+          }))} />
         </div>
       )}
     </div>
@@ -4033,7 +4054,7 @@ function MoneyTab({ game }) {
         <div>
           <SectionTitle>Bilance za poslední rok</SectionTitle>
           {budget.prijmy.map(([label, n]) => <InfoRow key={label} label={label}><span style={{ color: COLORS.zelena }}>+{formatKc(n)}</span></InfoRow>)}
-          {budget.vydaje.map(([label, n]) => <InfoRow key={label} label={label}><span style={{ color: COLORS.cervena }}>−{formatKc(n)}</span></InfoRow>)}
+          {budget.vydaje.map(([label, n]) => <InfoRow key={label} label={label}>−{formatKc(n)}</InfoRow>)}
           <InfoRow label="Celkem"><span style={{ color: budget.celkem < 0 ? COLORS.cervena : COLORS.zelena }}>{budget.celkem < 0 ? '−' : '+'}{formatKc(Math.abs(budget.celkem))}</span></InfoRow>
         </div>
       )}
@@ -4043,9 +4064,9 @@ function MoneyTab({ game }) {
 
 function Tabs({ tabs, value, onChange }) {
   return (
-    <div className="grid gap-1 p-1 mb-2 rounded-2xl bg-stone-200" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+    <div className="grid gap-1 p-1 mb-3 rounded-2xl bg-zinc-950" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
       {tabs.map(([key, label]) => (
-        <button key={key} type="button" aria-pressed={value === key} onClick={() => onChange(key)} className="rounded-xl text-base font-extrabold" style={{ minHeight: 44, background: value === key ? COLORS.modra : 'transparent', color: value === key ? '#fff' : '#292524' }}>{label}</button>
+        <button key={key} type="button" aria-pressed={value === key} onClick={() => onChange(key)} className="rounded-xl text-base font-semibold" style={{ minHeight: 44, background: value === key ? COLORS.plocha2 : 'transparent', color: value === key ? COLORS.text : COLORS.starsi }}>{label}</button>
       ))}
     </div>
   );
@@ -4071,9 +4092,9 @@ function PrisonView({ game, on }) {
     <div>
       <InfoRow label="Zbývá">{yearsLabel(vezeni.zbyva)} z {vezeni.celkem}</InfoRow>
       <div className="py-3">
-        <div className="flex justify-between text-base mb-1"><span className="text-stone-600">Chování</span><span className="font-bold">{Math.round(vezeni.chovani)} %</span></div>
+        <div className="flex justify-between text-base mb-1"><span className="text-zinc-400">Chování</span><span className="font-medium">{Math.round(vezeni.chovani)} %</span></div>
         <Bar value={vezeni.chovani} label="Chování" />
-        <p className="m-0 mt-2 text-sm text-stone-600">Od 75 % můžeš po polovině trestu ven na podmínku.</p>
+        <p className="m-0 mt-2 text-sm text-zinc-400">Od 75 % můžeš po polovině trestu ven na podmínku.</p>
       </div>
       <ul className="list-none m-0 p-0">
         {Object.entries(PRISON_ACTIONS).map(([key, a]) => <OfferRow key={key} title={a.label} detail={a.hint} blocker={game.yearly.vezeni.includes(key) ? 'Letos už máš hotovo' : ''} action="Udělat" onClick={() => on.prison(key)} />)}
@@ -4130,18 +4151,20 @@ function Graveyard({ game, onRestart, onContinue }) {
   const { worth, tax, net } = inheritanceOf(game);
   const spouses = game.people.filter((p) => p.role === 'partner' && p.status === 'manzele').length;
   return (
-    <div className="absolute inset-0 z-20 overflow-y-auto bg-white zb-fade" role="dialog" aria-modal="true" aria-label="Hřbitov">
-      <div className="relative overflow-hidden px-5 pt-8 text-center" style={{ background: 'linear-gradient(#11457e, #5d8fbd 78%, #3c6b3f 78%)' }}>
-        <div className="mx-auto px-5 pt-8 pb-6" style={{ width: 'min(100%, 320px)', background: '#d6d3ce', borderRadius: '150px 150px 0 0', boxShadow: 'inset -14px 0 0 rgba(0,0,0,.1)' }}>
-          <div className="flex justify-center"><div className="rounded-full border-4 border-stone-500"><Avatar gender={game.gender} age={game.age} look={game.look} dead size={92} /></div></div>
-          <h2 className="m-0 mt-3 text-2xl font-extrabold leading-tight text-stone-900">{fullName(game)}</h2>
-          <p className="m-0 mt-1 text-base text-stone-800">{yearsLabel(game.dead.age)}, {game.city.name}</p>
-          <p className="m-0 text-base text-stone-800">Příčina: {game.dead.cause}</p>
+    <div className="absolute inset-0 z-20 overflow-y-auto zb-fade" style={{ background: COLORS.pozadi }} role="dialog" aria-modal="true" aria-label="Hřbitov">
+      <div className="relative overflow-hidden px-5 pt-10 text-center">
+        <Skyline className="absolute inset-x-0 bottom-0 w-full" style={{ height: 150 }} />
+        <span aria-hidden="true" className="absolute rounded-full" style={{ width: 44, height: 44, top: 36, right: 28, background: '#f4f1e6' }} />
+        <div className="relative mx-auto px-5 pt-10 pb-7" style={{ width: 'min(100%, 290px)', background: '#3a3a40', borderRadius: '145px 145px 0 0', boxShadow: 'inset -10px 0 0 #2f2f35, inset 0 2px 0 #55555e' }}>
+          <div className="flex justify-center"><Avatar gender={game.gender} age={game.age} look={game.look} dead size={92} /></div>
+          <h2 className="m-0 mt-4 text-2xl font-semibold leading-tight">{fullName(game)}</h2>
+          <p className="m-0 mt-2 text-base text-zinc-300">{yearsLabel(game.dead.age)}, {game.city.name}</p>
+          <p className="m-0 text-base text-zinc-300">Příčina: {game.dead.cause}</p>
         </div>
       </div>
       <div className="px-5 pb-8">
-        <div className="relative -mt-3 rounded-2xl px-4 py-3 text-center text-white" style={{ background: COLORS.cervena }}>
-          <p className="m-0 text-xl font-extrabold">{ribbon.label}</p><p className="m-0 text-base">{ribbon.text}</p>
+        <div className="relative rounded-2xl px-5 py-4 text-center" style={{ background: COLORS.text, color: COLORS.pozadi }}>
+          <p className="m-0 text-2xl font-semibold" style={{ letterSpacing: '-.02em' }}>{ribbon.label}</p><p className="m-0 text-base">{ribbon.text}</p>
         </div>
         <div className="mt-3">
           <InfoRow label="Čisté jmění">{formatKc(worth)}</InfoRow>
@@ -4157,14 +4180,14 @@ function Graveyard({ game, onRestart, onContinue }) {
             <p className="m-0 mt-1 text-base">{worth >= 0 ? `Po dědické dani ${formatKc(tax)} zbude ${formatKc(net)}.` : 'Zůstaly dluhy. Dědictví půjde odmítnout a začít od nuly.'}</p>
             <ul className="list-none m-0 p-0">
               {heirs.map((p) => (
-                <li key={p.id} className="border-b border-stone-200">
+                <li key={p.id} className="border-b border-zinc-800">
                   <button type="button" onClick={() => onContinue(p.id)} className="flex items-center gap-2 w-full py-3"><PersonLine person={p} status={personStatus(p)} /><ChevronRight size={18} aria-hidden="true" style={{ flex: 'none' }} /></button>
                 </li>
               ))}
             </ul>
           </div>
         )}
-        <div className="mt-5"><PrimaryButton tone="cervena" onClick={onRestart}><Baby size={20} aria-hidden="true" />Začít úplně nový život</PrimaryButton></div>
+        <div className="mt-5"><PrimaryButton onClick={onRestart}><Baby size={20} aria-hidden="true" />Začít úplně nový život</PrimaryButton></div>
       </div>
     </div>
   );
@@ -4175,20 +4198,20 @@ function MenuSheet({ onClose, onSave, onOverview, onReset }) {
   return (
     <Dialog title="Menu" onClose={onClose} bottom>
       <div className="px-5 pt-2 pb-6 flex flex-col gap-2">
-        <PrimaryButton onClick={onSave}><Save size={20} aria-hidden="true" />Uložit hru</PrimaryButton>
-        <PrimaryButton onClick={onOverview}><ScrollText size={20} aria-hidden="true" />Přehled života</PrimaryButton>
+        <PrimaryButton tone="vedlejsi" onClick={onSave}><Save size={20} aria-hidden="true" />Uložit hru</PrimaryButton>
+        <PrimaryButton tone="vedlejsi" onClick={onOverview}><ScrollText size={20} aria-hidden="true" />Přehled života</PrimaryButton>
         {confirming ? (
-          <div className="rounded-2xl p-4" style={{ background: '#fde8e8' }}>
-            <p className="m-0 mb-3 font-bold">Současný život se nenávratně smaže. Začít znovu?</p>
+          <div className="rounded-2xl p-4" style={{ background: COLORS.plocha2 }}>
+            <p className="m-0 mb-3 font-medium">Současný život se nenávratně smaže. Začít znovu?</p>
             <div className="grid grid-cols-2 gap-2">
-              <PrimaryButton onClick={() => setConfirming(false)}>Zpět</PrimaryButton>
-              <PrimaryButton tone="cervena" onClick={onReset}>Smazat</PrimaryButton>
+              <PrimaryButton tone="vedlejsi" onClick={() => setConfirming(false)}>Zpět</PrimaryButton>
+              <PrimaryButton tone="nebezpeci" onClick={onReset}>Smazat</PrimaryButton>
             </div>
           </div>
         ) : (
-          <PrimaryButton tone="cervena" onClick={() => setConfirming(true)}><RotateCcw size={20} aria-hidden="true" />Nový život</PrimaryButton>
+          <PrimaryButton tone="nebezpeci" onClick={() => setConfirming(true)}><RotateCcw size={20} aria-hidden="true" />Nový život</PrimaryButton>
         )}
-        <p className="m-0 mt-1 text-sm text-stone-600">Hra se ukládá sama po každém kroku, do tohoto prohlížeče.</p>
+        <p className="m-0 mt-1 text-sm text-zinc-400">Hra se ukládá sama po každém kroku, do tohoto prohlížeče.</p>
       </div>
     </Dialog>
   );
@@ -4207,12 +4230,12 @@ function OverviewSheet({ game, onClose }) {
         <InfoRow label="Životní rozhodnutí">{game.decisions}</InfoRow>
         <InfoRow label="Rodina">{childrenLabel(game.people.filter((p) => p.role === 'child').length)}</InfoRow>
         <InfoRow label="Generace">{game.generace}.</InfoRow>
-        <h3 className="text-base font-extrabold mt-4 mb-2">Co o tobě platí</h3>
+        <h3 className="text-base font-semibold mt-4 mb-2">Co o tobě platí</h3>
         {game.flags.length ? (
           <ul className="list-none flex flex-wrap gap-2 m-0 p-0">
-            {game.flags.map((f) => <li key={f} className="rounded-full px-3 py-1 text-sm font-bold bg-stone-200 text-stone-900">{game.gender === 'm' ? FLAG_LABELS[f] : FLAG_LABELS[f].replace('Prošel', 'Prošla').replace('Byl ', 'Byla ').replace('Hledá ho', 'Hledá ji')}</li>)}
+            {game.flags.map((f) => <li key={f} className="rounded-full px-3 py-1 text-sm font-medium bg-zinc-800">{game.gender === 'm' ? FLAG_LABELS[f] : FLAG_LABELS[f].replace('Prošel', 'Prošla').replace('Byl ', 'Byla ').replace('Hledá ho', 'Hledá ji')}</li>)}
           </ul>
-        ) : <p className="m-0 text-base text-stone-600">Zatím nic zvláštního. Koníčky a zlozvyky se tu objeví podle tvých rozhodnutí.</p>}
+        ) : <p className="m-0 text-base text-zinc-400">Zatím nic zvláštního. Koníčky a zlozvyky se tu objeví podle tvých rozhodnutí.</p>}
         {game.predci.length > 0 && (
           <div>
             <SectionTitle>Předci</SectionTitle>
@@ -4228,25 +4251,23 @@ function StartScreen({ onStart }) {
   const [candidate, setCandidate] = useState(createCharacter);
   const [mother, father] = candidate.people;
   return (
-    <div className="relative h-full flex flex-col overflow-y-auto text-white" style={{ background: COLORS.modra }}>
-      <div className="relative px-6 pt-8 pb-10 text-center" style={{ flex: '1 0 auto' }}>
-        <Skyline className="absolute inset-x-0 bottom-0 w-full h-40" />
+    <div className="relative h-full flex flex-col overflow-y-auto">
+      <div className="relative px-6 pt-10 pb-8 flex flex-col justify-between overflow-hidden" style={{ flex: '1 0 auto', minHeight: 330 }}>
+        <Skyline className="absolute inset-x-0 bottom-0 w-full" style={{ height: 170 }} />
         <div className="relative">
-          <h1 className="m-0 text-5xl font-extrabold leading-none">Životaběh</h1>
-          <p className="mt-2 mb-6 text-lg">Jeden český život. Rok po roku, volbu po volbě.</p>
-          <div className="inline-block rounded-full border-8 border-white"><Avatar gender={candidate.gender} age={0} look={candidate.look} mood={90} size={168} /></div>
+          <h1 className="m-0 text-5xl font-semibold leading-none" style={{ letterSpacing: '-.045em' }}>Životaběh</h1>
+          <p className="m-0 mt-3 text-lg text-zinc-400">Jeden český život, rok po roku.</p>
         </div>
+        <div className="relative self-center mt-6 rounded-full" style={{ boxShadow: `0 0 0 8px ${COLORS.pozadi}` }}><Avatar gender={candidate.gender} age={0} look={candidate.look} mood={90} size={168} /></div>
       </div>
-      <div className="relative bg-white text-stone-900 rounded-t-3xl px-5 pt-5 pb-6" style={{ flex: 'none' }}>
-        <h2 className="m-0 text-2xl font-extrabold leading-tight">{candidate.firstName} {candidate.lastName}</h2>
-        <p className="m-0 mb-2 text-base text-stone-600">{candidate.gender === 'm' ? 'Chlapeček' : 'Holčička'}, {candidate.city.name}</p>
+      <div className="relative px-6 pt-6 pb-6" style={{ flex: 'none', background: COLORS.pozadi, borderTop: `1px solid ${COLORS.linka}` }}>
+        <h2 className="m-0 text-2xl font-semibold leading-tight">{candidate.firstName} {candidate.lastName}</h2>
+        <p className="m-0 mt-1 mb-3 text-base text-zinc-400">{candidate.gender === 'm' ? 'Chlapeček' : 'Holčička'}, {candidate.city.name}</p>
         <InfoRow label="Matka">{mother.firstName}, {mother.job}</InfoRow>
         <InfoRow label="Otec">{father.firstName}, {father.job}</InfoRow>
         <div className="flex flex-col gap-2 mt-4">
-          <PrimaryButton tone="cervena" onClick={() => onStart(candidate)}><CalendarPlus size={20} aria-hidden="true" />Začít život</PrimaryButton>
-          <button type="button" onClick={() => setCandidate(createCharacter())} className="zb-press w-full rounded-2xl border-2 py-3 text-base font-extrabold flex items-center justify-center gap-2" style={{ borderColor: COLORS.modra, color: COLORS.modra }}>
-            <Dices size={20} aria-hidden="true" />Narodit se jinde
-          </button>
+          <PrimaryButton onClick={() => onStart(candidate)}>Začít život</PrimaryButton>
+          <PrimaryButton tone="vedlejsi" onClick={() => setCandidate(createCharacter())}><Dices size={20} aria-hidden="true" />Narodit se jinde</PrimaryButton>
         </div>
       </div>
     </div>
@@ -4315,14 +4336,14 @@ export default function App() {
   };
 
   return (
-    <div className="zb-app flex justify-center h-screen" style={{ height: '100dvh', background: COLORS.obloha }}>
+    <div className="zb-app flex justify-center h-screen" style={{ height: '100dvh', background: COLORS.pozadi, color: COLORS.text }}>
       <style>{GLOBAL_CSS}</style>
-      <div className="relative w-full h-full flex flex-col overflow-hidden bg-white text-stone-900 shadow-2xl" style={{ maxWidth: 480 }}>
+      <div className="relative w-full h-full flex flex-col overflow-hidden" style={{ maxWidth: 480, boxShadow: `0 0 0 1px ${COLORS.linka}` }}>
         {!game ? <StartScreen onStart={setGame} /> : (
           <>
             <Header game={game} onMenu={() => setSheet('menu')} />
             <Journal log={game.log} />
-            <StatsPanel stats={game.stats} />
+            <StatsPanel key={`${game.generace}-${game.firstName}`} stats={game.stats} />
             <BottomNav onOpen={setSheet} onAge={() => setGame(ageUp(game))} disabled={Boolean(game.pending || game.dead)} />
             {sheet === 'skola' && <SchoolSheet game={game} onClose={closeSheet} on={schoolAndWork} />}
             {sheet === 'majetek' && <PropertySheet game={game} onClose={closeSheet} on={property} />}
@@ -4334,7 +4355,7 @@ export default function App() {
             {!sheet && !game.pending && game.dead && <Graveyard game={game} onRestart={restart} onContinue={(id) => setGame(continueAsChild(game, id))} />}
           </>
         )}
-        {toast && <div key={toast.id} role="status" className="zb-up absolute left-4 right-4 z-30 rounded-2xl px-4 py-3 text-center text-base font-bold text-white" style={{ top: 112, background: '#1c1917' }}>{toast.text}</div>}
+        {toast && <div key={toast.id} role="status" className="zb-up absolute left-4 right-4 z-30 rounded-2xl px-4 py-3 text-center text-base font-semibold" style={{ top: 16, background: COLORS.text, color: COLORS.pozadi }}>{toast.text}</div>}
       </div>
     </div>
   );
