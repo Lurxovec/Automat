@@ -60,7 +60,39 @@ function checkState(g) {
   if (g.job) assert.ok(g.job.plat > 0 && G.jobTitle(g) && g.job.vykon >= 0 && g.job.vykon <= 100);
 }
 
-const stats = { udalosti: {}, prace: {}, vzdelani: {}, obory: {}, konec: [], jmeni65: [], ve40: [], insolvence: 0, zazito: {}, nemoci: {}, akce: {}, funkce: {}, hodnosti: {}, slava: {}, firmy: [], role: {}, ozveny: 0, vysetrovani: 0, stuhy: {}, generace: {}, priciny: {}, zeme: {}, spory: {}, svet: {}, synergie: {}, gang: {}, konecRole: {}, nove: {}, mesta: {}, povest: [] };
+const stats = { udalosti: {}, prace: {}, vzdelani: {}, obory: {}, konec: [], jmeni65: [], ve40: [], insolvence: 0, zazito: {}, nemoci: {}, akce: {}, funkce: {}, hodnosti: {}, slava: {}, firmy: [], role: {}, ozveny: 0, vysetrovani: 0, stuhy: {}, generace: {}, priciny: {}, zeme: {}, spory: {}, svet: {}, synergie: {}, gang: {}, konecRole: {}, nove: {}, mesta: {}, povest: [], chvile: {}, napady: {} };
+
+// Velké chvíle se poznávají porovnáním života před změnou a po ní
+const cistyText = (t) => assert.ok(t && !/[{}|«»[\]]|undefined|NaN|null/.test(t), t);
+function vnimej(pred, g) {
+  const po = G.zachytChvile(pred, g);
+  assert.ok(po.chvile.length <= G.CHVIL_NAJEDNOU);
+  for (const c of po.chvile) {
+    count(stats.chvile, c.key);
+    [c.nad, c.titul, c.text, ...c.fakta].forEach(cistyText);
+    if (c.kdo) assert.ok(po.people.some((p) => p.id === c.kdo));
+    const { napady } = G.vzhledChvile(c.key);
+    for (const n of napady) assert.ok(G.NAPADY[n], `${c.key}: neznámý nápad ${n}`);
+    for (const n of G.vyberNapady(po, 2, napady)) cistyText(n.text);
+  }
+  if (po.chvile.length && !po.dead) assert.equal(G.zavriChvili(po).chvile.length, po.chvile.length - 1);
+  return { ...po, chvile: [] };
+}
+function poslechni(g) {
+  for (let i = 0; i < 5; i += 1) {
+    const n = G.hlasTed(g);
+    if (!n) break;
+    assert.deepEqual(n, G.hlasTed(g), 'hlas si pokaždé vymýšlí něco jiného');
+    cistyText(n.text);
+    count(stats.napady, n.key);
+    const pred = g;
+    g = chance(0.4) ? liveYear(G.prijmiNapad(g, n.key)) : G.odmitniNapad(g, n.key);
+    assert.ok(g !== pred && g.yearly.hlas.includes(n.key) || g.dead);
+    g = vnimej(pred, g);
+  }
+  assert.ok(g.yearly.hlas.length <= G.NAPADU_ZA_ROK);
+  return g;
+}
 
 function liveYear(g) {
   let guard = 0;
@@ -80,7 +112,7 @@ function liveYear(g) {
 }
 
 function act(g) {
-  const step = (fn) => { if (!g.dead) g = liveYear(fn(g)); };
+  const step = (fn) => { if (!g.dead) { const pred = g; g = vnimej(pred, liveYear(fn(g))); } };
   if (chance(0.5)) step((s) => (s.school.stage === 'zadna' ? s : G.doSchoolAction(s, any(['studovat', 'studovat', 'bavit', 'zaskolu']))));
   if (chance(0.01)) step(G.dropOut);
   if (g.age >= 18 && g.age < 30 && chance(0.6)) step((s) => G.applyToUniversity(s, any(Object.keys(G.VS_PROGRAMS))));
@@ -210,7 +242,8 @@ for (let i = 0; i < LIVES; i += 1) {
   for (let rod = 1; rod <= 3; rod += 1) {
   while (!g.dead) {
     const before = g.age;
-    g = liveYear(G.ageUp(g));
+    { const pred = g; g = vnimej(pred, G.ageUp(g)); const mezi = g; g = vnimej(mezi, liveYear(g)); }
+    if (!g.dead && chance(0.4)) g = poslechni(g);
     assert.equal(g.age, before + 1);
     assert.ok(g.age < 125, 'nesmrtelnost');
     if (!g.dead) g = act(g);
@@ -234,7 +267,7 @@ for (let i = 0; i < LIVES; i += 1) {
   }
   const heirs = g.people.filter((p) => p.role === 'child' && p.alive);
   if (!heirs.length) break;
-  g = G.continueAsChild(JSON.parse(JSON.stringify(g)), any(heirs).id);
+  { const pred = g; g = G.continueAsChild(JSON.parse(JSON.stringify(g)), any(heirs).id); g = vnimej(pred, g); }
   assert.ok(!g.dead && g.predci.length === rod);
   assert.ok(!g.scenar && !g.triumf && !g.zavet && !g.loni.length);
   if (g.pending) count(stats.nove, 'dedicove');
@@ -332,6 +365,7 @@ delete v5.yearly.kroky;
 memory[G.SAVE_KEY] = JSON.stringify({ ...v5, version: 5, age: 45, money: 3000000, housing: 'vlastni', domov: 'd1', nemovitosti: [{ id: 'd1', typ: 'dum', hodnota: 5000000, stav: 70, pronajem: false, hypoteka: null }], people: v5.people.map((p) => ({ ...p, age: p.age + 45, look: { skin: p.look.skin, hair: p.look.hair, eyes: p.look.eyes, shirt: p.look.shirt, style: 0, beard: true } })) });
 loaded = G.loadGame();
 assert.equal(loaded.version, 6);
+assert.ok(Array.isArray(loaded.chvile) && Array.isArray(loaded.yearly.hlas));
 checkState(loaded);
 povaha = { zlocin: 0, rodina: 1, role: 'podnikatel' };
 for (let i = 0; i < 40 && !loaded.dead; i += 1) { loaded = act(liveYear(G.ageUp(loaded))); checkState(loaded); }
@@ -394,6 +428,10 @@ console.log('Nezískané úspěchy:', G.USPECHY.filter((u) => !sbirka.uspechy[u.
 assert.deepEqual(Object.keys(G.AKCE).filter((k) => !stats.akce[k]), [], 'akce, kterou nikdo neudělal');
 console.log('Nové systémy:', JSON.stringify(stats.nove), '| města (roky):', JSON.stringify(stats.mesta), '| scénáře ze 14:', JSON.stringify(uspesnost), '| pověst rodu:', [0.1, 0.5, 0.9].map((x) => q(stats.povest, x)).join(', '));
 if (process.env.UKAZKY) console.log(JSON.stringify(stats.ukazky, null, 1));
+console.log('Velké chvíle:', JSON.stringify(stats.chvile), '| nápady:', JSON.stringify(stats.napady));
+assert.equal(G.zachytChvile(null, G.createCharacter()).chvile[0].key, 'narozeni');
+assert.deepEqual(Object.keys(G.CHVILE).filter((k) => !stats.chvile[k] && !['kmotr', 'stovka', 'scenar'].includes(k)), [], 'chvíle, kterou nikdo nezažil');
+assert.deepEqual(Object.keys(G.NAPADY).filter((k) => !stats.napady[k]), [], 'nápad, který nikoho nenapadl');
 console.log('Počty povah:', Object.entries(stats.role).map(([k, v]) => `${k} ${v.length}`).join(', '));
 console.log('Věk úmrtí podle povahy (medián):', Object.entries(stats.konecRole).map(([k, v]) => `${k} ${q(v, 0.5)}`).join(', '));
 console.log('Svět:', JSON.stringify(stats.svet), '| cizina:', JSON.stringify(stats.zeme), '| spory:', JSON.stringify(stats.spory), '| gang:', JSON.stringify(stats.gang), '| propojení:', JSON.stringify(stats.synergie));
