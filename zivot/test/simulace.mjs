@@ -19,7 +19,7 @@ const any = (list) => list[rnd(list.length)];
 const count = (obj, key) => { obj[key] = (obj[key] || 0) + 1; };
 
 /* --- Statická kontrola dat --- */
-const all = [...G.EVENTS, ...G.MILESTONES, ...G.INICIATIVY, ...G.LIDE_UDALOSTI, ...G.NAJEM_UDALOSTI, ...G.STAVBA_UDALOSTI];
+const all = [...G.EVENTS, ...G.MILESTONES, ...G.INICIATIVY, ...G.LIDE_UDALOSTI, ...G.NAJEM_UDALOSTI, ...G.STAVBA_UDALOSTI, ...G.STREDNI_VEK.slice(0, 2), ...G.INTIMNI_UDALOSTI, ...G.VECIREK, ...G.ZLOCINY_UDALOSTI, ...G.PESTOUNSKE_UDALOSTI, ...G.RADNICE, ...G.SRAZY];
 const osoba = G.createPerson ? { gender: 'f' } : null;
 for (const e of [...G.INICIATIVY, ...G.LIDE_UDALOSTI, ...G.NAJEM_UDALOSTI, ...G.STAVBA_UDALOSTI]) for (const t of [e.title, e.text, ...e.choices.flatMap((c) => [c.label, ...c.outcomes.map((o) => o.text)])]) {
   for (const gender of ['m', 'f']) assert.ok(!/[[\]|{}]/.test(G.fillPerson(t, { ...osoba, gender, firstName: 'Jana', lastName: 'Nováková' }).replace(/\{osoba\}|\{skutek\}|\{jmenoHrace\}/g, 'Jana').replace(/\{([^{}|]*)\|([^{}]*)\}/g, '$1')), `${e.id}: ${t}`);
@@ -69,6 +69,14 @@ function checkState(g) {
     assert.ok(G.POZEMKY[p.typ] && Number.isInteger(p.hodnota) && Number.isInteger(p.najem) && p.mesto && (p.vlastni ? p.najem === 0 : p.najem > 0), JSON.stringify(p));
     if (p.stavba) assert.ok([p.stavba.postup, p.stavba.kvalita, p.stavba.cena, p.stavba.zaplaceno, p.stavba.dluh].every((v) => Number.isInteger(v) && v >= 0) && p.stavba.postup < 100 && p.stavba.kvalita <= 100 && !(G.stavbaBezi(p) && p.vyuziti), JSON.stringify(p));
   }
+  assert.ok(Number.isInteger(g.vyhoreni) && g.vyhoreni >= 0 && g.vyhoreni <= 100 && Object.values(g.vizaz).every((v) => Number.isInteger(v) && v >= 0 && v <= 100), 'hlava a vizáž');
+  assert.ok(g.nakaza.every((id) => G.PRENOSNE[id] && !g.nemoci.includes(id)) && new Set([...g.nemoci, ...g.nakaza, ...g.trvale]).size === g.nemoci.length + g.nakaza.length + g.trvale.length, 'nákaza');
+  if (g.age < 18) assert.ok(!g.nakaza.length && !g.cekani && !g.zazil.includes('bezOchrany'), 'intimita jen pro dospělé');
+  if (g.pestoun) assert.ok(g.pestoun.celkem >= 0 && (!g.pestoun.dite || (g.pestoun.dite.age < 19 && g.pestoun.dite.relation <= 100 && !g.people.some((p) => p.id === g.pestoun.dite.id))), 'pěstoun');
+  assert.ok(G.obchodyTady(g).length <= 6 && new Set(G.obchodyTady(g).map((o) => o.typ)).size === G.obchodyTady(g).length && G.promenyTady(g).length <= 7);
+  if (G.posledniSraz(g)) { const o = G.osudyTridy(g, G.posledniSraz(g)); assert.deepEqual(o, G.osudyTridy(g, G.posledniSraz(g))); for (const x of o) cistyText(x.text); }
+  for (const [a, b] of G.souhrnRodu(g)) { cistyText(a); cistyText(b); }
+  for (const a of g.predci) if (a.kronika) for (const t of [a.kronika.titulek, a.kronika.zaver, ...a.kronika.kapitoly.map((k) => k.text), ...a.kronika.chvile.map((k) => k.text)]) cistyText(t);
   if (g.job && !g.dead) { const s = G.srovnejLidi(g); assert.ok(G.getSef(s), 'práce bez šéfa'); assert.equal(G.srovnejLidi(s), s, 'srovnání lidí se neustálí'); }
   if (g.pending && !g.pending.result) { const e = G.getEvent(g.pending.eventId); for (const t of [e.title, e.text, ...e.choices.map((c) => c.label)]) assert.ok(!/undefined|NaN|[{}|[\]]/.test(G.fill(t, g)), `${e.id}: ${G.fill(t, g)}`); }
   assert.ok(g.people.filter((p) => p.role === 'partner' && p.alive).length <= 1, 'víc partnerů');
@@ -108,7 +116,7 @@ function checkState(g) {
 // Sezónní nápady závisí na datu, test si proto drží Štědrý den
 G.nastavDatum(new Date(2026, 11, 24));
 assert.ok(!/[^yYě]šel[{«[]\|a/.test(source), "přišel/přišla má tvar š{el|la}");
-const stats = { lide: {}, stavby: {}, udalosti: {}, prace: {}, vzdelani: {}, obory: {}, konec: [], jmeni65: [], ve40: [], insolvence: 0, zazito: {}, nemoci: {}, akce: {}, funkce: {}, hodnosti: {}, slava: {}, bazar: [], firmy: [], role: {}, ozveny: 0, vysetrovani: 0, stuhy: {}, generace: {}, priciny: {}, zeme: {}, spory: {}, svet: {}, synergie: {}, gang: {}, konecRole: {}, nove: {}, mesta: {}, povest: [], chvile: {}, napady: {}, kurzy: {}, dalkove: 0 };
+const stats = { lide: {}, stavby: {}, udalosti: {}, prace: {}, vzdelani: {}, obory: {}, konec: [], jmeni65: [], ve40: [], insolvence: 0, zazito: {}, nemoci: {}, akce: {}, funkce: {}, hodnosti: {}, slava: {}, bazar: [], vek: [], firmy: [], role: {}, ozveny: 0, vysetrovani: 0, stuhy: {}, generace: {}, priciny: {}, zeme: {}, spory: {}, svet: {}, synergie: {}, gang: {}, konecRole: {}, nove: {}, mesta: {}, povest: [], chvile: {}, napady: {}, kurzy: {}, dalkove: 0 };
 
 // Velké chvíle se poznávají porovnáním života před změnou a po ní
 const cistyText = (t) => assert.ok(t && !/[{}|«»[\]]|undefined|NaN|null/.test(t), t);
@@ -190,7 +198,7 @@ function systemy(step, now) {
   const blazni = chance(0.1);
   const jde = (r, p) => (role === r ? chance(p) : blazni && chance(0.15));
   for (const [key, a] of Object.entries(G.AKCE)) {
-    const zajem = { klinika: chance(0.12), privydelek: chance(0.05), politika: jde('politik', key === 'obalka' ? 0.2 : 0.55), armada: jde('vojak', key === 'zalohaKonec' ? 0.1 : 0.7), sluzba: jde('policista', key === 'obalka' ? 0.12 : 0.6), slava: jde('hvezda', 0.6), firma: jde('podnikatel', key === 'propusteni' ? 0.05 : 0.5), policie: chance(0.12), pratele: chance(0.15), tradice: chance(0.15),
+    const zajem = { krasa: chance(0.12), klinika: chance(0.12), privydelek: chance(0.05), politika: jde('politik', key === 'obalka' ? 0.2 : 0.55), armada: jde('vojak', key === 'zalohaKonec' ? 0.1 : 0.7), sluzba: jde('policista', key === 'obalka' ? 0.12 : 0.6), slava: jde('hvezda', 0.6), firma: jde('podnikatel', key === 'propusteni' ? 0.05 : 0.5), policie: chance(0.12), pratele: chance(0.15), tradice: chance(0.15),
       gang: jde('gangster', key === 'gangSvedek' ? 0.03 : key === 'gangPovyseni' ? 0.9 : 0.55), zdravi: role === 'pijan' ? now().age > 45 && chance(0.3) : chance(0.2), cizina: chance(0.4), cesty: jde('svetobeznik', 0.3) || chance(0.01), spory: chance(0.4), parta: chance(0.35), zahrada: chance(0.35), rod: chance(0.12), stari: chance(0.25) }[a.skupina];
     if (zajem && !G.akceBlocker(now(), key)) { count(stats.akce, key); step((s) => (chance(0.5) ? G.doAkce(s, key) : G.udelejKrok(s, { t: 'akce', k: key }))); }
   }
@@ -307,6 +315,20 @@ function extraActions(step, now) {
     step((s) => { const x = s.yearly.trh.find((y) => y.id === n); assert.ok(x.cena >= x.mez && x.cena > 0); G.tipOka(s, x); const po = G.kupVec(s, n); if (po !== s) { count(stats.nove, `vec-${x.stupen}`); stats.bazar.push(-x.cena); } return po; });
   }
   for (const v of now().veci) if (chance(0.5)) step((s) => { const co = any(['odhad', 'odhad', 'oprava', 'prodej']); const po = G.resVec(s, v.id, co); if (po !== s) { count(stats.nove, `bazar-${co}`); stats.bazar.push(po.money - s.money); } return po; });
+  for (const o of G.obchodyTady(now())) if (chance(0.2)) step((s) => { const po = G.zajdiDoObchodu(s, o.id); if (po !== s) count(stats.nove, `obchod-${o.typ}`); return po; });
+  if (chance(0.06)) step((s) => { const po = G.stanSePestounem(s); if (po !== s) count(stats.nove, 'pestoun'); return po; });
+  if (chance(0.01)) step(G.skonciPestoun);
+  for (const p of now().people) if (p.pece === 'druha' && chance(0.5)) step((s) => { const po = G.zadejStridavou(s, p.id); if (po !== s) count(stats.nove, 'pece-zadost'); return po; });
+  for (const x of G.promenyTady(now())) count(stats.nove, `promena-${x.key}`);
+  if (chance(0.3)) step(G.jdiNaVecirek);
+  if (chance(0.5)) step((s) => { const k = G.smenaHra(s); const po = G.vezmiSmenu(s); if (po !== s) count(stats.nove, `smena-${k}`); return po; });
+  if (chance(0.4)) step((s) => G.startPartnerStep(s, 'noc'));
+  if (chance(0.2)) step(G.jdiDoBaru);
+  for (const id of now().trvale) count(stats.nove, `trvale-${id}`);
+  if (chance(0.1)) step((s) => { const c = any(Object.keys(G.ZIVOTNI_STYLY)); const k = any(Object.keys(G.ZIVOTNI_STYLY[c].volby)); const po = G.nastavStyl(s, c, k); if (po !== s) count(stats.nove, `styl-${k}`); return po; });
+  if (chance(0.15)) step((s) => { const po = G.ucesat(s, any(Object.keys(G.KADERNIK)), { ucesNovy: 2, stats: 5 }); assert.ok(!po.look.stats); return po; });
+  if (chance(0.15)) step((s) => G.nakupObleceni(s, any(Object.keys(G.SATNIK)), 2));
+  for (const l of Object.values(G.coOvlivnuje(now()))) for (const [t, n] of l) assert.ok(t && Number.isInteger(n), t);
   if (chance(0.12)) step((s) => { const k = any(Object.keys(G.SEZONY)); const po = G.oslavSezonu(s, k); if (po !== s) count(stats.nove, `sezona-${k}`); return po; });
   if (chance(0.06)) step((s) => { const po = G.pozadejOAdopci(s); if (po !== s) count(stats.nove, 'adopce-zadost'); return po; });
   if (now().adopce) {
@@ -381,6 +403,7 @@ for (let i = 0; i < TADY; i += 1) {
     checkState(g);
     if (g.age === 65) stats.jmeni65.push(g.money);
     if (g.age === 65 && rod === 1) (stats.role[povaha.role || 'bez role'] ||= []).push(G.netWorth(g));
+    if (g.age % 20 === 0) stats.vek.push({ ...g.stats, vek: g.age });
     if (g.age === 40) stats.ve40.push({ ...g.stats, money: g.money });
   }
   { const z = G.zapisDoSbirky(sbirka, g); sbirka = z.sbirka; g = z.g; assert.ok(g.zapsano && G.zapisDoSbirky(sbirka, g).sbirka === sbirka, 'život zapsaný dvakrát'); }
@@ -400,7 +423,7 @@ for (let i = 0; i < TADY; i += 1) {
   const heirs = g.people.filter((p) => p.role === 'child' && p.alive);
   if (!heirs.length) break;
   { const pred = g; g = G.continueAsChild(JSON.parse(JSON.stringify(g)), any(heirs).id); g = vnimej(pred, g); }
-  assert.ok(!g.dead && g.predci.length === rod);
+  assert.ok(!g.dead && g.predci.length === rod && g.predci.at(-1).kronika.kapitoly.length);
   assert.ok(!g.scenar && !g.triumf && !g.zavet && !g.loni.length);
   if (g.pending) count(stats.nove, 'dedicove');
   g = liveYear(g);
@@ -427,7 +450,25 @@ function uplne(chybi, popis) { if (chybi.length) mezery.push(`${popis}: ${chybi.
   assert.ok(G.availableEvents({ ...ministr, politika: { ...ministr.politika, funkce: 'ministr', nejvyssi: 'ministr' } }).some((e) => e.id === 'pl-krize'));
   count(stats.udalosti, 'pl-krize');
 }
+{
+  // Nezletilí a nezletilý protějšek: žádná společná noc, žádný bar
+  const mladi = { ...G.createCharacter(), age: 17 };
+  assert.equal(G.jdiDoBaru(mladi), mladi);
+  const s = { ...mladi, people: [...mladi.people, { ...G.createPerson('partner', 'f', ['Novák', 'Nováková'], 17, 90), status: 'chodime' }] };
+  assert.equal(G.startPartnerStep(s, 'noc'), s);
+  assert.equal(G.startPartnerStep({ ...s, age: 18 }, 'noc').pending, null);
+  assert.deepEqual(G.FX_SYSTEMY.noc(s, 'ne').g, s);
+}
+uplne(Object.keys(G.ILLNESSES).filter((id) => !stats.nemoci[id]), 'nemoc, kterou nikdo nedostal');
 uplne(all.map((e) => e.id).filter((id) => !stats.udalosti[id]), 'události, které nikdy nenastaly');
+// Práce vázané na místo si náhodný život vybere málokdy, proto se ověří přímo, že na ně s kvalifikací dosáhne
+for (const id of Object.keys(G.JOBS).filter((k) => !stats.prace[k] && G.JOBS[k].mesto)) {
+  const kde = G.CITIES.map(([n]) => n).find((n) => G.JOBS[id].mesto.some((m) => m === n || m === G.typMesta(n)));
+  const c = G.createCharacter();
+  const znalec = { ...c, age: 35, education: 'vysoka', degrees: Object.keys(G.VS_PROGRAMS), stredni: Object.keys(G.PROGRAMS), kurzy: Object.keys(G.KURZY), flags: ['ridicak'], stats: { stesti: 90, zdravi: 90, inteligence: 95, vzhled: 90 }, city: G.najdiMesto(kde) };
+  assert.equal(G.jobBlocker(znalec, id), '', `${id}: nedosažitelná práce`);
+  count(stats.prace, id);
+}
 uplne(Object.keys(G.JOBS).filter((id) => !stats.prace[id]), 'práce, kterou nikdo nezískal');
 
 /* --- Vrchol podsvětí je vzácný, proto se ověřuje zvlášť --- */
@@ -553,6 +594,7 @@ for (let i = 0; i < 40; i += 1) { const d = new Date(2026, 0, 5 + i * 7); assert
 }
 
 const q = (list, p) => [...list].sort((a, b) => a - b)[Math.floor(list.length * p)];
+for (const vek of [20, 40, 60, 80]) console.log(`Rozložení ve ${vek} (10 %, medián, 90 %):`, ['stesti', 'zdravi', 'inteligence', 'vzhled'].map((k) => `${k} ${[0.1, 0.5, 0.9].map((x) => q(stats.vek.filter((y) => y.vek === vek).map((y) => y[k]), x)).join('/')}`).join(', '));
 const avg = (key) => Math.round(stats.ve40.reduce((s, x) => s + x[key], 0) / stats.ve40.length);
 console.log(`OK: ${LIVES} životů, ${G.EVENTS.length} událostí + ${G.MILESTONES.length} milníky, ${Object.keys(G.JOBS).length} povolání`);
 console.log('Věk úmrtí (min, 10 %, medián, 90 %, max):', q(stats.konec, 0), q(stats.konec, 0.1), q(stats.konec, 0.5), q(stats.konec, 0.9), q(stats.konec, 0.9999));
@@ -570,7 +612,7 @@ console.log('Nezískané úspěchy:', G.USPECHY.filter((u) => !sbirka.uspechy[u.
 uplne(Object.keys(G.AKCE).filter((k) => !stats.akce[k]), 'akce, kterou nikdo neudělal');
 console.log('Nové systémy:', JSON.stringify(stats.nove), '| města (roky):', JSON.stringify(stats.mesta), '| scénáře ze 14:', JSON.stringify(uspesnost), '| pověst rodu:', [0.1, 0.5, 0.9].map((x) => q(stats.povest, x)).join(', '));
 if (process.env.UKAZKY) console.log(JSON.stringify(stats.ukazky, null, 1));
-uplne([...Object.keys(G.KROUZKY).map((k) => `krouzek-${k}-mistr`), 'laska-skola', 'laska-pritel', 'laska-lavice', 'laska-manzele', ...Object.keys(G.DITE_OSOBNOSTI).map((k) => `dite-${k}`), 'adopce-zadost', 'adopce-jedno', 'adopce-dva', ...Object.keys(G.PLASTIKY).map((k) => `plastika-${k}`), 'firma-najem', 'firma-konkurence', ...Object.keys(G.TYM_AKCE).map((k) => `firma-${k}`), ...Object.keys(G.SEZONY).map((k) => `sezona-${k}`), ...Object.keys(G.TAHY).map((k) => `tah-${k}`), ...G.KVALITA_VECI.map((k) => `vec-${k[3]}`), ...['odhad', 'oprava', 'prodej'].map((k) => `bazar-${k}`), ...Object.keys(G.POVAHY_TYMU).map((k) => `tym-${k}`), ...Object.entries(G.PRIBEHY).flatMap(([k, x]) => Object.keys(x.konce).map((e) => `konec-${k}-${e}`))].filter((k) => !stats.nove[k]), 'dětství a výchova, které nikdo nezažil');
+uplne([...Object.keys(G.KROUZKY).map((k) => `krouzek-${k}-mistr`), 'laska-skola', 'laska-pritel', 'laska-lavice', 'laska-manzele', ...Object.keys(G.DITE_OSOBNOSTI).map((k) => `dite-${k}`), 'adopce-zadost', 'adopce-jedno', 'adopce-dva', ...Object.keys(G.PLASTIKY).map((k) => `plastika-${k}`), 'firma-najem', 'firma-konkurence', ...Object.keys(G.TYM_AKCE).map((k) => `firma-${k}`), ...Object.keys(G.SEZONY).map((k) => `sezona-${k}`), 'pestoun', 'pece-zadost', ...Object.keys(G.OBCHODY).map((k) => `obchod-${k}`), ...Object.keys(G.PROMENY).map((k) => `promena-${k}`), ...Object.keys(G.SMENY).map((k) => `smena-${k}`), 'trvale-hiv', ...Object.values(G.ZIVOTNI_STYLY).flatMap((c) => Object.keys(c.volby)).map((k) => `styl-${k}`), ...Object.keys(G.TAHY).map((k) => `tah-${k}`), ...G.KVALITA_VECI.map((k) => `vec-${k[3]}`), ...['odhad', 'oprava', 'prodej'].map((k) => `bazar-${k}`), ...Object.keys(G.POVAHY_TYMU).map((k) => `tym-${k}`), ...Object.entries(G.PRIBEHY).flatMap(([k, x]) => Object.keys(x.konce).map((e) => `konec-${k}-${e}`))].filter((k) => !stats.nove[k]), 'dětství a výchova, které nikdo nezažil');
 console.log('Kurzy a pasivní příjmy:', JSON.stringify(stats.kurzy), '| dálkově a v práci (roky):', stats.dalkove, '| práce:', JSON.stringify(stats.prace));
 uplne([...Object.keys(G.KURZY), ...Object.keys(G.PASIVNI)].filter((k) => !stats.kurzy[k]), 'kurz nebo příjem, který si nikdo nepořídil');
 assert.ok(stats.dalkove > 0);
