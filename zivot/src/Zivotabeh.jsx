@@ -825,7 +825,7 @@ const PROPERTIES = {
   dum: { label: 'Rodinný dům se zahradou', cena: 7800000, provoz: 92000, radost: 6 },
   chalupa: { label: 'Chalupa v horách', cena: 1900000, provoz: 26000, radost: 5 },
   vila: { label: 'Vila s bazénem', cena: 21000000, provoz: 260000, radost: 9 },
-  chata: { label: 'Vlastní chata', cena: 1500000, provoz: 18000, radost: 4, jenStavba: true },
+  chata: { label: 'Vlastní chata', cena: 2100000, provoz: 18000, radost: 4, jenStavba: true },
   domek: { label: 'Malý domek', cena: 5200000, provoz: 58000, radost: 5, jenStavba: true },
   bytovka: { label: 'Bytový dům', cena: 25000000, provoz: 240000, radost: 2, jenStavba: true },
 };
@@ -2393,7 +2393,7 @@ const VYUZITI = {
   kemp: { label: 'Otevřít kemp', text: 'Čtyři sprchy, třicet stanů a kytara, která nejde vypnout.', cena: 340000, vynos: 98000, kde: ['louka', 'vyhled', 'les', 'kasarny'] },
 };
 const STAVBY = {
-  chata: { typ: 'chata', label: 'Chata', text: 'Jeden pokoj, jedna kamna a tisíc komárů.', podil: 0.74, najata: true },
+  chata: { typ: 'chata', label: 'Chata', text: 'Jeden pokoj, jedna kamna a tisíc komárů.', podil: 0.6, najata: true },
   domek: { typ: 'domek', label: 'Malý domek', text: 'Tři pokoje a půda, kam se vejde všechno, co nechceš vyhodit.', podil: 0.74 },
   dum: { typ: 'dum', label: 'Rodinný dům', text: 'Pokoj pro každého a jeden navíc pro žehlicí prkno.', podil: 0.77 },
   vila: { typ: 'vila', label: 'Vila s bazénem', text: 'Bazén bude hotový první. Vždycky je.', podil: 0.78 },
