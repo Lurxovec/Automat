@@ -105,7 +105,10 @@ function checkState(g) {
   if (g.job) assert.ok(g.job.plat > 0 && G.jobTitle(g) && g.job.vykon >= 0 && g.job.vykon <= 100);
 }
 
-const stats = { lide: {}, stavby: {}, udalosti: {}, prace: {}, vzdelani: {}, obory: {}, konec: [], jmeni65: [], ve40: [], insolvence: 0, zazito: {}, nemoci: {}, akce: {}, funkce: {}, hodnosti: {}, slava: {}, firmy: [], role: {}, ozveny: 0, vysetrovani: 0, stuhy: {}, generace: {}, priciny: {}, zeme: {}, spory: {}, svet: {}, synergie: {}, gang: {}, konecRole: {}, nove: {}, mesta: {}, povest: [], chvile: {}, napady: {}, kurzy: {}, dalkove: 0 };
+// Sezónní nápady závisí na datu, test si proto drží Štědrý den
+G.nastavDatum(new Date(2026, 11, 24));
+assert.ok(!/[^yYě]šel[{«[]\|a/.test(source), "přišel/přišla má tvar š{el|la}");
+const stats = { lide: {}, stavby: {}, udalosti: {}, prace: {}, vzdelani: {}, obory: {}, konec: [], jmeni65: [], ve40: [], insolvence: 0, zazito: {}, nemoci: {}, akce: {}, funkce: {}, hodnosti: {}, slava: {}, bazar: [], firmy: [], role: {}, ozveny: 0, vysetrovani: 0, stuhy: {}, generace: {}, priciny: {}, zeme: {}, spory: {}, svet: {}, synergie: {}, gang: {}, konecRole: {}, nove: {}, mesta: {}, povest: [], chvile: {}, napady: {}, kurzy: {}, dalkove: 0 };
 
 // Velké chvíle se poznávají porovnáním života před změnou a po ní
 const cistyText = (t) => assert.ok(t && !/[{}|«»[\]]|undefined|NaN|null/.test(t), t);
@@ -213,6 +216,13 @@ function systemy(step, now) {
   if (jde('hvezda', 0.5) && !now().slava.obor) step((s) => G.zacniSlavu(s, any(Object.keys(G.SLAVA))));
   if (now().slava.obor) count(stats.slava, now().slava.obor);
   if (jde('podnikatel', 0.7) && !now().firma) step((s) => { const o = Object.keys(G.FIRMY).filter((k) => !G.firmaBlocker(s, k)); return o.length ? G.zalozFirmu(s, any(o)) : s; });
+  if (now().firma) {
+    assert.equal((now().firma.tym || []).length, now().firma.lide, 'tým nesedí s počtem lidí');
+    for (const u of now().yearly.uchazeci || []) if (chance(0.4)) step((s) => { const po = G.najmiCloveka(s, u.id); if (po !== s) count(stats.nove, 'firma-najem'); return po; });
+    for (const p of now().firma.tym || []) { count(stats.nove, `tym-${p.vlastnost}`); if (chance(0.15)) step((s) => { const k = any(['pochvalit', 'pochvalit', 'premie', 'zastupce', 'vyhodit']); const po = G.resTym(s, p.id, k); if (po !== s) count(stats.nove, `firma-${k}`); return po; }); if (!now().firma) break; }
+    if (now().firma && now().firma.konkurence) count(stats.nove, 'firma-konkurence');
+  }
+  for (const [k, p] of Object.entries(now().pribehy)) if (p.konec && p.konecVek === now().age) count(stats.nove, `konec-${k}-${p.konec}`);
   if (now().firma) { stats.firmy.push(now().firma.zisk || 0); if (chance(0.1)) step((s) => G.nastavCenik(s, any(Object.keys(G.CENIK)))); if (chance(0.02)) step(G.prodejFirmu); }
   if (jde('investor', 0.7)) step((s) => G.investuj(s, any(Object.keys(G.INVESTICE)), any([10000, 100000, Math.floor(s.money / 2)])));
   if (chance(0.03)) step((s) => { const k = any(Object.keys(G.INVESTICE)); return G.investuj(s, k, -s.investice[k]); });
@@ -292,6 +302,12 @@ function extraActions(step, now) {
     if (chance(0.02)) step(G.breakUp);
     if (G.getPartner(now())?.status === 'manzele') count(stats.zazito, 'manzelstvi');
   }
+  for (const n of (now().yearly.trh || []).map((x) => x.id)) if (chance(povaha.role === 'investor' ? 0.4 : 0.06)) {
+    for (let i = 0; i < 5; i += 1) step((s) => { const tah = any(Object.keys(G.TAHY)); const po = G.smlouvej(s, n, tah); if (po !== s) count(stats.nove, `tah-${tah}`); return po; });
+    step((s) => { const x = s.yearly.trh.find((y) => y.id === n); assert.ok(x.cena >= x.mez && x.cena > 0); G.tipOka(s, x); const po = G.kupVec(s, n); if (po !== s) { count(stats.nove, `vec-${x.stupen}`); stats.bazar.push(-x.cena); } return po; });
+  }
+  for (const v of now().veci) if (chance(0.5)) step((s) => { const co = any(['odhad', 'odhad', 'oprava', 'prodej']); const po = G.resVec(s, v.id, co); if (po !== s) { count(stats.nove, `bazar-${co}`); stats.bazar.push(po.money - s.money); } return po; });
+  if (chance(0.12)) step((s) => { const k = any(Object.keys(G.SEZONY)); const po = G.oslavSezonu(s, k); if (po !== s) count(stats.nove, `sezona-${k}`); return po; });
   if (chance(0.06)) step((s) => { const po = G.pozadejOAdopci(s); if (po !== s) count(stats.nove, 'adopce-zadost'); return po; });
   if (now().adopce) {
     assert.ok(['ceka', 'vyber'].includes(now().adopce.faze));
@@ -372,6 +388,7 @@ for (let i = 0; i < TADY; i += 1) {
   count(stats.vzdelani, g.education);
   g.degrees.forEach((d) => count(stats.obory, d));
   if (g.flags.includes('insolvence')) stats.insolvence += 1;
+  { const z = G.zivotopis(g); assert.deepEqual(z, G.zivotopis(g)); for (const t of [z.titulek, z.zaver, ...z.kapitoly.flatMap((k) => [k.nadpis, k.text]), ...z.kronika.map((r) => r.text)]) assert.ok(t && !/[{}|«»]|undefined|NaN|null|\[/.test(t), t); if (i < 1) console.log('Životopis:', JSON.stringify(z)); }
   { const n = G.nekrolog(g); assert.deepEqual(n, G.nekrolog(g)); for (const t of [n.titulek, n.vanek, ...n.odstavce]) assert.ok(t && !/[{}|«»]|undefined|NaN|null|\[/.test(t), t); if (i < 3) stats.ukazky = [...(stats.ukazky || []), n]; }
   stats.povest.push(g.rod.povest);
   count(stats.stuhy, G.getRibbon(g).label);
@@ -398,6 +415,10 @@ if (!isMainThread) { parentPort.postMessage({ stats, sbirka }); await new Promis
 /* --- Všechno se musí dát zažít --- */
 // Sebere všechny mezery najednou, ať je vidět celý seznam, a selže až na konci
 const mezery = [];
+console.log('Bazar, čistý součet na nákup:', Math.round(stats.bazar.reduce((a, b) => a + b, 0) / Math.max(1, Object.entries(stats.nove).filter(([k]) => k.startsWith('vec-')).reduce((a, [, n]) => a + n, 0))));
+for (let m = 1; m <= 12; m += 1) for (let d = 1; d <= 31; d += 1) { const k = G.sezonaDne(m, d); assert.ok(k === null || G.SEZONNI_UDALOSTI[k].length); }
+assert.equal(G.sezonaDne(12, 24), 'vanoce');
+assert.equal(G.sezonaDne(5, 20), null);
 function uplne(chybi, popis) { if (chybi.length) mezery.push(`${popis}: ${chybi.join(', ')}`); }
 
 // Ministrů je za běh málo, jejich nejvzácnější událost se proto ověřuje přímo
@@ -549,7 +570,7 @@ console.log('Nezískané úspěchy:', G.USPECHY.filter((u) => !sbirka.uspechy[u.
 uplne(Object.keys(G.AKCE).filter((k) => !stats.akce[k]), 'akce, kterou nikdo neudělal');
 console.log('Nové systémy:', JSON.stringify(stats.nove), '| města (roky):', JSON.stringify(stats.mesta), '| scénáře ze 14:', JSON.stringify(uspesnost), '| pověst rodu:', [0.1, 0.5, 0.9].map((x) => q(stats.povest, x)).join(', '));
 if (process.env.UKAZKY) console.log(JSON.stringify(stats.ukazky, null, 1));
-uplne([...Object.keys(G.KROUZKY).map((k) => `krouzek-${k}-mistr`), 'laska-skola', 'laska-pritel', 'laska-lavice', 'laska-manzele', ...Object.keys(G.DITE_OSOBNOSTI).map((k) => `dite-${k}`), 'adopce-zadost', 'adopce-jedno', 'adopce-dva', ...Object.keys(G.PLASTIKY).map((k) => `plastika-${k}`)].filter((k) => !stats.nove[k]), 'dětství a výchova, které nikdo nezažil');
+uplne([...Object.keys(G.KROUZKY).map((k) => `krouzek-${k}-mistr`), 'laska-skola', 'laska-pritel', 'laska-lavice', 'laska-manzele', ...Object.keys(G.DITE_OSOBNOSTI).map((k) => `dite-${k}`), 'adopce-zadost', 'adopce-jedno', 'adopce-dva', ...Object.keys(G.PLASTIKY).map((k) => `plastika-${k}`), 'firma-najem', 'firma-konkurence', ...Object.keys(G.TYM_AKCE).map((k) => `firma-${k}`), ...Object.keys(G.SEZONY).map((k) => `sezona-${k}`), ...Object.keys(G.TAHY).map((k) => `tah-${k}`), ...G.KVALITA_VECI.map((k) => `vec-${k[3]}`), ...['odhad', 'oprava', 'prodej'].map((k) => `bazar-${k}`), ...Object.keys(G.POVAHY_TYMU).map((k) => `tym-${k}`), ...Object.entries(G.PRIBEHY).flatMap(([k, x]) => Object.keys(x.konce).map((e) => `konec-${k}-${e}`))].filter((k) => !stats.nove[k]), 'dětství a výchova, které nikdo nezažil');
 console.log('Kurzy a pasivní příjmy:', JSON.stringify(stats.kurzy), '| dálkově a v práci (roky):', stats.dalkove, '| práce:', JSON.stringify(stats.prace));
 uplne([...Object.keys(G.KURZY), ...Object.keys(G.PASIVNI)].filter((k) => !stats.kurzy[k]), 'kurz nebo příjem, který si nikdo nepořídil');
 assert.ok(stats.dalkove > 0);

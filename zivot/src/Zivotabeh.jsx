@@ -1714,8 +1714,8 @@ const SCENARE = {
     start: { education: 'maturita', money: 140000, housing: 'garsonka', slava: { obor: 'zpevak', popularita: 17, vrchol: 58, roky: 20 } }, splneno: (g) => g.slava.popularita >= 70, selhalo: (g) => g.age > 60 || Boolean(g.dead),
   },
   duchodce: {
-    label: 'Důchodce s plánem', cil: 'Z důchodu vydělej milion.', vek: 66, zacatek: 'Důchod 13 800, gauč po tchánovi a leták s akcí na máslo. Plán je jasný.',
-    start: { education: 'vyucen', money: 120000, housing: 'garsonka', pension: 13800, kariera: 'tramvajak', stats: { zdravi: 82, stesti: 70 } }, splneno: (g) => netWorth(g) >= 1000000, selhalo: (g) => Boolean(g.dead),
+    label: 'Důchodce s plánem', cil: 'Měj na konci jmění aspoň 600 tisíc.', vek: 66, zacatek: 'Důchod 13 800, gauč po tchánovi a leták s akcí na máslo. Plán je jasný.',
+    start: { education: 'vyucen', money: 120000, housing: 'garsonka', pension: 13800, kariera: 'tramvajak', stats: { zdravi: 82, stesti: 70 } }, splneno: (g) => netWorth(g) >= 600000, selhalo: (g) => Boolean(g.dead),
   },
   hrad: {
     label: 'Z vesnice až na Hrad', cil: 'Staň se hlavou státu.', vek: 18, mesto: 'Horní Dolní', zacatek: 'Autobus jede dvakrát denně. Jeden z nich musí na Hrad.',
@@ -1726,8 +1726,8 @@ const SCENARE = {
     start: { education: 'vyucen', money: -60000, housing: 'pokoj', zavislost: { alkohol: 68, automaty: 41 }, stats: { zdravi: 48, stesti: 40 } }, splneno: (g) => g.zavislost.alkohol < 20 && g.zavislost.automaty < 20 && g.money >= 250000, selhalo: (g) => g.age > 55 || Boolean(g.dead),
   },
   zverinec: {
-    label: 'Byt plný tlapek', cil: 'Měj čtyři zvířata a do 40 let vlastní dům.', vek: 25, mesto: 'Kladno', zacatek: 'Garsonka, tři zvířata a domovník, který tvrdí, že slyšel kozu.',
-    start: { education: 'maturita', money: 80000, housing: 'garsonka', job: ['pokladni', 0], zvirata: ['pes', 'kocka', 'zelva'] }, splneno: (g) => g.mazlicci.length >= 4 && g.nemovitosti.some((n) => ['dum', 'domek', 'vila'].includes(n.typ)), selhalo: (g) => g.age > 40 || Boolean(g.dead),
+    label: 'Byt plný tlapek', cil: 'Měj čtyři zvířata a do 45 let vlastní bydlení.', vek: 25, mesto: 'Kladno', zacatek: 'Garsonka, tři zvířata a domovník, který tvrdí, že slyšel kozu.',
+    start: { education: 'maturita', money: 220000, housing: 'garsonka', job: ['pokladni', 0], zvirata: ['pes', 'kocka', 'zelva'] }, splneno: (g) => g.mazlicci.length >= 4 && g.nemovitosti.length > 0, selhalo: (g) => g.age > 45 || Boolean(g.dead),
   },
   vojin: {
     label: 'Od ponožek ke generálovi', cil: 'Do 52 let velíš celé armádě.', vek: 21, zacatek: 'Ponožky zeleně, postel do zákrytu a budík, který křičí.',
@@ -1909,6 +1909,13 @@ const VYZVY = {
 /* --- Úspěchy --- sbírají se napříč všemi životy */
 const deti = (g) => g.people.filter((p) => p.role === 'child');
 const USPECHY = [
+  { id: 'poklad', label: 'Oko jako jestřáb', text: 'Najdi na bazaru opravdový poklad.', test: (g) => g.zazil.includes('poklad') },
+  { id: 'kalendar', label: 'Celý rok na nohou', text: 'Oslav v jednom životě čtyři různé sezónní akce.', test: (g) => g.zazil.includes('kalendar') },
+  { id: 'krevDarce', label: 'Litr sem, litr tam', text: 'Daruj desetkrát krev.', test: (g) => g.klinika.krev >= 10 },
+  { id: 'novyDomov', label: 'A zítra taky', text: 'Dej domov adoptovanému dítěti.', test: (g) => g.zazil.includes('adopce') },
+  { id: 'vypravec', label: 'To by nikdo nevymyslel', text: 'Dotáhni v jednom životě tři příběhy až do konce.', test: (g) => Object.values(g.pribehy).filter((x) => x.konec).length >= 3 },
+  { id: 'pohltit', label: 'Balonky zůstaly', text: 'Kup konkurenční podnik.', test: (g) => g.zazil.includes('pohltit') },
+  { id: 'odSkoly', label: 'Od gumy k prstýnku', text: 'Vezmi si svou lásku ze školy.', test: (g) => g.people.some((p) => p.skolni && p.status === 'manzele') },
   { id: 'stavitel', label: 'Dům z vlastních rukou', text: 'Postav si vlastníma rukama jakoukoli stavbu.', test: (g) => g.zazil.includes('postaveno-sam') },
   { id: 'urad', label: 'Razítkový král', text: 'Obejdi všechna razítka za jediný den.', test: (g) => g.zazil.includes('urad') },
   { id: 'cernastavba', label: 'Jaký dům?', text: 'Vlastni dům, o kterém úřad neví.', test: (g) => g.nemovitosti.some((n) => n.cerna) },
@@ -2002,6 +2009,25 @@ const vFunkci = (g) => Boolean(g.politika.funkce);
 const znamy = (g) => Boolean(g.slava.obor);
 
 const AKCE = {
+  /* --- Konkurence --- */
+  cenovaValka: {
+    skupina: 'firma', ikona: 'firma', label: 'Vyhlásit cenovou válku', hint: 'Oslabí konkurenci, na čas bolí i tebe', cena: 60000, kdy: (g) => Boolean(g.firma && g.firma.konkurence),
+    outcomes: [
+      { w: 3, text: 'Slevy byly tak velké, že konkurence přišla nakoupit k tobě.', fx: { konkurence: [-24, -14], povest: 4 } },
+      { w: 1, text: 'Slevnili taky. Zákazníci mají žně a ty máš k večeři chleba.', fx: { konkurence: [-6, 2], stesti: -4 } },
+    ],
+  },
+  spehKonkurence: {
+    skupina: 'firma', ikona: 'firma', label: 'Omrknout konkurenci', hint: 'Falešný knír a otevřené oči', kdy: (g) => Boolean(g.firma && g.firma.konkurence),
+    outcomes: [
+      { w: 3, text: 'S falešným knírem sis {objednal|objednala}, {snědl|snědla} a {zapsal|zapsala} recept. Obsluha ti dala slevu pro důchodce.', fx: { kvalita: [4, 9], konkurence: -4 } },
+      { w: 1, text: 'Knír spadl do polévky. Majitel ho vrátil v sáčku a poslal pozdrav.', fx: { stesti: 4, konkurence: 5 } },
+    ],
+  },
+  koupitKonkurenci: {
+    skupina: 'firma', ikona: 'firma', label: 'Koupit konkurenci', hint: 'Jen když je slabá. Získáš provoz i dva lidi', cena: (g) => Math.round(FIRMY[g.firma ? g.firma.typ : 'remeslo'].vklad * 0.6), kdy: (g) => Boolean(g.firma && g.firma.konkurence && g.firma.konkurence.sila <= 25),
+    outcomes: [{ w: 1, text: 'Neonový nápis naproti zhasl a rozsvítil se tvůj. Balonky jsi {nechal|nechala} viset.', fx: { pohltit: true, stesti: 12 } }],
+  },
   /* --- Klinika --- */
   velkaProhlidka: {
     skupina: 'klinika', ikona: 'zdravi', label: 'Velká prohlídka', hint: 'Celý den, všechny přístroje, dvě sušenky', cena: 8500, min: 25,
@@ -2012,7 +2038,7 @@ const AKCE = {
     ],
   },
   darovatKrev: {
-    skupina: 'klinika', ikona: 'zdravi', label: 'Darovat krev', hint: (g) => `Zdarma, dobrý pocit a svačina. Zatím ${g.klinika.krev}krát`, min: 18, kdy: (g) => g.age <= 65, blok: (g) => (g.stats.zdravi < 45 ? 'Chce to zdraví aspoň 45 %' : ''),
+    skupina: 'klinika', ikona: 'zdravi', label: 'Darovat krev', hint: (g) => `Zdarma, dobrý pocit a svačina${g.klinika.krev ? `. Zatím ${g.klinika.krev}krát` : ''}`, min: 18, kdy: (g) => g.age <= 65, blok: (g) => (g.stats.zdravi < 45 ? 'Chce to zdraví aspoň 45 %' : ''),
     outcomes: [
       { w: 4, text: 'Půl litru dobra a k tomu párek s hořčicí. Někdo, koho nikdy nepotkáš, ti dneska děkuje.', fx: { krev: 1, stesti: 6 } },
       { w: 1, text: 'Omdlel{|a} jsi dřív, než ti sundali náramek. Sestra řekla, že chlapi v montérkách padají taky.', fx: { krev: 1, stesti: 3, zdravi: -1 } },
@@ -2242,14 +2268,6 @@ const AKCE = {
     ],
   },
   /* Firma */
-  nabor: {
-    skupina: 'firma', ikona: 'firma', label: 'Přijmout člověka', hint: 'Víc práce, víc mezd', cena: 15000, kdy: (g) => Boolean(g.firma), blok: (g) => (g.firma.lide >= 25 ? 'Víc lidí se sem nevejde' : ''),
-    outcomes: [{ w: 1, text: 'Na inzerát přišlo devět lidí. Vyhrál jediný, který dorazil do správné budovy.', fx: { lide: 1 } }],
-  },
-  propusteni: {
-    skupina: 'firma', ikona: 'firma', label: 'Propustit člověka', hint: 'Nižší náklady, horší nálada', kdy: (g) => Boolean(g.firma) && g.firma.lide > 0,
-    outcomes: [{ w: 1, text: 'Nejhorší rozhovor roku. Hrnek si odnesl s sebou.', fx: { lide: -1, stesti: -6, povest: -4 } }],
-  },
   propagace: {
     skupina: 'firma', ikona: 'firma', label: 'Zaplatit reklamu', hint: 'Pověst přivede zákazníky', cena: 45000, kdy: (g) => Boolean(g.firma),
     outcomes: [
@@ -2362,7 +2380,7 @@ const AKCE = {
     skupina: 'zdravi', ikona: 'zdravi', label: 'Klub abstinentů', hint: 'Zdarma, každé úterý, s bábovkou', min: 18, kdy: (g) => g.zavislost.alkohol >= 20,
     outcomes: [
       { w: 7, text: 'Řekl{|a} jsi nahlas svoje jméno. Potlesk, bábovka a kávovar, který bublá jako kdysi hospoda.', fx: { alkohol: -28, stesti: 4 } },
-      { w: 3, text: 'Cestou z klubu jsou tři hospody. Došel{|a} jsi k té druhé.', fx: { alkohol: 6, stesti: -7 } },
+      { w: 3, text: 'Cestou z klubu jsou tři hospody. Doš{el|la} jsi k té druhé.', fx: { alkohol: 6, stesti: -7 } },
     ],
   },
   registr: {
@@ -3287,7 +3305,7 @@ const STAVBA_UDALOSTI = [
     id: 'sb-med', vaha: 2, kdy: (g, p) => p.stavba.postup >= 40, title: 'Kdo ukradl kabely?', text: 'Ráno chybí všechny kabely i okap. Na zemi leží lístek: „Děkujeme, pěkné.“',
     choices: [
       volba('Koupit nové a hlídacího psa', vysledek(1, 'Pes se jmenuje Jistič. Zloděje by olízal, ale vypadá přísně.', { penize: -52000, stesti: 3 })),
-      volba('Prohledat výkupny', vysledek((g) => g.stats.inteligence, 'Třetí výkupna, zadní regál. I s okapem a omluvou.', { stesti: 7 }), vysledek(45, 'Našel{|a} jsi cizí kabely. Taky pěkné.', { penize: -52000, stesti: -3 })),
+      volba('Prohledat výkupny', vysledek((g) => g.stats.inteligence, 'Třetí výkupna, zadní regál. I s okapem a omluvou.', { stesti: 7 }), vysledek(45, 'Naš{el|la} jsi cizí kabely. Taky pěkné.', { penize: -52000, stesti: -3 })),
     ],
   },
   {
@@ -3435,7 +3453,437 @@ const SPECIALNI_UDALOSTI = [
   },
 ];
 
+/* =====================================================================================
+   PŘÍBĚHY NA POKRAČOVÁNÍ A LIDÉ VE FIRMĚ (data)
+   ===================================================================================== */
+
+/* --- Příběhy --- díl přijde vždycky po roce až třech. Volby sbírají body, podle nich dopadne závěr.
+   fx.pribeh = kolik bodů přidat a pokračuj dalším dílem | fx.konecPribehu = kterým koncem příběh skončil */
+const PRIBEHY = {
+  puda: {
+    label: 'Záhada na půdě', dilu: 5, min: 12, max: 70, kdy: () => true,
+    konce: { poklad: 'Pod třetím schodem ležel dědův poklad', laska: 'Děda schovával dopisy, ne peníze', zapomenuto: 'Dědova truhla zůstala zavřená', muzeum: 'Dědova truhla má vlastní vitrínu v muzeu' },
+  },
+  dopisy: {
+    label: 'Anonymní dopisy', dilu: 5, min: 20, max: 80, kdy: () => true,
+    konce: { ctitel: 'Pisatel byl tichý obdivovatel z pošty', vanek: 'Anonymní dopisy psal Vaněk. Ze samoty', ja: 'Anonymní dopisy {psal|psala} {sám|sama} sobě. Ze spaní', nikdy: 'Kdo psal anonymní dopisy, se nikdy nezjistilo' },
+  },
+  svj: {
+    label: 'Válka o společné prostory', dilu: 6, min: 25, max: 85, kdy: (g) => g.housing !== 'rodice' && !g.cizina,
+    konce: { mir: 'Válka skončila grilovačkou a pomníkem trpaslíka', vitezstvi: 'Dům má nové vedení a Vaněk nosí razítko', porazka: 'Vaněk vyhrál a na schodech se šeptá', vytah: 'Válku s Vaňkem ukončil výtah, který se na šest hodin zasekl' },
+  },
+  sourozenec: {
+    label: 'Fotka s cizím dítětem', dilu: 5, min: 22, max: 60, kdy: (g) => Boolean(g.surnamePair),
+    konce: { nalezen: 'Našel se sourozenec, o kterém nikdo nemluvil', dopis: 'Zůstal po něm jen dopis a kudrnatá fotka', omyl: 'Na fotce byl celou dobu pes sousedů', ticho: 'Rodinné tajemství zůstalo tajemstvím' },
+  },
+};
+
+const PRIBEHY_UDALOSTI = [
+  /* ---------- Záhada na půdě ---------- */
+  {
+    id: 'pr-puda-1', title: 'Truhla po dědovi', text: 'Na půdě pod kobercem stojí truhla se třemi zámky. Na víku je dědovým písmem: „Neotvírat. A když, tak pomalu.“',
+    choices: [
+      volba('Hledat klíče', vysledek(1, 'První klíč visel na hřebíku za kalendářem s traktory. Pasuje. Zbývají dva a děda se někde směje.', { pribeh: 2, stesti: 5, inteligence: 1 })),
+      volba('Vzít páčidlo', vysledek(1, 'První zámek povolil, páčidlo taky. Uvnitř víka je vyrytá šipka dolů do sklepa.', { pribeh: 0, zdravi: -1, stesti: 3 })),
+      volba('Zeptat se rodiny', vysledek(1, 'U stolu bylo ticho. Pak teta řekla: „To je ta truhla?“ a odešla umýt už umyté nádobí.', { pribeh: 1, stesti: 2 })),
+    ],
+  },
+  {
+    id: 'pr-puda-2', title: 'Tajný jízdní řád', text: 'V první přihrádce truhly leží jízdní řád z roku 1951 a v něm podtržený jediný vlak. Do města, kam rodina nikdy nejezdila.',
+    choices: [
+      volba('Jet tam', vysledek(1, 'Přednosta tě poslal do hospody, hostinská do kostela a farář ti podal druhý klíč. „Čekal jsem vás dřív.“', { pribeh: 3, penize: -900, stesti: 7 })),
+      volba('Hledat v archivu', vysledek(1, 'V kronice je dědovo jméno, datum a poznámka: „Odnesl basu.“ Hudební, doufáš.', { pribeh: 2, inteligence: 2 })),
+      volba('Prodat jízdní řád sběrateli', vysledek(1, 'Sběratel zaplatil a pak se zeptal, proč je na zadní straně nakreslená tvoje půda.', { pribeh: 0, penize: 1500 })),
+    ],
+  },
+  {
+    id: 'pr-puda-3', title: 'Paní v zeleném kabátě', text: 'U dědova hrobu stojí stará paní v zeleném kabátě. Položila tam housku s máslem a dívá se na tebe, jako by tě znala.',
+    choices: [
+      volba('Oslovit ji', vysledek(1, '„Máte jeho uši,“ řekla. Dědovi prý říkala Karlíčku a máslové housky jí dlužil od války.', { pribeh: 3, stesti: 6 })),
+      volba('Tajně ji sledovat', vysledek(1, 'Po třech ulicích se otočila a zavolala: „Pojďte blíž, takhle se nachladíte.“', { pribeh: 1, stesti: 3 })),
+      volba('Sníst housku', vysledek(1, 'Byla výborná. A byl v ní papírek s číslem. Naštěstí ho umíš přečíst i s máslem.', { pribeh: 2, stesti: 4, zdravi: 1 })),
+    ],
+  },
+  {
+    id: 'pr-puda-4', title: 'Druhé dno', text: 'V truhle zní druhé dno dutě. Zároveň přišel dopis od překupníka: nabízí za ni neotevřenou padesát tisíc.',
+    choices: [
+      volba('Otevřít druhé dno', vysledek(1, 'Dole leží mapa domu a na ní křížek. Pod třetím schodem.', { pribeh: 3, stesti: 6 })),
+      volba('Prodat ji i s tajemstvím', vysledek(1, 'Peníze přišly hned. Za týden taky pohled od překupníka: „Děkuju!!!“ Tři vykřičníky.', { konecPribehu: 'zapomenuto', penize: 50000, stesti: -6 })),
+      volba('Nejdřív všechno sepsat', vysledek(1, 'Máš šestnáct stran poznámek a jednu teorii s mimozemšťany. Tu jsi {škrtl|škrtla}. Tužkou.', { pribeh: 2, inteligence: 2 })),
+    ],
+  },
+  {
+    id: 'pr-puda-5', title: 'Pod třetím schodem', text: 'Schod vrže už šedesát let. Teď víš proč. Prkno se dá zvednout a pod ním leží balíček v ubrusu.',
+    choices: [
+      volba('Rozbalit ho', vysledek((g) => 10 + bodyPribehu(g, 'puda') * 7, 'Zlaté mince! A k nim lístek: „Kdo to došel až sem, umí hledat. Tak ať to umí i utratit. Děda.“', { konecPribehu: 'poklad', penize: [280000, 620000], stesti: 18 }), vysledek(45, 'Sto dvanáct dopisů od paní v zeleném kabátě. Každý začíná „Karlíčku“. Četl{|a} jsi je do rána.', { konecPribehu: 'laska', stesti: 14, inteligence: 2 })),
+      volba('Odnést ho paní v zeleném kabátě', vysledek(1, 'Rozvázala uzel, přečetla první větu a zavřela oči. „Tak on to přece jen napsal.“ Pohladila tě po tváři.', { konecPribehu: 'laska', stesti: 17 })),
+      volba('Dát ho i s truhlou do muzea', vysledek(1, 'Vitrína číslo čtyři. Děti se u ní zastavují a hlídačka jim vypráví o vlaku a housce.', { konecPribehu: 'muzeum', stesti: 12, povest: 5 })),
+    ],
+  },
+  /* ---------- Anonymní dopisy ---------- */
+  {
+    id: 'pr-dopisy-1', title: 'Obálka bez jména', text: 'Ve schránce leží obálka bez zpáteční adresy. Uvnitř jediná věta: „Ta modrá bunda vám slušela víc.“',
+    choices: [
+      volba('Vzít si zase modrou bundu', vysledek(1, 'Druhý den přišlo: „Vidíte.“ Je to hezké a strašidelné přesně napůl.', { pribeh: 2, vzhled: 2, stesti: 4 })),
+      volba('Vyvěsit dopis na nástěnku', vysledek(1, 'Do večera pod ním bylo jedenáct podpisů, že modrá opravdu slušela.', { pribeh: 1, stesti: 5 })),
+      volba('Koupit kameru ke schránce', vysledek(1, 'Kamera zachytila holuba, pošťáka a tvůj vlastní pohled do kamery.', { pribeh: 0, penize: -2500 })),
+    ],
+  },
+  {
+    id: 'pr-dopisy-2', title: 'Druhá obálka', text: '„Neberte si zítra autobus v 7:12.“ Písmo je úhledné, inkoust fialový a autobus jede za deset minut.',
+    choices: [
+      volba('Jít pěšky', vysledek(1, 'Autobus v 7:12 zůstal dvě hodiny stát v zácpě. Přiš{el|la} jsi včas a s rohlíkem.', { pribeh: 2, zdravi: 2, stesti: 5 })),
+      volba('Nastoupit natruc', vysledek(1, 'Dvě hodiny v zácpě. Na zadním skle zevnitř někdo prstem napsal: „Já to říkal.“ Nebo říkala?', { pribeh: 1, stesti: -2 })),
+      volba('Čekat na zastávce, kdo přijde', vysledek(1, 'Přišlo osm lidí. Jeden měl fialovou skvrnu na palci a utekl dřív, než jsi {vstal|vstala}.', { pribeh: 3, inteligence: 1 })),
+    ],
+  },
+  {
+    id: 'pr-dopisy-3', title: 'Fialový inkoust', text: 'V papírnictví ti prodavačka řekla, že fialový inkoust kupují jen tři lidé ve městě. A že jeden z nich právě stojí za tebou.',
+    choices: [
+      volba('Otočit se', vysledek(1, 'Dveře cinkly. Na podlaze zůstala rukavice. Voní po levanduli a po poštovní známce.', { pribeh: 3, stesti: 3 })),
+      volba('Koupit si fialový inkoust taky', vysledek(1, 'Teď jste čtyři. Doma jsi {napsal|napsala} odpověď a {nechal|nechala} ji ve schránce. Ráno byla pryč.', { pribeh: 2, penize: -120, stesti: 5 })),
+      volba('Zeptat se na jména', vysledek(1, '„Jeden je notář, druhý je mrtvý,“ řekla prodavačka. „Teda, aspoň si to myslíme.“', { pribeh: 1 })),
+    ],
+  },
+  {
+    id: 'pr-dopisy-4', title: 'Dopis, který už znáš', text: 'Nová obálka obsahuje větu, kterou jsi v životě {řekl|řekla} jen jednou. Ve školce. Kanárkovi.',
+    choices: [
+      volba('Prohledat staré krabice', vysledek(1, 'Na dně je tvoje sada razítek a prázdná lahvička. Od fialového inkoustu.', { pribeh: 0, inteligence: 2, stesti: 3 })),
+      volba('Nechat ve schránce pozvání na kávu', vysledek(1, 'Odpověď: „Čtvrtek, čtyři hodiny. Vezměte si modrou bundu.“', { pribeh: 4, stesti: 7 })),
+      volba('Přestat to řešit', vysledek(1, 'Dopisy přestaly chodit. Každé ráno se do schránky díváš o vteřinu déle, než je nutné.', { konecPribehu: 'nikdy', stesti: -2 })),
+    ],
+  },
+  {
+    id: 'pr-dopisy-5', title: 'Čtvrtek, čtyři hodiny', text: 'Kavárna, stůl u okna, dvě kávy. Dveře se otevírají. Srdce ti buší jako razítko na poště.',
+    choices: [
+      volba('Zůstat sedět', vysledek((g) => 15 + bodyPribehu(g, 'dopisy') * 6, 'Přišel člověk z přepážky číslo tři. Deset let ti podává balíky a nikdy nenašel odvahu říct víc než „podpis tady“.', { konecPribehu: 'ctitel', stesti: 17, novyKamarad: true }), vysledek(40, 'Přišel Vaněk. V obleku. „Nemám si s kým psát,“ řekl a sundal si klobouk. Vypili jste tři kávy.', { konecPribehu: 'vanek', stesti: 12 })),
+      volba('Schovat se za jídelní lístek', vysledek(1, 'Nad lístkem se objevily oči a fialový palec. Vaněk. „Vy se schováváte přede mnou, nebo za mě?“', { konecPribehu: 'vanek', stesti: 9 })),
+      volba('Podívat se do vlastního kalendáře', vysledek(1, 'Čtvrtek, čtyři, modrá bunda. Tvým písmem, tři měsíce staré. Lékařka řekla, že píšeš ze spaní. A pěkně.', { konecPribehu: 'ja', stesti: 6, inteligence: 3 })),
+    ],
+  },
+  /* ---------- Válka o společné prostory ---------- */
+  {
+    id: 'pr-svj-1', title: 'Kolo na chodbě', text: 'Na nástěnce visí papír: „Kolo ve 2. patře bude ZLIKVIDOVÁNO. Vaněk, předseda.“ Je to tvoje kolo a pan Vaněk předseda není.',
+    choices: [
+      volba('Připsat pod to pravopisné opravy', vysledek(1, 'Čtyři červené čárky a „dostatečná“. Druhý den visí nový papír. Laminovaný.', { pribeh: 3, stesti: 7 })),
+      volba('Uklidit kolo', vysledek(1, 'Kolo je ve sklepě. Vaněk to vzal jako výhru a začal měřit rohožky.', { pribeh: 0, stesti: -2 })),
+      volba('Zajít za ním s koláčem', vysledek(1, 'Koláč přijal, zvážil a zapsal. „Tohle bude v protokolu,“ řekl, ale dveře nechal pootevřené.', { pribeh: 2, stesti: 3 })),
+    ],
+  },
+  {
+    id: 'pr-svj-2', title: 'Válka rohožek', text: 'Všechny rohožky v domě jsou přes noc otočené přesně o devadesát stupňů. Vaněk stojí na schodech s úhloměrem.',
+    choices: [
+      volba('Založit odbojovou buňku', vysledek(1, 'Schází se ve sklepě u tří svíček. Heslo je „brambora“. Přihlásilo se šest bytů a jeden kocour.', { pribeh: 3, stesti: 8 })),
+      volba('Otočit je zpátky', vysledek(1, 'Ráno byly zase křivě. Tenhle tanec trval jedenáct dní.', { pribeh: 1, zdravi: 1 })),
+      volba('Nabídnout příměří', vysledek(1, 'Podepsali jste ho na víku popelnice. Vaněk si nechal ověřit podpis.', { pribeh: 2, stesti: 2 })),
+    ],
+  },
+  {
+    id: 'pr-svj-3', title: 'Trpaslík na střeše', text: 'Na střeše domu stojí metrový trpaslík a ukazuje na Vaňkovo okno. Nikdo neví, kdo ho tam dal. Všichni koukají na tebe.',
+    choices: [
+      volba('Přiznat se, i když jsi to {nebyl|nebyla} ty', vysledek(1, 'Sousedé ti nosí buchty. Skutečný pachatel ti poslal lístek: „Mistře.“', { pribeh: 3, stesti: 10 })),
+      volba('Pomoct Vaňkovi trpaslíka sundat', vysledek(1, 'Na žebříku jste ho drželi oba. Vaněk řekl „děkuji“ a sám se toho lekl.', { pribeh: 1, zdravi: -1, stesti: 5 })),
+      volba('Dát trpaslíkovi čepici', vysledek(1, 'Je zima. Druhý den mu někdo přidal šálu. Vaněk to nafotil ze čtyř stran.', { pribeh: 2, stesti: 7, penize: -200 })),
+    ],
+  },
+  {
+    id: 'pr-svj-4', title: 'Mimořádná schůze', text: 'Schůze trvá čtvrtou hodinu. Bod sedm: zákaz smíchu po dvaadvacáté. Hlasuje se zvednutím klíčů.',
+    choices: [
+      volba('Kandidovat na předsedu', vysledek(1, 'Tvoje řeč o rohožkách rozplakala druhé patro. Volby budou na jaře.', { pribeh: 4, stesti: 7, inteligence: 1 })),
+      volba('Začít se smát', vysledek(1, 'Nakazil se celý sál. Zápis končí slovy „nelze pokračovat“.', { pribeh: 2, stesti: 11 })),
+      volba('Hlasovat pro a jít spát', vysledek(1, 'Prošlo to o jeden klíč. O tvůj.', { pribeh: 0, stesti: -5 })),
+    ],
+  },
+  {
+    id: 'pr-svj-5', title: 'Výtah mezi třetím a čtvrtým', text: 'Výtah se zastavil. Uvnitř jsi ty, Vaněk, jeho metr a půl rohlíku. Zvonek nefunguje. Vaněk na to upozorňoval od roku 2004.',
+    choices: [
+      volba('Dát mu tu půlku rohlíku', vysledek(1, 'Rozlomil ji a vrátil ti větší kus. Změřil to předtím.', { pribeh: 4, stesti: 9 })),
+      volba('Konečně si to vyříkat', vysledek(1, 'Šest hodin. Došlo na dětství, na manželku, na trpaslíka. Hasiči vás našli, jak zpíváte.', { konecPribehu: 'vytah', stesti: 15, vztahVanek: 30 })),
+      volba('Mlčet celou dobu', vysledek(1, 'Tři hodiny ticha a pak jeho hlas: „To kolo bylo hezké.“', { pribeh: 1, stesti: 3 })),
+    ],
+  },
+  {
+    id: 'pr-svj-6', title: 'Volby do výboru', text: 'Urna je krabice od bot. Dům zadržel dech. Trpaslík na střeše má dneska kravatu.',
+    choices: [
+      volba('Sečíst hlasy', vysledek((g) => 10 + bodyPribehu(g, 'svj') * 6, 'Vyhrál{|a} jsi o čtyři byty! Vaněk ti předal razítko. Ruka se mu trochu třásla, tak sis ho {nechal|nechala} za tajemníka.', { konecPribehu: 'vitezstvi', stesti: 16, povest: 5 }), vysledek(50, 'Vaněk zvítězil. Smích po dvaadvacáté stojí padesát korun. Vybírá osobně a dává účtenku.', { konecPribehu: 'porazka', stesti: -7, penize: -600 })),
+      volba('Navrhnout, ať vládnete spolu', vysledek(1, 'Podali jste si ruce nad grilem. Trpaslík dostal podstavec a z chodby se stala místnost pro kola.', { konecPribehu: 'mir', stesti: 16, vztahVanek: 40 })),
+    ],
+  },
+  /* ---------- Fotka s cizím dítětem ---------- */
+  {
+    id: 'pr-sourozenec-1', title: 'Fotka s cizím dítětem', text: 'V rodinném albu je fotka, kterou jsi nikdy {neviděl|neviděla}. Rodiče, kočárek a u nich kudrnaté dítě, které nejsi ty.',
+    choices: [
+      volba('Zeptat se přímo', vysledek(1, 'Nedělní polévka vystydla. „To je na dlouho,“ zaznělo a album zmizelo ve skříni.', { pribeh: 2, stesti: -2 })),
+      volba('Fotku si schovat', vysledek(1, 'Na zadní straně je datum a razítko fotografa z Jihlavy. Fotograf ještě žije a slyší jen na jedno ucho.', { pribeh: 3, inteligence: 1 })),
+      volba('Vrátit ji a nic neříkat', vysledek(1, 'Album je zavřené. Kudrnaté dítě ti od té doby občas mává ve snu.', { pribeh: 0, stesti: -1 })),
+    ],
+  },
+  {
+    id: 'pr-sourozenec-2', title: 'Fotograf z Jihlavy', text: 'Starý fotograf si nasadil druhé brýle přes první. „Tu rodinu si pamatuju. Přišli čtyři a odešli tři.“',
+    choices: [
+      volba('Prosit ho o jméno', vysledek(1, 'Jméno neví. Ví ale, že si pro druhou kopii přijela paní z Brna v klobouku s třešní.', { pribeh: 3, penize: -500 })),
+      volba('Prohlédnout negativy', vysledek(1, 'Čtyři hodiny pod červenou lampou. Na posledním políčku je vidět značka auta a kus cedule.', { pribeh: 3, inteligence: 2 })),
+      volba('Zeptat se, jestli to nebyl pes', vysledek(1, 'Zamyslel se. „Kudrnatý to bylo,“ připustil. Tahle stopa možná nikam nevede.', { pribeh: -2, stesti: 3 })),
+    ],
+  },
+  {
+    id: 'pr-sourozenec-3', title: 'Paní s třešní na klobouku', text: 'Otevřela, ani se nezeptala, kdo jsi. „Trvalo vám to,“ řekla a postavila na stůl třetí hrnek.',
+    choices: [
+      volba('Poslouchat celé odpoledne', vysledek(1, 'Byla to těžká zima a ještě těžší rozhodnutí. Dítě vyrostlo v dobré rodině a hraje prý na trubku.', { pribeh: 4, stesti: 3 })),
+      volba('Chtít hned adresu', vysledek(1, 'Napsala ji, ale půlku schovala do klobouku. „Tu druhou dostanete, až se uklidníte.“', { pribeh: 2 })),
+      volba('Odejít', vysledek(1, 'Na schodech ti došlo, že třetí hrnek čekal roky.', { pribeh: 0, stesti: -6 })),
+    ],
+  },
+  {
+    id: 'pr-sourozenec-4', title: 'Trubka za dveřmi', text: 'Stojíš před dveřmi s cizím jménem. Zevnitř někdo hraje na trubku. Falešně přesně tam, kde bys {hrál|hrála} falešně ty.',
+    choices: [
+      volba('Zazvonit', vysledek(1, 'Trubka ztichla. Kroky. A pak nikdo neotevřel, jen pod dveřmi vyjel papír: „Dejte mi čas.“', { pribeh: 4, stesti: 4 })),
+      volba('Vhodit do schránky dopis', vysledek(1, 'Čtyři stránky a fotka. Domů jsi {jel|jela} vlakem a celou cestu {počítal|počítala} sloupy.', { pribeh: 3, stesti: 3 })),
+      volba('Zpívat do rytmu', vysledek(1, 'Trubka se přidala. Hráli jste spolu přes dveře tři písničky. Soused zavolal strážníky, ale až po potlesku.', { pribeh: 5, stesti: 9 })),
+      volba('Otočit se na podpatku', vysledek(1, 'Některé dveře jsou těžší než jiné. Tyhle zůstaly zavřené.', { konecPribehu: 'ticho', stesti: -8 })),
+    ],
+  },
+  {
+    id: 'pr-sourozenec-5', title: 'Lavička u nádraží', text: 'Domluvili jste se na poledne. Někdo na lavičce drží stejnou fotku jako ty. Ty samé uši by člověk poznal i ve tmě.',
+    choices: [
+      volba('Sednout si vedle', vysledek((g) => 10 + bodyPribehu(g, 'sourozenec') * 6, 'Chvíli jste mlčeli. „Taky neumíš koupit jízdenku z automatu?“ zeptal se ten člověk. Neumíš. Rodina se rozrostla.', { konecPribehu: 'nalezen', novySourozenec: true, stesti: 20 }), vysledek(25, 'Lavička byla prázdná. Ležel na ní dopis: „Mám se dobře. Jen na to ještě nejsem dost statečný člověk.“', { konecPribehu: 'dopis', stesti: 2 })),
+      volba('Porovnat fotky lupou', vysledek((g) => 40 - bodyPribehu(g, 'sourozenec') * 2, 'Pod lupou má kudrnaté dítě obojek. Paní s kloboukem mluvila celou dobu o jiné rodině. Smáli jste se, až vám ujel vlak.', { konecPribehu: 'omyl', stesti: 10, novyKamarad: true }), vysledek(50, 'Stejné znamínko na levé ruce. Lupa spadla na zem a už ji nikdo nezvedal.', { konecPribehu: 'nalezen', novySourozenec: true, stesti: 20 })),
+    ],
+  },
+];
+
+/* --- Lidé ve firmě --- co kdo přináší za rok: kvalita, pověst, peníze */
+const POVAHY_TYMU = {
+  tahoun: { m: 'Tahoun', f: 'Tahounka', popis: 'Přijde první, odejde poslední a mezitím nemluví.', kvalita: 4, povest: 0, penize: 25000 },
+  milacek: { m: 'Miláček zákazníků', f: 'Miláček zákazníků', popis: 'Zákazníci se ptají, jestli má dneska směnu.', kvalita: 0, povest: 5, penize: 0 },
+  puntickar: { m: 'Puntičkář', f: 'Puntičkářka', popis: 'Rovná i věci, které mají být kulaté.', kvalita: 6, povest: 0, penize: -5000 },
+  lenoch: { m: 'Pohodář', f: 'Pohodářka', popis: 'Kávu vaří výborně. Od osmi do čtyř.', kvalita: -4, povest: 1, penize: -10000 },
+  zlodej: { m: 'Tichý společník', f: 'Tichá společnice', popis: 'Dobrovolně zůstává přesčas. U pokladny.', kvalita: 1, povest: 0, penize: -38000 },
+  drbna: { m: 'Rozhlas', f: 'Rozhlas', popis: 'Ví o všech všechno. Zákazníci teď taky.', kvalita: -1, povest: -4, penize: 0 },
+  napadnik: { m: 'Vynálezce', f: 'Vynálezkyně', popis: 'Každý týden nápad. Každý měsíc hasiči.', kvalita: 3, povest: 2, penize: -15000 },
+  dusicka: { m: 'Dobrá duše', f: 'Dobrá duše', popis: 'Nosí bábovku a pamatuje si narozeniny.', kvalita: 1, povest: 2, penize: 0, nalada: 4 },
+};
+const JMENA_KONKURENCE = ['Levně a hned', 'U Bratrance', 'Kopeček a synové', 'Mega Super Plus', 'Stejné, ale lepší', 'Naproti s.r.o.', 'Podnik bez názvu'];
+const NAJEM_CLOVEKA = 15000;
+const PREMIE = 18000;
+
+/* =====================================================================================
+   BAZAR A SEZÓNNÍ AKCE (data)
+   ===================================================================================== */
+
+/* --- Bazar --- cena = za kolik se věc obvykle nabízí. Skutečnou hodnotu ukáže až znalec */
+const MAX_VECI = 12;
+const VECI = {
+  vaza: { label: 'Ošklivá váza', popis: 'Zelená, vysoká a dívá se. Vespod je značka, nebo žvýkačka.', cena: [600, 4500] },
+  housle: { label: 'Housle bez strun', popis: 'Uvnitř nálepka „Stradivari“. A pod ní „Made in“.', cena: [1500, 14000] },
+  obraz: { label: 'Obraz s jelenem', popis: 'Jelen má pět nohou. Buď chyba, nebo avantgarda.', cena: [900, 12000] },
+  hodiny: { label: 'Kukačky', popis: 'Kukačka kouká, ale nekuká. Prý má svoje důvody.', cena: [800, 7000] },
+  knizka: { label: 'Prvotisk kuchařky', popis: 'Mastné skvrny z devatenáctého století. Prý.', cena: [400, 6000] },
+  kredenc: { label: 'Kredenc po babičce', popis: 'Čí babičce, prodejce neví. Voní po skořici.', cena: [2500, 18000] },
+  gramofon: { label: 'Gramofon', popis: 'Hraje jen jednu písničku, zato pořád.', cena: [1800, 9000] },
+  mince: { label: 'Hrst starých mincí', popis: 'Na jedné je císař, na druhé jelen a třetí je žeton z autodromu.', cena: [500, 8000] },
+  trpaslik: { label: 'Předválečný trpaslík', popis: 'Bez nosu, s krumpáčem a s minulostí.', cena: [300, 3500] },
+  kamera: { label: 'Vojenský dalekohled', popis: 'Vidíš jím dva obrazy. Oba jsou krásné.', cena: [700, 5500] },
+  krinolina: { label: 'Plesové šaty', popis: 'V podšívce je zašitá vstupenka na ples v roce 1911.', cena: [1200, 9500] },
+  motorka: { label: 'Motorka v bednách', popis: 'Osm beden a návod v němčině. „Nic nechybí,“ mrkl.', cena: [9000, 38000] },
+  meteorit: { label: 'Meteorit', popis: 'Těžký, černý a trochu připomíná brambor z grilu.', cena: [1000, 15000] },
+  porcelan: { label: 'Porcelánový servis', popis: 'Pro dvanáct osob. Jedenáct hrníčků, jedna výmluva.', cena: [900, 8500] },
+  medvidek: { label: 'Medvídek s knoflíkem v uchu', popis: 'Jedno oko, plno vzpomínek, žádná cenovka.', cena: [600, 7500] },
+  helma: { label: 'Rytířská helma', popis: 'Zevnitř je napsáno „Majetek divadla“. Přeškrtnuté.', cena: [2000, 16000] },
+};
+// Jak moc se skutečná hodnota liší od obvyklé ceny: [váha, od, do, štítek]
+const KVALITA_VECI = [[52, 0.1, 0.6, 'smejd'], [32, 0.8, 1.4, 'poctive'], [13, 1.8, 3.6, 'kousek'], [3, 8, 22, 'poklad']];
+const NALEZY = {
+  smejd: { label: 'Šmejd', texty: ['Znalec se podíval, povzdechl a nabídl kapesník.', '„Tohle vyrobili v úterý,“ řekl znalec. Byla středa.'] },
+  poctive: { label: 'Poctivý kus', texty: ['Znalec pokýval hlavou. Žádná sláva, ale žádná ostuda.', '„Slušné,“ řekl znalec. Od něj je to skoro vyznání.'] },
+  kousek: { label: 'Vzácný kousek', texty: ['Znalec si sundal brýle, otřel je a nasadil zpátky. Nic se nezměnilo, je to opravdové.', '„Kde jste to vzal{|a}?“ zašeptal znalec a zavřel dveře.'] },
+  poklad: { label: 'POKLAD', texty: ['Znalec si musel sednout. Pak zavolal druhého znalce a ten si sedl taky.', 'V místnosti bylo ticho. Pak někdo řekl číslo a znovu bylo ticho.'] },
+};
+const PRODEJCI = [
+  { jmeno: 'Paní Zdena', popis: 'Prodává jen to, co prý viděla v televizi.', mez: 0.72, trpelivost: 4 }, { jmeno: 'Pan Kadlec', popis: 'Každá věc má příběh. Dlouhý.', mez: 0.6, trpelivost: 5 },
+  { jmeno: 'Bezzubý Jarda', popis: 'Mluví rychle a počítá ještě rychleji.', mez: 0.5, trpelivost: 3 }, { jmeno: 'Babička Květa', popis: 'Nabízí buchtu a pak nemilosrdnou cenu.', mez: 0.8, trpelivost: 6 }, { jmeno: 'Mladík v klobouku', popis: 'Všechno je „vintage“. I on.', mez: 0.55, trpelivost: 4 },
+];
+const TAHY = {
+  drze: { label: 'Nabídnout polovinu', sleva: [0.2, 0.34], sance: 34, cena: 2, ano: ['„Ty mě ničíš,“ a zlevní, až to luplo.', 'Dlouhé ticho. Pak kývnutí. Oba jste v šoku.'], ne: ['„Polovinu dostaneš z toho, že odejdeš.“', 'Uražený pohled a přeleštění věci před tvýma očima.'] },
+  slusne: { label: 'Slušně smlouvat', sleva: [0.07, 0.15], sance: 68, cena: 1, ano: ['„No tak dobře, ale jen protože se usmíváš.“', 'Zamyšlení, povzdech a menší číslo.'], ne: ['„Už teď prodělávám.“ Říká to celý život.', 'Zavrtění hlavou a nabídka bonbonu.'] },
+  vada: { label: 'Ukázat na vadu', sleva: [0.1, 0.22], sance: 52, cena: 1, ano: ['„Tohohle škrábance jsem si nevšiml.“ Všiml.', '„To je patina!“ A pak tišeji: „Dobře, sleva za patinu.“'], ne: ['„To není vada, to je charakter.“', '„A ty jsi bez vady?“ Uznáváš, že je to argument.'] },
+  odchod: { label: 'Odejít na oko', sleva: [0.14, 0.28], sance: 45, cena: 2, ano: ['Tři kroky. „Počkej!“ Zpátky už jdeš levněji.', '„No tak se vrať, ať z toho nemám smrt.“'], ne: ['Tři kroky. Pět. Osm. Nikdo nevolá. Trapný návrat.', '„Na shledanou!“ Tohle měl být jen trik.'] },
+};
+
+/* --- Sezónní akce --- podle skutečného data v zařízení, každá nabídne jeden příběh za herní rok */
+const SEZONY = {
+  novyRok: { label: 'Nový rok', od: [1, 1], do: [1, 9], text: 'Předsevzetí ještě drží' },
+  masopust: { label: 'Masopust', od: [1, 25], do: [2, 11], text: 'Masky, koblihy a medvěd na provázku' },
+  valentyn: { label: 'Valentýn', od: [2, 12], do: [2, 18], text: 'Čokoláda ve tvaru srdce i výčitek' },
+  jaro: { label: 'Pomlázka', od: [3, 20], do: [4, 24], text: 'Vajíčka, proutky a tetička s panákem' },
+  ohen: { label: 'Čarodějnice a máj', od: [4, 25], do: [5, 9], text: 'Oheň, májka a sousední vesnice s pilou' },
+  leto: { label: 'Letní prázdniny', od: [6, 20], do: [8, 31], text: 'Rybník, stan a komár velikosti letadla' },
+  houby: { label: 'Houbařská sezóna', od: [9, 1], do: [10, 20], text: 'Košík, nožík a tajná místa' },
+  dusicky: { label: 'Podzimní lampiony', od: [10, 25], do: [11, 15], text: 'Dýně, svíčky a husa' },
+  mikulas: { label: 'Mikuláš', od: [12, 1], do: [12, 9], text: 'Čert zvoní u vedlejších dveří' },
+  vanoce: { label: 'Vánoce', od: [12, 10], do: [12, 31], text: 'V obýváku stromek, ve vaně kapr' },
+};
+const SEZONNI_UDALOSTI = {
+  vanoce: [
+    {
+      title: 'Kapr ve vaně', text: 'Kapr je doma třetí den. Rodina se přestala koupat a začala mu říkat Bedřich. Zítra je Štědrý den.',
+      choices: [
+        volba('Pustit Bedřicha do řeky', vysledek(1, 'Celá rodina stála na mostě a mávala. K večeři byly rybí prsty. Nikdo to nekomentoval.', { stesti: 14, rodina: 5 })),
+        volba('Udělat z něj večeři', vysledek(1, 'Bedřich chutnal po bahně a po výčitkách. Šupinu máš v peněžence dodnes.', { stesti: 4, penize: 800, rodina: 2 })),
+        volba('Nechat ho ve vaně natrvalo', vysledek(1, 'Bedřich slaví Vánoce počtvrté. Sprchujete se u sousedů.', { stesti: 11, zdravi: -1 })),
+      ],
+    },
+    {
+      title: 'Stromek z akce', text: 'Stromek byl v akci a už víš proč. Doma má metr dvacet do výšky a dva metry do šířky.',
+      choices: [
+        volba('Ozdobit ho ze strany', vysledek(1, 'Vypadá jako ozdobený keř, který chce ven. Dárky se pod něj vešly všechny a babička taky.', { stesti: 10, rodina: 4 })),
+        volba('Dořezat ho do tvaru', vysledek(1, 'Po hodině řezání zbyla tyčka a hvězda. Moderní umění, říkáš.', { stesti: 7 })),
+        volba('Vyměnit ho s Vaňkem', vysledek(1, 'Vaněk ho změřil, pochválil a vyměnil za svůj. Oba si myslíte, že jste vyhráli.', { stesti: 8, vztahVanek: 12 })),
+      ],
+    },
+  ],
+  mikulas: [
+    {
+      title: 'Čert bez hlasu', text: 'Čert, který má postrašit děti z vchodu, ztratil hlas. Mikuláš se dívá na tebe a podává ti kožich.',
+      choices: [
+        volba('Vzít roli čerta', vysledek(1, 'Bafl{|a} jsi tak dobře, že se rozbrečel i Mikuláš. Děti ti pak daly mandarinku na uklidnění.', { stesti: 12 })),
+        volba('Být radši anděl', vysledek(1, 'Křídla se zasekla ve výtahu. Slyšeli tě zpívat koledu tři patra.', { stesti: 9 })),
+        volba('Rozdat rovnou uhlí a brambory', vysledek(1, 'Z brambor byla bramboračka pro celý dům. Letos zlobili všichni.', { stesti: 7, zdravi: 2 })),
+      ],
+    },
+  ],
+  novyRok: [
+    {
+      title: 'Předsevzetí', text: 'Je začátek ledna. Na lednici visí papír: „Méně sladkého, víc pohybu, nehádat se s mámou.“ Zatím neplatí nic.',
+      choices: [
+        volba('Jít běhat', vysledek(1, 'Doběhl{|a} jsi k pekárně. Pohyb je splněný a sladké se do něj počítá.', { zdravi: 5, stesti: 4 })),
+        volba('Přepsat papír', vysledek(1, 'Nově tam stojí: „Víc sladkého, méně pohybu.“ Plníš to na sto procent.', { stesti: 10, zdravi: -2 })),
+        volba('Zavolat mámě', vysledek(1, 'Nehádali jste se jedenáct minut. Nový rekord domácnosti.', { matka: 9, stesti: 5 })),
+      ],
+    },
+  ],
+  masopust: [
+    {
+      title: 'Průvod masek', text: 'Vesnicí jde medvěd, kobyla, nevěsta s vousy a za nimi dechovka. Chybí jim jen smrtka a dívají se na tebe.',
+      choices: [
+        volba('Vzít kosu a jít', vysledek(1, 'Tančil{|a} jsi s nevěstou s vousy. Je to starosta a vede výborně.', { stesti: 13, povest: 2 })),
+        volba('Přispět koblihami', vysledek(1, 'Sto dvacet koblih zmizelo za čtyři minuty. Medvěd si vzal sedm a jednu do kapsy.', { stesti: 9, penize: -900 })),
+        volba('Zhasnout a dělat, že nejsi doma', vysledek(1, 'Zahráli ti pod oknem šestkrát. Protože ví, že jsi doma.', { stesti: 3 })),
+      ],
+    },
+  ],
+  valentyn: [
+    {
+      title: 'Srdce z čokolády', text: 'Obchodní dům je celý růžový. Prodavačka ti podává srdce velké jako kolo od auta: „Poslední kus.“',
+      choices: [
+        volba('Koupit ho někomu blízkému', vysledek(1, 'Do dveří se nevešlo. Snědli jste ho společně na schodech, sousedé taky.', { stesti: 10, rodina: 5, penize: -700 })),
+        volba('Sníst ho {sám|sama}', vysledek(1, 'Trvalo to tři dny. Láska k sobě je základ, jen ji cítíš v pase.', { stesti: 12, zdravi: -3 })),
+        volba('Poslat ho Vaňkovi anonymně', vysledek(1, 'Vaněk svolal schůzi domu a zjišťuje pachatele. Ráno si pískal.', { stesti: 11, vztahVanek: 10 })),
+      ],
+    },
+  ],
+  jaro: [
+    {
+      title: 'Pondělí s proutkem', text: 'Osm hodin ráno, zvonek. Za dveřmi stojí strýc, tři bratranci a jeden cizí člověk. Všichni mají pomlázku a žízeň.',
+      choices: [
+        volba('Nabídnout vajíčka a chlebíčky', vysledek(1, 'V poledne odešli čtyři z pěti. Ten cizí byl nejmilejší a pomohl s nádobím.', { stesti: 9, rodina: 5, penize: -500 })),
+        volba('Vylít na ně vědro vody', vysledek(1, 'Starý zvyk je zpátky! Bratranci to teď zavedli po celém kraji.', { stesti: 13 })),
+        volba('Přidat se a jít koledovat', vysledek(1, 'Domů ses {vrátil|vrátila} s devadesáti vajíčky a stuhou za uchem. Omeleta trvala týden.', { stesti: 11, zdravi: -2 })),
+      ],
+    },
+  ],
+  ohen: [
+    {
+      title: 'Hlídat májku', text: 'Půlnoc na návsi. Májka stojí, sousední vesnice má prý novou pilu a ty máš hlídku do rána. Od kopce něco šustí.',
+      choices: [
+        volba('Vyrazit do tmy s baterkou', vysledek(1, 'Bylo to srnčí. A za ním osm lidí s pilou, kteří se lekli víc než ty i srnec.', { stesti: 13, povest: 3 })),
+        volba('Přivázat se k májce', vysledek(1, 'Ráno stála májka i ty. V půl páté pršelo.', { stesti: 8, zdravi: -2, povest: 4 })),
+        volba('Domluvit se s nimi na klobásu', vysledek(1, 'Snídali jste společně. Májku si odnesli jen na fotku a pak ji vrátili.', { stesti: 12 })),
+      ],
+    },
+  ],
+  leto: [
+    {
+      title: 'Stan pro dva, komárů pro sto', text: 'Rybník, západ slunce a stan, ke kterému chybí tyčky. V návodu je obrázek šťastné rodiny. Lžou.',
+      choices: [
+        volba('Spát pod širákem', vysledek(1, 'Napočítal{|a} jsi osm padajících hvězd a dvě stě štípanců. Všechno ses {naučil|naučila} zpaměti.', { stesti: 13, zdravi: -1 })),
+        volba('Vyrobit tyčky z rákosu', vysledek(1, 'Stan stál celých čtyřicet minut. Pak v něm bydlela kachna.', { stesti: 9, inteligence: 1 })),
+        volba('Jít do penzionu', vysledek(1, 'Postel, sprcha a za oknem slyšíš smích od ohně. Snídaně měla šest druhů sýra.', { zdravi: 3, stesti: 5, penize: -1600 })),
+      ],
+    },
+    {
+      title: 'Skok z můstku', text: 'Koupaliště, třímetrový můstek a pod ním fronta dětí, které na tebe volají odpočítávání.',
+      choices: [
+        volba('Skočit šipku', vysledek(2, 'Voda ani nešplouchla. Plavčík vstal a jedna babička zatleskala žabkou.', { stesti: 13, vzhled: 1 }), vysledek(1, 'Byla to placka. Slyšeli ji až u stánku s langoši.', { stesti: 4, zdravi: -3 })),
+        volba('Skočit bombu', vysledek(1, 'Vlna smetla dva nafukovací krokodýly. Děti tě zvolily králem bazénu.', { stesti: 12 })),
+        volba('Slézt po žebříku', vysledek(1, 'Chce to odvahu projít kolem čtyřiceti dětí zpátky. Langoš na uklidněnou byl s česnekem.', { stesti: 3, zdravi: -1 })),
+      ],
+    },
+  ],
+  houby: [
+    {
+      title: 'Tajné místo', text: 'U kapličky doleva, třetí smrk, tam rostou hřiby. Letos u třetího smrku stojí Vaněk s košíkem a tváří se jako smrk.',
+      choices: [
+        volba('Dělat, že jsi borovice', vysledek(1, 'Stáli jste tam hodinu. Pak kolem prošel hajný a pozdravil oba.', { stesti: 12, zdravi: 2 })),
+        volba('Rozdělit se napůl', vysledek(1, 'Dvacet hřibů každému. Smaženice byla společná a Vaněk přinesl sůl v měřené lžičce.', { stesti: 9, zdravi: 3, vztahVanek: 15 })),
+        volba('Prozradit mu falešné místo', vysledek(1, 'Našel tam čtyřicet hřibů. Pozval tě na smaženici a poděkoval.', { stesti: 5, zdravi: 1, inteligence: 1 })),
+      ],
+    },
+  ],
+  dusicky: [
+    {
+      title: 'Lampionový průvod', text: 'Sto dětí, sto lampionů a jeden dospělý, který zná cestu. Ten je nemocný. Ředitelka školky ti podává píšťalku.',
+      choices: [
+        volba('Vést průvod', vysledek(1, 'Zabloudili jste do zahrádkářské kolonie. Zahrádkáři uvařili čaj a bylo to nejlepší zabloudění roku.', { stesti: 13, povest: 2 })),
+        volba('Jít poslední a sbírat ztracené', vysledek(1, 'Přivedl{|a} jsi zpátky všech sto a jedno navíc. Bylo z vedlejší vesnice a mělo se výborně.', { stesti: 11 })),
+        volba('Vydlabat radši dýni', vysledek(1, 'Dýně se povedla tak, že se jí bojí i kocour. Polévky bylo na devět dní.', { stesti: 8, zdravi: 2 })),
+      ],
+    },
+  ],
+};
+
 const EVENTS = [
+  /* ---------- Lidé ve firmě ---------- */
+  {
+    id: 'ft-manko', obor: true, min: 18, max: 95, opakovat: 6, cond: (g) => maTym(g, 'zlodej'), title: 'V pokladně chybí', text: 'Tržba nesedí už třetí měsíc. Kamera ukazuje jen ruku, sušenku a hodinky, které má na sobě {zlodej}.',
+    choices: [
+      volba('Promluvit si mezi čtyřma očima', vysledek(2, '{zlodej} vytáhne obálku a začne brečet. Půjčka, pak druhá. Vrátí všechno a od té doby hlídá pokladnu líp než kamera.', { tym: { kdo: 'zlodej', zmena: 'tahoun', nalada: 30 }, penize: 30000, stesti: 6 }), vysledek(1, 'Přísahy na zdraví babičky. Babička zavolala, že je zdravá a že to kryje taky.', { stesti: -5, penize: -20000 })),
+      volba('Zavolat policii', vysledek(1, 'Odvedli viníka i sušenky jako důkaz. V podniku je klid a trochu prázdno.', { tym: { kdo: 'zlodej', pryc: true }, povest: -3, penize: 15000 })),
+      volba('Dát do pokladny past na myši', vysledek(1, 'Cvaklo to v úterý v 16:05. {zlodej} má obvázaný palec a novou pracovní morálku.', { tym: { kdo: 'zlodej', zmena: 'dusicka' }, stesti: 11 })),
+    ],
+  },
+  {
+    id: 'ft-pretazeni', obor: true, min: 18, max: 95, opakovat: 7, cond: (g) => Boolean(g.firma && g.firma.konkurence) && (g.firma.tym || []).length >= 2, title: 'Konkurence loví', text: 'Podnik {konkurence} nabídl tvému nejlepšímu člověku dvojnásobek. {zamestnanec} o tom mluví nahlas a hodně často.',
+    choices: [
+      volba('Přidat na výplatě', vysledek(1, 'Úsměv se vrátil a s ním i lepší nálada celé směny.', { penize: -45000, tym: { kdo: 'prvni', nalada: 35 }, kvalita: 5 })),
+      volba('Vyprávět o rodinné atmosféře', vysledek((g) => 20 + g.firma.povest / 2, 'Zabralo to. {zamestnanec} má na krajíčku a utírá si oči do firemní zástěry.', { tym: { kdo: 'prvni', nalada: 15 }, stesti: 6 }), vysledek(45, 'Rodinná atmosféra je hezká. Dvojnásobek je hezčí.', { tym: { kdo: 'prvni', pryc: true }, konkurence: 8, stesti: -6 })),
+      volba('Přetáhnout na oplátku jejich kuchaře', vysledek(1, 'Přišel i s nožem a s nápadem na omáčku. Konkurence jí chleba.', { lide: 1, penize: -30000, konkurence: -10, kvalita: 5 })),
+    ],
+  },
+  {
+    id: 'ft-prevzeti', obor: true, min: 20, max: 95, opakovat: 12, cond: (g) => Boolean(g.firma) && g.firma.roky >= 4 && g.firma.povest >= 45, title: 'Muži v oblecích', text: 'Nadnárodní koncern chce koupit tvůj podnik. Přivezli prezentaci, šek a dort s tvým logem. Špatně napsaným.',
+    choices: [
+      volba('Prodat za výhodnou cenu', vysledek(1, 'Podepsal{|a} jsi. Za měsíc z toho byla prodejna krytů na telefon a z tebe člověk s prázdným kalendářem.', { prodejKoncernu: 1.7, stesti: -4 })),
+      volba('Nechat si dort a odmítnout', vysledek(1, 'Celý podnik jedl dort dva dny. Logo snědl učeň.', { stesti: 12, tym: { kdo: 'vsichni', nalada: 14 }, povest: 5 })),
+      volba('Chtít, aby koupili konkurenci', vysledek(1, 'Koupili ji. Změnili jí název na zkratku a od té doby tam nikdo nechodí.', { konkurence: -35, stesti: 9 })),
+    ],
+  },
+  {
+    id: 'ft-romance', obor: true, min: 18, max: 95, opakovat: 10, cond: (g) => (g.firma ? g.firma.tym || [] : []).length >= 3, title: 'Něco ve skladu', text: 'Ve skladu se dneska podruhé zaseklo světlo. A dva lidé z tvého týmu. Vyšli zardělí a s jedním rohlíkem.',
+    choices: [
+      volba('Tvářit se, že nic', vysledek(1, 'Za rok byla svatba. Na dortu stál malý regál.', { tym: { kdo: 'vsichni', nalada: 10 }, stesti: 9 })),
+      volba('Opravit světlo', vysledek(1, 'Světlo svítí. Sklad je teď nejuklizenější místo podniku a nikdo nechápe proč.', { kvalita: 6, stesti: 2 })),
+      volba('Vydat směrnici o skladu', vysledek(1, 'Směrnice má dvě strany. Třetí strana je kresba od někoho z týmu.', { tym: { kdo: 'vsichni', nalada: -10 }, stesti: 3 })),
+    ],
+  },
+  {
+    id: 'ft-napad', obor: true, min: 18, max: 95, opakovat: 7, cond: (g) => maTym(g, 'napadnik'), title: 'Nápad číslo čtyřicet', text: '{napadnik} přináší prototyp. Svítí, hučí a na boku má nápis „NESAHAT“. Prý to zdvojnásobí tržby.',
+    choices: [
+      volba('Pustit to do provozu', vysledek(3, 'Fronta před podnikem je tak dlouhá, že v ní vznikla vlastní samospráva.', { povest: 14, kvalita: 6, stesti: 9, penize: -12000 }), vysledek(1, 'Hasiči přijeli za šest minut. Už jezdí poslepu.', { povest: -6, penize: -45000, zazil: 'hasici' })),
+      volba('Ocenit a dát do skladu', vysledek(1, 'Ve skladu je jich čtyřicet. V noci spolu blikají.', { tym: { kdo: 'napadnik', nalada: 12 }, stesti: 4 })),
+      volba('Sáhnout na to', vysledek(1, 'Nápis měl pravdu. Účes ti ale tři dny neuvěřitelně držel.', { zdravi: -3, vzhled: 4, stesti: 6 })),
+    ],
+  },
   /* ---------- Klinika a adopce ---------- */
   {
     id: 'kl-zamena', obor: true, min: 28, max: 95, cond: (g) => g.nemoci.length > 0 || g.age > 50, title: 'Cizí chorobopis', text: 'Primář ti gratuluje k dvojčatům. Podle jména na deskách jsi paní Hromádková a podle data narození ti je sto čtyři.',
@@ -3646,7 +4094,7 @@ const EVENTS = [
     choices: [
       volba('Svíčková. Jako vždycky', vysledek(1, 'Přidal[|a] si dvakrát. Někde v dálce si povzdechla realitní kancelář.', { dite: 8, stesti: 4, penize: -12000 })),
       volba('Podat klíče od garsonky', vysledek(1, 'První noc volal[|a] čtyřikrát. Druhou dvakrát. Třetí jsi {volal|volala} ty.', { dite: 6, stesti: 5, penize: -60000 })),
-      volba('Přestěhovat se tajně {sám|sama}', vysledek(1, 'Našel[|a] tě za tři dny podle vůně řízků.', { dite: -6, stesti: 7 })),
+      volba('Přestěhovat se tajně {sám|sama}', vysledek(1, 'Naš[el|la] tě za tři dny podle vůně řízků.', { dite: -6, stesti: 7 })),
     ],
   },
   {
@@ -3709,10 +4157,10 @@ const EVENTS = [
   {
     id: 'dv-tyran', min: 9, max: 14, title: 'Král šaten', text: 'Ruda z devítky vybírá u šaten mýtné. Dnes máš v tašce řízek a on má hlad.',
     choices: [
-      volba('Podívat se mu do očí a jít dál', vysledek((g) => 20 + g.stats.zdravi / 2, 'Ruda ustoupil. Druhý den ho u šaten zdravilo celé druhé stupně a tebe taky.', { stesti: 12, kamarad: 5, stopa: 'tyran' }), vysledek(45, 'Přišel{|a} jsi o řízek i o tkaničky. Hrdost zůstala, i když pokrčená.', { stesti: -9, zdravi: -4, stopa: 'tyran' })),
+      volba('Podívat se mu do očí a jít dál', vysledek((g) => 20 + g.stats.zdravi / 2, 'Ruda ustoupil. Druhý den ho u šaten zdravilo celé druhé stupně a tebe taky.', { stesti: 12, kamarad: 5, stopa: 'tyran' }), vysledek(45, 'Přiš{el|la} jsi o řízek i o tkaničky. Hrdost zůstala, i když pokrčená.', { stesti: -9, zdravi: -4, stopa: 'tyran' })),
       volba('Říct to učitelce', vysledek(1, 'Ruda dostal důtku a službu v jídelně. Od té doby nabírá knedlíky a na tebe nikdy nezapomene.', { stesti: 6, stopa: 'tyran' })),
       volba('Dát mu řízek a sednout si k němu', vysledek(1, 'Ukázalo se, že doma neobědvá. Řízky nosíš dva a u šaten je klid.', { stesti: 9, inteligence: 2, matka: 4, stopa: 'tyran' })),
-      volba('Postavit na něj partu', vysledek((g) => (g.parta ? 80 : 15), 'Přišlo vás sedm. Ruda uznal, že mýtné je zastaralý model.', { stesti: 11, parta: 10, stopa: 'tyran' }), vysledek(30, 'Přišel{|a} jsi {sám|sama}. Ruda počkal, jestli ještě někdo dorazí. Nedorazil.', { stesti: -10, zdravi: -3, stopa: 'tyran' })),
+      volba('Postavit na něj partu', vysledek((g) => (g.parta ? 80 : 15), 'Přišlo vás sedm. Ruda uznal, že mýtné je zastaralý model.', { stesti: 11, parta: 10, stopa: 'tyran' }), vysledek(30, 'Přiš{el|la} jsi {sám|sama}. Ruda počkal, jestli ještě někdo dorazí. Nedorazil.', { stesti: -10, zdravi: -3, stopa: 'tyran' })),
     ],
   },
   {
@@ -3848,7 +4296,7 @@ const EVENTS = [
   {
     id: 'me-ostrava-ulice', obor: true, mesto: ['Ostrava'], min: 18, max: 60, title: 'Jedna ulice, šedesát hospod', text: 'Kolegové navrhli jedno pivo. V Ostravě to znamená jedno v každém podniku.',
     choices: [
-      volba('Dojít až na konec', vysledek(2, 'Došel{|a} jsi. Kterým směrem, ví jen tramvaj číslo dvě.', { stesti: 12, zdravi: -5, penize: -1400, kamarad: 6 }), vysledek(1, 'U devátého podniku jste založili kapelu. U desátého se rozpadla.', { stesti: 11, zdravi: -4, penize: -1100 })),
+      volba('Dojít až na konec', vysledek(2, 'Doš{el|la} jsi. Kterým směrem, ví jen tramvaj číslo dvě.', { stesti: 12, zdravi: -5, penize: -1400, kamarad: 6 }), vysledek(1, 'U devátého podniku jste založili kapelu. U desátého se rozpadla.', { stesti: 11, zdravi: -4, penize: -1100 })),
       volba('Objednat si kofolu', vysledek(1, 'Hospoda ztichla. Pak někdo řekl „řidič“ a všechno bylo v pořádku.', { stesti: 5, zdravi: 1 })),
       volba('Domu, zitra rano je šichta', vysledek(1, 'Kratke zobaky maju svoje kouzlo. Šéf tě ráno pochválil, že stojíš.', { vykon: 6, zdravi: 2 })),
     ],
@@ -5026,7 +5474,7 @@ const EVENTS = [
     choices: [
       volba('Kandidovat', vysledek((g) => (g.stats.vzhled + g.stats.inteligence) / 2, 'Zvolili tě! Schůze trvají šest hodin, ale chodník u školy je tvoje dílo.', { stesti: 11, inteligence: 4, penize: 24000, flag: 'zastupitel', podpora: 15, zvolen: 'obec' }),
         vysledek(55, 'Chybělo sedm hlasů. Tvému plakátu někdo dokreslil knír a slušel ti.', { stesti: -3, inteligence: 3 })),
-      volba('Pomáhat v pozadí', vysledek(1, 'Roznášel{|a} jsi letáky a {poznal|poznala} celou čtvrť včetně všech psů.', { stesti: 5, zdravi: 4, kamaradNovy: true })),
+      volba('Pomáhat v pozadí', vysledek(1, 'Roznáš{el|la} jsi letáky a {poznal|poznala} celou čtvrť včetně všech psů.', { stesti: 5, zdravi: 4, kamaradNovy: true })),
       volba('Odmítnout, politika je špína', vysledek(1, 'Chodník zůstal rozbitý. Zakopl{|a} jsi o něj.', { zdravi: -3, stesti: 1 })),
     ],
   },
@@ -5350,7 +5798,7 @@ const EVENTS = [
     ],
   },
   {
-    id: 'n-radim-zrada', navaz: 'radimZrada', po: 12, min: 27, max: 58, title: 'Za stolem sedí Radim', text: 'Přišel{|a} jsi na úřad pro povolení. Úředník zvedne hlavu od papírů. Je to Radim a pamatuje si všechno.',
+    id: 'n-radim-zrada', navaz: 'radimZrada', po: 12, min: 27, max: 58, title: 'Za stolem sedí Radim', text: 'Přiš{el|la} jsi na úřad pro povolení. Úředník zvedne hlavu od papírů. Je to Radim a pamatuje si všechno.',
     choices: [
       volba('Omluvit se po letech', vysledek(1, 'Dlouho mlčel. Pak dal razítko a řekl: „Bylo nám patnáct.“ Venku se ti dýchalo líp.', { stesti: 12 })),
       volba('Dělat, že ho neznáš', vysledek(1, 'Formulář se ztratil. Čtyřikrát.', { stesti: -9, penize: -9000 })),
@@ -5451,7 +5899,7 @@ const EVENTS = [
   {
     id: 'n-fotka-navrat', navaz: 'fotka', po: 6, min: 24, max: 75, title: 'Kužel se vrací', text: 'Někdo vytáhl tvoji starou fotku se záclonou a kuželem. Redaktor volá a chce vyjádření do deseti minut.', cond: (g) => vFunkci(g) || Boolean(g.politika.strana) || g.slava.popularita >= 20 || Boolean(g.firma) || pracuje(g),
     choices: [
-      volba('Zasmát se tomu', vysledek((g) => 40 + g.stats.stesti, 'Přišel{|a} jsi do rozhovoru s kuželem na hlavě. Národ si tě zamiloval.', { stesti: 12, podpora: 9, popularita: 9, povest: 8 }),
+      volba('Zasmát se tomu', vysledek((g) => 40 + g.stats.stesti, 'Přiš{el|la} jsi do rozhovoru s kuželem na hlavě. Národ si tě zamiloval.', { stesti: 12, podpora: 9, popularita: 9, povest: 8 }),
         vysledek(30, 'Vtip se neujal. Záclona ano, prodává se jako kostým.', { stesti: -7, podpora: -6, popularita: 4 })),
       volba('Všechno popřít', vysledek(1, 'Socha promluvila. Obrazně, ale stačilo to.', { stesti: -10, podpora: -12, popularita: -6, vykon: -8 })),
     ],
@@ -5580,7 +6028,7 @@ const EVENTS = [
     id: 'pl-svejk', obor: true, min: 18, max: 95, title: 'Hrozí odvolání', text: 'Opozice svolala mimořádnou schůzi. Na programu jsi jen ty.', cond: (g) => vFunkci(g) && g.politika.podpora < 45,
     choices: [
       volba('Pronést řeč života', vysledek((g) => 25 + g.stats.inteligence, 'Mluvil{|a} jsi hodinu a sál zapomněl hlasovat.', { podpora: 14, stesti: 8 }), vysledek(45, 'Řeč byla dobrá. Hlasování horší.', { konecFunkce: true, stesti: -14 })),
-      volba('Odstoupit se ctí', vysledek(1, 'Odešel{|a} jsi hlavním vchodem. Vrátný zasalutoval.', { konecFunkce: true, podpora: 12, kauza: -30, stesti: 3 })),
+      volba('Odstoupit se ctí', vysledek(1, 'Odeš{el|la} jsi hlavním vchodem. Vrátný zasalutoval.', { konecFunkce: true, podpora: 12, kauza: -30, stesti: 3 })),
     ],
   },
 
@@ -5884,7 +6332,7 @@ const EVENTS = [
   },
   /* ---------- Cizina ---------- */
   {
-    id: 'z-knedliky', obor: true, opakovat: 6, min: 18, max: 95, cond: (g) => Boolean(g.cizina), title: 'Hrubá mouka neexistuje', text: 'Prošel{|a} jsi čtyři obchody. Místní znají jen dva druhy mouky a žádný z nich není na knedlíky.',
+    id: 'z-knedliky', obor: true, opakovat: 6, min: 18, max: 95, cond: (g) => Boolean(g.cizina), title: 'Hrubá mouka neexistuje', text: 'Proš{el|la} jsi čtyři obchody. Místní znají jen dva druhy mouky a žádný z nich není na knedlíky.',
     choices: [
       volba('Vysvětlovat to rukama', vysledek(1, 'Prodavač přinesl polystyren. Popis seděl.', { stesti: 7, stesk: 4 })),
       volba('Najít český krámek', vysledek(1, 'Zvonek na dveřích, vůně kmínu a paní Alena, která sem přijela na týden v roce 1987.', { stesk: -22, stesti: 9, penize: -900 })),
@@ -6095,7 +6543,7 @@ const MILESTONES = [
   {
     id: 'zlocin-vloupani', title: 'Cizí okno', text: 'Vila je tmavá, okno pootevřené a na rohožce stojí „Vítejte“.',
     choices: [
-      volba('Odemknout zadní dveře paklíčem', vysledek(1, 'Obešel{|a} jsi dům. Zadní dveře mají starý zámek a ty máš čas.', { hra: 'zamek' })),
+      volba('Odemknout zadní dveře paklíčem', vysledek(1, 'Obeš{el|la} jsi dům. Zadní dveře mají starý zámek a ty máš čas.', { hra: 'zamek' })),
       volba('Vlézt dovnitř oknem', vysledek((g) => 28 + g.stats.inteligence / 2, 'Odnášíš šperky a stříbrné příbory. Kočka tě celou dobu sledovala.', { penize: [60000, 190000], stesti: -6, zlocin: true }),
         vysledek(60, 'Kočka zmáčkla alarm. Nikdo ti to nevěřil, ani v protokolu.', { stesti: -14, zlocin: true, zatceni: 'vloupani' })),
       volba('Zavřít okno a jít domů', vysledek(1, 'V noci pršelo. Zachránil{|a} jsi jim parkety a sebe taky.', { stesti: 5 })),
@@ -6151,7 +6599,7 @@ const MILESTONES = [
   },
 ];
 
-const EVENT_INDEX = Object.fromEntries([...EVENTS, ...MILESTONES, ...INICIATIVY, ...LIDE_UDALOSTI.map((e) => ({ ...e, osoba: ['znamy'] })), ...NAJEM_UDALOSTI.map((e) => ({ ...e, misto: true })), ...STAVBA_UDALOSTI.map((e) => ({ ...e, misto: true })), ...SPECIALNI_UDALOSTI].map((e) => [e.id, e]));
+const EVENT_INDEX = Object.fromEntries([...EVENTS, ...MILESTONES, ...INICIATIVY, ...LIDE_UDALOSTI.map((e) => ({ ...e, osoba: ['znamy'] })), ...NAJEM_UDALOSTI.map((e) => ({ ...e, misto: true })), ...STAVBA_UDALOSTI.map((e) => ({ ...e, misto: true })), ...SPECIALNI_UDALOSTI, ...PRIBEHY_UDALOSTI].map((e) => [e.id, e]));
 
 /* =====================================================================================
    2) HERNÍ LOGIKA (čisté funkce, bez Reactu)
@@ -6181,7 +6629,7 @@ const NOVA_POLE = () => ({
   znami: [], drby: [], okoli: { trida: null, pracoviste: null, adresa: null },
   stredni: [], kurzy: [], praxeVedle: {}, pasivni: [],
   chvile: [], chvileVidel: [], hlasNe: {}, hlasLoni: [],
-  nature: { body: {}, hlavni: null }, krouzky: {}, klinika: { kde: 'verejna', krev: 0, ockovan: null }, plastiky: [], adopce: null,
+  nature: { body: {}, hlavni: null }, krouzky: {}, veci: [], zkusenostBazar: 0, sezony: [], pribehy: {}, klinika: { kde: 'verejna', krev: 0, ockovan: null }, plastiky: [], adopce: null,
 });
 
 const rand = (min, max) => Math.floor(nahoda() * (max - min + 1)) + min;
@@ -6225,6 +6673,7 @@ function fill(text, g) {
     .replace(/\{partner\}/g, nameOf('partner', 'Partner'))
     .replace(/\{dite\}/g, (g.people.find((p) => p.id === (g.pending && g.pending.kdo)) || { firstName: 'Tvoje dítě' }).firstName)
     .replace(/\{kamarad\}/g, nameOf('friend', 'Kamarád'))
+    .replace(/\{(zlodej|napadnik)\}/g, (_, v) => jmenoZTymu(g, v)).replace(/\{zamestnanec\}/g, () => jmenoZTymu(g)).replace(/\{konkurence\}/g, () => (g.firma && g.firma.konkurence ? `„${g.firma.konkurence.jmeno}“` : 'naproti'))
     .replace(/\{mazlicek\}/g, g.mazlicci.length ? nejslabsiMazel(g).jmeno : 'Mazlíček')
     .replace(/\{vmeste\}/g, g.city.where)
     .replace(/\{laska\}/g, g.prvniLaska ? g.prvniLaska.jmeno : 'Eliška')
@@ -6504,7 +6953,7 @@ function advancePeople(g) {
 
 function advanceStats(g) {
   const s = { ...g.stats };
-  s.stesti = clamp(Math.round(s.stesti + ((maPovahu(g, 'snilek') ? 62 : 55) - s.stesti) * 0.14 + rand(-4, 3)));
+  s.stesti = clamp(Math.round(s.stesti + ((maPovahu(g, 'snilek') ? 62 : 55) - s.stesti) * 0.18 + rand(-4, 3)));
   if (maPovahu(g, 'tvrdak') && nahoda() < 0.5) s.zdravi = clamp(s.zdravi + 1);
   if (g.age < 18) {
     s.zdravi = clamp(s.zdravi + rand(-3, 2) + (s.zdravi < 50 ? 2 : 0));
@@ -6633,6 +7082,7 @@ function getEvent(id) {
   if (kind === 'pripad' && PRIPADY[key]) return caseEvent(key);
   if (kind === 'mise' && MISE[key]) return vojenskaMise(key);
   if (kind === 'kandidatura' && VOLBY[key]) return campaignEvent(key);
+  if (kind === 'sezona' && key && SEZONY[key.split('-')[0]]) return sezonaEvent(key);
   if (kind === 'plastika' && key && PLASTIKY[key.split('-')[0]]) return plastikaEvent(key);
   if (kind === 'porod') return birthEvent(key);
   if (kind === 'soud' && CRIMES[key]) return trialEvent(key);
@@ -6896,11 +7346,14 @@ function ageUp(g) {
   next = advanceRelations(next);
   next = advanceVychova(next);
   next = advanceAdopce(next);
+  next = advanceVeci(next);
   next = advanceDetstvi(next);
   next = advanceStats(next);
   next = advanceAddictions(next);
   next = advanceHealth(next);
   next = advanceBusiness(next);
+  next = advanceKonkurence(advanceTym(next));
+  next = advancePribehy(next);
   next = advanceInvestments(next);
   next = advanceNajemnici(next);
   next = advancePasivni(advanceFinance(next));
@@ -6953,7 +7406,7 @@ function ageUp(g) {
   return next;
 }
 
-const KIND_PREFIXY = [['plastika:', 'zdravi'], ['kl-', 'zdravi'], ['adopce-', 'rodina'], ['ad-', 'rodina'], ['di-', 'rodina'], ['o-sl-', 'laska'], ['hra:houby', 'aktivita'], ['hra:gril', 'aktivita'], ['hra:tanec', 'aktivita'], ['me-', 'mesto'], ['by-', 'majetek'], ['ro-', 'rod'], ['dedicove', 'rod'], ['hra:utek', 'zlocin'], ['hra:zamek', 'zlocin'], ['hra:vyslech', 'policie'], ['hra:ridicak', 'majetek'], ['hra:penalty', 'slava'], ['w-', 'svet'], ['g-', 'gang'], ['o-', 'rodina'], ['lide-', 'lide'], ['nj-', 'majetek'], ['sb-', 'majetek'], ['hra:urad', 'majetek'], ['z-', 'cesty'], ['d-', 'zdravi'], ['j-', 'soud'], ['spor:', 'soud'], ['opatrovnictvi', 'soud'], ['pol-', 'policie'], ['pripad:', 'policie'], ['vysetrovani:', 'policie'], ['pl-', 'politika'], ['kandidatura', 'politika'], ['kauza', 'politika'], ['a-', 'armada'], ['mise:', 'armada'], ['sl-', 'slava'], ['f-', 'firma'], ['krach', 'firma'], ['m-', 'mazlicek']];
+const KIND_PREFIXY = [['sezona:', 'aktivita'], ['pr-', 'ozvena'], ['ft-', 'firma'], ['plastika:', 'zdravi'], ['kl-', 'zdravi'], ['adopce-', 'rodina'], ['ad-', 'rodina'], ['di-', 'rodina'], ['o-sl-', 'laska'], ['hra:houby', 'aktivita'], ['hra:gril', 'aktivita'], ['hra:tanec', 'aktivita'], ['me-', 'mesto'], ['by-', 'majetek'], ['ro-', 'rod'], ['dedicove', 'rod'], ['hra:utek', 'zlocin'], ['hra:zamek', 'zlocin'], ['hra:vyslech', 'policie'], ['hra:ridicak', 'majetek'], ['hra:penalty', 'slava'], ['w-', 'svet'], ['g-', 'gang'], ['o-', 'rodina'], ['lide-', 'lide'], ['nj-', 'majetek'], ['sb-', 'majetek'], ['hra:urad', 'majetek'], ['z-', 'cesty'], ['d-', 'zdravi'], ['j-', 'soud'], ['spor:', 'soud'], ['opatrovnictvi', 'soud'], ['pol-', 'policie'], ['pripad:', 'policie'], ['vysetrovani:', 'policie'], ['pl-', 'politika'], ['kandidatura', 'politika'], ['kauza', 'politika'], ['a-', 'armada'], ['mise:', 'armada'], ['sl-', 'slava'], ['f-', 'firma'], ['krach', 'firma'], ['m-', 'mazlicek']];
 
 function resolveChoice(g, choiceIndex) {
   if (!g.pending || g.pending.result) return g;
@@ -7259,7 +7712,7 @@ const propertyValue = (n) => Math.round((n.hodnota * (0.7 + (0.3 * n.stav) / 100
 const equity = (n) => propertyValue(n) - (n.hypoteka ? n.hypoteka.zbyva : 0);
 
 function netWorth(g) {
-  return g.money + g.auta.reduce((sum, c) => sum + carValue(c), 0) + g.nemovitosti.reduce((sum, n) => sum + equity(n), 0) + g.pozemky.reduce((sum, p) => sum + cenaPozemku(p), 0) + vsechnyInvestice(g) + hodnotaFirmy(g.firma) + g.pasivni.reduce((sum, p) => sum + cenaPasivni(p), 0);
+  return g.money + g.auta.reduce((sum, c) => sum + carValue(c), 0) + g.nemovitosti.reduce((sum, n) => sum + equity(n), 0) + g.pozemky.reduce((sum, p) => sum + cenaPozemku(p), 0) + vsechnyInvestice(g) + hodnotaVeci(g) + hodnotaFirmy(g.firma) + g.pasivni.reduce((sum, p) => sum + cenaPasivni(p), 0);
 }
 
 function makeCarOffers() {
@@ -7723,7 +8176,6 @@ const FX_SYSTEMY = {
   },
   povest: upravFirmu('povest', 'Pověst firmy'),
   kvalita: upravFirmu('kvalita', 'Kvalita'),
-  lide: (g, n) => (g.firma ? { g: { ...g, firma: { ...g.firma, lide: Math.max(0, g.firma.lide + n) } }, zmena: g.firma.lide + n < 0 ? null : { label: 'Zaměstnanci', delta: n } } : { g }),
   pobocky: (g, n) => (g.firma ? { g: { ...g, firma: { ...g.firma, pobocky: g.firma.pobocky + n } } } : { g }),
   konecFirmy: (g) => ({ g: { ...g, firma: null } }),
   mazel: (g, n) => upravMazla(g, 'vztah', n, 'vztah'),
@@ -8064,9 +8516,11 @@ function advanceFame(g) {
 /* --- Podnikání --- */
 function ziskFirmy(f, nahoda = 1) {
   const t = FIRMY[f.typ];
-  const poptavka = (t.trh + f.pobocky * 2) * (0.45 + f.povest / 140);
+  const poptavka = (t.trh + f.pobocky * 2) * (0.45 + f.povest / 140) * tlakKonkurence(f);
   const obslouzi = Math.min(f.lide + 1, poptavka);
-  return Math.round((obslouzi * t.vykon * (0.75 + f.kvalita / 250) * CENIK[f.cenik].nasobek * nahoda - f.lide * t.mzda - t.fix * (1 + f.pobocky * 0.35)) / 1000) * 1000;
+  const hruby = obslouzi * t.vykon * (0.75 + f.kvalita / 250) * CENIK[f.cenik].nasobek * nahoda - f.lide * t.mzda - t.fix * (1 + f.pobocky * 0.35);
+  // Velký zisk ukrojí daně, vedoucí směn a porady o poradách
+  return Math.round((hruby > 900000 ? 900000 + (hruby - 900000) * 0.55 : hruby) / 1000) * 1000;
 }
 const hodnotaFirmy = (f) => (f ? Math.max(0, Math.round((FIRMY[f.typ].vklad * (0.4 + f.pobocky * 0.5) + Math.max(0, ziskFirmy(f)) * 1.8) / 1000) * 1000) : 0);
 function firmaBlocker(g, typ) {
@@ -8079,7 +8533,8 @@ function firmaBlocker(g, typ) {
 }
 function zalozFirmu(g, typ) {
   if (!isFree(g) || firmaBlocker(g, typ)) return g;
-  const next = { ...g, money: g.money - FIRMY[typ].vklad, firma: { typ, lide: 0, povest: rand(30, 45), kvalita: rand(45, 60), cenik: 'bezne', pobocky: 0, roky: 0, zisk: null, ztraty: 0 } };
+  const next = { ...g, money: g.money - FIRMY[typ].vklad, firma: { typ, lide: 0, povest: rand(30, 45), kvalita: rand(45, 60), cenik: 'bezne', pobocky: 0, roky: 0, zisk: null, ztraty: 0, tym: [], konkurence: null, zastupce: null } };
+  next.yearly = { ...next.yearly, uchazeci: noviUchazeci(next) };
   return addLog(applyEffects(next, { stesti: 12 }).g, 'firma', `${FIRMY[typ].jmeno} otevírá! Počáteční vklad ${formatKc(FIRMY[typ].vklad)} a první zákazník hledal poštu.`);
 }
 const nastavCenik = (g, key) => (isFree(g) && g.firma ? { ...g, firma: { ...g.firma, cenik: key } } : g);
@@ -8091,7 +8546,7 @@ function prodejFirmu(g) {
 function advanceBusiness(g) {
   if (!g.firma) return g;
   const f = g.firma;
-  const zisk = Math.round((odhadFirmy(g, rand(84, 116) / 100) - (g.vezeni ? 150000 : 0)) / 1000) * 1000;
+  const zisk = Math.round((odhadFirmy(g, rand(84, 116) / 100) - (g.vezeni ? (g.firma.zastupce ? 40000 : 150000) : 0)) / 1000) * 1000;
   const ztraty = zisk < 0 ? f.ztraty + 1 : 0;
   const povest = clamp(Math.round(f.povest + (45 - f.povest) * 0.1 + CENIK[f.cenik].povest + (f.kvalita - 50) / 10 + rand(-4, 4)));
   let next = { ...g, firma: { ...f, zisk, ztraty, povest, kvalita: clamp(f.kvalita - rand(3, 7)), roky: f.roky + 1 } };
@@ -8712,7 +9167,7 @@ function predejFirmu(g, childId) {
   if (!isFree(g) || predaniBlocker(g, childId)) return g;
   const p = g.people.find((x) => x.id === childId);
   const zauceni = p.zauceni || 0;
-  const firma = { ...g.firma, povest: clamp(g.firma.povest + (zauceni >= 2 ? 10 : -14)), kvalita: clamp(g.firma.kvalita + (zauceni >= 2 ? 6 : -8)), roky: 0, ztraty: 0 };
+  const firma = { ...g.firma, tym: [], zastupce: null, povest: clamp(g.firma.povest + (zauceni >= 2 ? 10 : -14)), kvalita: clamp(g.firma.kvalita + (zauceni >= 2 ? 6 : -8)), roky: 0, ztraty: 0 };
   let next = updatePerson({ ...g, firma: null }, childId, { firma, relation: clamp(p.relation + 20) });
   next = zazil(posunRod(next, 9), 'predani');
   return addLog(applyEffects(next, { stesti: 11 }).g, 'rod', fillPerson(`${FIRMY[firma.typ].jmeno} má [nového šéfa|novou šéfku]: {jmeno}. ${zauceni >= 2 ? 'Zaučování se vyplatilo, provoz si ničeho nevšiml.' : 'Bez zaučení to první rok bude jízda.'} Tobě zůstává renta a židle v kuchyňce.`, p));
@@ -9127,7 +9582,8 @@ const kolegaJakoTy = (g, druh, vek) => {
 };
 
 // Srovná okolí se skutečností: nová třída, nová práce nebo nová adresa přivedou nové lidi
-function srovnejLidi(g) {
+function srovnejLidi(puvodni) {
+  const g = srovnejTym(puvodni);
   if (g.dead || g.vezeni) return g;
   let next = g;
   const pridej = (p) => { next = { ...next, znami: [...next.znami, p] }; };
@@ -9619,6 +10075,8 @@ Object.assign(FX_SYSTEMY, {
 /* --- Vnitřní hlas --- nápady, které umí samy přesvědčit. Krok se rovnou provede, okno se jen otevře.
    Vyšší váha znamená naléhavější nápad, duvod říká hráči, co z toho bude mít. */
 const NAPADY = {
+  sezona: { okno: 'aktivity', kdy: (g) => Boolean(aktualniSezona()) && !sezonaBlocker(g, aktualniSezona()), vaha: () => 20, akce: 'Užít si sezónu', duvod: 'Jen teď a zase až za rok', texty: ['Podívej se z okna a pak do kalendáře. Tohle se jinou dobu dělat nedá.'] },
+  bazar: { okno: 'majetek:bazar', kdy: (g) => g.age >= 15 && !g.cizina && g.money >= 8000 && (g.yearly.trh || []).some((n) => n.stav === 'volno' && n.cena < g.money / 3), vaha: () => 7, akce: 'Projít bazar', duvod: 'Poklad, nebo aspoň historka', texty: ['Někdo dneska na bazaru prodává poklad a neví o tom. Možná.'] },
   adopce: { okno: 'vztahy:adopce', kdy: (g) => g.age >= 30 && g.age <= 52 && !g.adopce && !g.people.some((p) => p.role === 'child') && !adopceBlocker(g), vaha: () => 12, akce: 'Zeptat se na adopci', duvod: 'Někde čeká dítě na domov', texty: ['Pokoj na konci chodby je pořád skladiště na žehličku. Nemusí být.'] },
   adopceVyber: { okno: 'vztahy:adopce', kdy: (g) => Boolean(g.adopce) && g.adopce.faze === 'vyber', vaha: () => 60, akce: 'Seznámit se s dětmi', duvod: 'Úřad volal, tři děti čekají', texty: ['Na stole leží tři fotky. Na jedné se někdo směje přesně jako ty.'] },
   klinika: { okno: 'aktivity:klinika', kdy: (g) => g.age >= 35 && !g.cizina && !maHotovo(g, 'velkaProhlidka') && g.money > 60000, vaha: (g) => 6 + (100 - g.stats.zdravi) / 6, akce: 'Zajít na kliniku', duvod: 'Větší prohlídka, větší klid', texty: ['Auto na technickou vozíš každé dva roky. A sebe?'] },
@@ -9972,7 +10430,6 @@ KROKY.krouzek = { ikona: 'aktivita', popis: (g, { k }) => `Kroužek: ${KROUZKY[k
 
 /* --- Láska ze školy --- do osmnácti se jen chodí spolu, zasnuby, svatba a děti přijdou až v dospělosti */
 const obaDospeli = (g, p) => g.age >= 18 && p.age >= 18;
-const skolniPar = (g) => { const p = getPartner(g); return Boolean(p) && !obaDospeli(g, p); };
 function muzeChodit(g, p) {
   if (!p.alive || getPartner(g) || g.vezeni || p.rodina || jeVanek(p)) return false;
   if (obaDospeli(g, p)) return Math.abs(p.age - g.age) <= 15;
@@ -10146,6 +10603,315 @@ Object.assign(FX_SYSTEMY, {
   opravaPlastiky: (g) => ({ g: { ...g, plastiky: g.plastiky.map((z) => (z.ok ? z : { ...z, vyrizeno: true })) } }),
   adopcePlus: (g, n) => (g.adopce ? { g: { ...g, adopce: { ...g.adopce, body: clamp(g.adopce.body + n) } }, zmena: { label: 'Připravenost', delta: n, percent: true } } : { g }),
 });
+
+/* =====================================================================================
+   LOGIKA: PŘÍBĚHY NA POKRAČOVÁNÍ A LIDÉ VE FIRMĚ
+   ===================================================================================== */
+
+/* --- Příběhy --- g.pribehy[klic] = { dil, body, dalsi: věk dalšího dílu, konec } */
+const bodyPribehu = (g, klic) => (g.pribehy[klic] ? g.pribehy[klic].body : 0);
+const bezicimPribehem = (g) => Object.keys(PRIBEHY).find((k) => g.pribehy[k] && !g.pribehy[k].konec) || null;
+const klicPribehu = (g) => (g.pending ? g.pending.eventId.split('-')[1] : null);
+function advancePribehy(g) {
+  if (g.vezeni) return g;
+  const bezi = bezicimPribehem(g);
+  if (bezi) {
+    const p = g.pribehy[bezi];
+    // Kdo se odstěhuje k rodičům nebo do ciziny, dočká se dalšího dílu po návratu
+    return g.age >= p.dalsi && !g.cizina ? doFronty(g, `pr-${bezi}-${p.dil}`) : g;
+  }
+  const volne = Object.keys(PRIBEHY).filter((k) => !g.pribehy[k] && g.age >= PRIBEHY[k].min && g.age <= PRIBEHY[k].max && PRIBEHY[k].kdy(g));
+  const klid = Object.values(g.pribehy).every((p) => g.age - (p.konecVek || 0) >= 3);
+  if (!volne.length || !klid || nahoda() > 0.09) return g;
+  const klic = pick(volne);
+  return doFronty({ ...g, pribehy: { ...g.pribehy, [klic]: { dil: 1, body: 0, dalsi: g.age, konec: null } } }, `pr-${klic}-1`);
+}
+const konecTextem = (g, klic) => fill(PRIBEHY[klic].konce[g.pribehy[klic].konec], g);
+
+/* --- Lidé ve firmě --- */
+const maTym = (g, vlastnost) => Boolean(g.firma && (g.firma.tym || []).some((p) => p.vlastnost === vlastnost));
+const jmenoZTymu = (g, vlastnost) => { const p = g.firma && (g.firma.tym || []).find((x) => !vlastnost || x.vlastnost === vlastnost); return p ? p.firstName : 'Jarmila'; };
+const nazevTymu = (p) => POVAHY_TYMU[p.vlastnost][p.gender];
+function novyClovek(g, obsazena = []) {
+  const gender = pick(['m', 'f']);
+  const p = createPerson('tym', gender, pick(SURNAMES), rand(18, 58), 60, { firstName: volneJmeno(gender, [...obsazena, g.firstName]) });
+  return { id: p.id, gender, firstName: p.firstName, lastName: p.lastName, age: p.age, look: p.look, vlastnost: pick(Object.keys(POVAHY_TYMU)), nalada: rand(50, 75), roky: 0 };
+}
+const jmenaTymu = (g) => [...(g.firma.tym || []), ...(g.yearly.uchazeci || [])].map((p) => p.firstName);
+// Seznam lidí se drží počtu zaměstnanců, i když ho změní událost nebo starý uložený život
+function srovnejTym(g) {
+  if (!g.firma) return g;
+  let tym = g.firma.tym || [];
+  if (g.firma.tym && tym.length === g.firma.lide) return g;
+  while (tym.length < g.firma.lide) tym = [...tym, novyClovek(g, [...jmenaTymu(g), ...tym.map((p) => p.firstName)])];
+  if (tym.length > g.firma.lide) tym = [...tym].sort((a, b) => b.nalada - a.nalada).slice(0, g.firma.lide);
+  return { ...g, firma: { ...g.firma, tym, zastupce: tym.some((p) => p.id === g.firma.zastupce) ? g.firma.zastupce : null } };
+}
+const noviUchazeci = (g) => { const lide = []; for (let i = 0; i < 3; i += 1) lide.push(novyClovek(g, [...jmenaTymu(g), ...lide.map((p) => p.firstName)])); return lide; };
+const vyradZTymu = (g, id) => ({ ...g, firma: { ...g.firma, lide: Math.max(0, g.firma.lide - 1), tym: g.firma.tym.filter((p) => p.id !== id), zastupce: g.firma.zastupce === id ? null : g.firma.zastupce } });
+const upravClena = (g, id, zmena) => ({ ...g, firma: { ...g.firma, tym: g.firma.tym.map((p) => (p.id === id ? { ...p, ...zmena } : p)) } });
+
+const MAX_LIDI = 25;
+function najemBlocker(g) {
+  if (!g.firma) return 'Nejdřív založ firmu';
+  if (g.vezeni) return 'Jsi ve vězení';
+  if (g.firma.lide >= MAX_LIDI) return 'Víc lidí se sem nevejde';
+  if (g.yearly.hotovo.filter((k) => k.startsWith('najem:')).length >= 2) return 'Dva noví za rok stačí';
+  return g.money < NAJEM_CLOVEKA ? `Chybí ${formatKc(NAJEM_CLOVEKA - g.money)}` : '';
+}
+function najmiCloveka(g, id) {
+  const p = (g.yearly.uchazeci || []).find((x) => x.id === id);
+  if (!isFree(g) || !p || najemBlocker(g)) return g;
+  const s = srovnejTym(g);
+  const next = { ...oznac(s, `najem:${id}`), money: s.money - NAJEM_CLOVEKA, firma: { ...s.firma, lide: s.firma.lide + 1, tym: [...s.firma.tym, p] } };
+  return addLog({ ...next, yearly: { ...next.yearly, uchazeci: next.yearly.uchazeci.filter((x) => x.id !== id) } }, 'firma', fillPerson(pick(['{jmeno} [nastoupil|nastoupila] do firmy. První den [našel|našla] kávovar, druhý den práci.', '{jmeno} je v týmu. V životopise [měl|měla] „týmový hráč“ a v kapse mariášky.', '{jmeno} [podepsal|podepsala] smlouvu a [zeptal|zeptala] se, kdy je oběd.']), p));
+}
+const TYM_AKCE = {
+  pochvalit: { label: 'Pochválit', cena: 0, texty: ['{jmeno} [dostal|dostala] pochvalu před celým podnikem. Od té doby chodí o půl hodiny dřív.', '{jmeno} po pochvale [povyrostl|povyrostla] o dva centimetry. Změřeno.'] },
+  premie: { label: 'Prémie', cena: PREMIE, texty: ['{jmeno} [našel|našla] v obálce prémii a [objal|objala] tě i s kávou.', '{jmeno} má prémii a nové boty. Vrže v nich hrdě.'] },
+  zastupce: { label: 'Zástupce', cena: 0, texty: ['{jmeno} teď vede podnik, když tu nejsi. A trochu i když tu jsi.'] },
+  vyhodit: { label: 'Propustit', cena: 0, texty: ['{jmeno} si [odnesl|odnesla] hrnek, kaktus a kus tvého svědomí.', '{jmeno} [zabouchl|zabouchla] dveře tak, že spadl diplom za kvalitu.'] },
+};
+function tymBlocker(g, id, key) {
+  if (g.vezeni) return 'Jsi ve vězení';
+  if (key === 'zastupce') return g.firma.zastupce === id ? 'Už to dělá' : '';
+  if (key !== 'vyhodit' && maHotovo(g, `tym:${id}`)) return 'Letos už proběhlo';
+  return g.money < TYM_AKCE[key].cena ? `Chybí ${formatKc(TYM_AKCE[key].cena - g.money)}` : '';
+}
+function resTym(g, id, key) {
+  const p = g.firma && (g.firma.tym || []).find((x) => x.id === id);
+  if (!isFree(g) || !p || !TYM_AKCE[key] || tymBlocker(g, id, key)) return g;
+  let next = { ...g, money: g.money - TYM_AKCE[key].cena };
+  if (key === 'vyhodit') {
+    next = applyEffects(vyradZTymu(next, id), { stesti: p.vlastnost === 'zlodej' || p.vlastnost === 'lenoch' ? -1 : -6, povest: -3 }).g;
+    next = { ...next, firma: { ...next.firma, tym: next.firma.tym.map((x) => ({ ...x, nalada: clamp(x.nalada - 6, 1) })) } };
+  } else if (key === 'zastupce') next = upravClena({ ...next, firma: { ...next.firma, zastupce: id } }, id, { nalada: clamp(p.nalada + 15, 1) });
+  else next = oznac(upravClena(next, id, { nalada: clamp(p.nalada + (key === 'premie' ? 28 : 12), 1) }), `tym:${id}`);
+  return addLog(next, 'firma', fillPerson(pick(TYM_AKCE[key].texty), p));
+}
+
+// Rok v životě podniku: nálady, odchody, přínos lidí a konkurence naproti
+function advanceTym(g) {
+  if (!g.firma) return g;
+  let next = srovnejTym(g);
+  const { tym } = next.firma;
+  const soucet = (klic) => tym.reduce((sum, p) => sum + (POVAHY_TYMU[p.vlastnost][klic] || 0) * (p.nalada < 30 && POVAHY_TYMU[p.vlastnost][klic] > 0 ? 0.4 : 1), 0);
+  const pohoda = clamp(Math.round(soucet('nalada')), 0, 8);
+  const penize = Math.round(clamp(soucet('penize'), -260000, 160000) / 1000) * 1000;
+  next = { ...next, firma: { ...next.firma, kvalita: clamp(Math.round(next.firma.kvalita + clamp(soucet('kvalita'), -8, 9) + (next.firma.zastupce ? 3 : 0))), povest: clamp(Math.round(next.firma.povest + clamp(soucet('povest'), -7, 7))) } };
+  if (penize) next = { ...next, money: next.money + penize };
+  if (penize <= -30000 && maTym(next, 'zlodej')) next = addLog(next, 'firma', `V pokladně se nesešlo ${formatKc(-penize)}. Nikdo nic neviděl a všichni to viděli.`);
+  next = { ...next, firma: { ...next.firma, tym: tym.map((p) => ({ ...p, age: p.age + 1, roky: p.roky + 1, nalada: clamp(Math.round(p.nalada + (52 - p.nalada) * 0.2 + pohoda + rand(-12, 8)), 1) })) } };
+  next.firma.tym.forEach((p) => {
+    if (p.age >= 66) next = addLog(vyradZTymu(next, p.id), 'firma', fillPerson('{jmeno} [odešel|odešla] do důchodu. Dostal[|a] hodinky, dort a klíče, které [měl|měla] vrátit.', p));
+    else if (p.nalada < 26 && nahoda() < 0.5) next = addLog(vyradZTymu(next, p.id), 'firma', fillPerson('{jmeno} [dal|dala] výpověď. Na rozloučenou [napsal|napsala] na tabuli osobní vzkaz.', p));
+  });
+  return { ...next, yearly: { ...next.yearly, uchazeci: noviUchazeci(next) } };
+}
+function advanceKonkurence(g) {
+  if (!g.firma) return g;
+  const k = g.firma.konkurence;
+  if (!k) {
+    if (g.firma.roky < 1 || nahoda() > 0.4) return g;
+    const nova = { jmeno: pick(JMENA_KONKURENCE), sila: rand(28, 58) };
+    return addLog({ ...g, firma: { ...g.firma, konkurence: nova } }, 'firma', `Naproti přes ulici otevřel podnik „${nova.jmeno}“. Mají balonky a skoro stejný ceník jako ty.`);
+  }
+  const sila = clamp(Math.round(k.sila + rand(-6, 9) - (g.firma.povest - 45) / 9 - (g.firma.kvalita - 50) / 15));
+  if (sila <= 3) return addLog({ ...g, firma: { ...g.firma, konkurence: null, povest: clamp(g.firma.povest + 6) } }, 'firma', `Podnik „${k.jmeno}“ naproti zavřel. Balonky si nech na oslavu.`);
+  return { ...g, firma: { ...g.firma, konkurence: { ...k, sila } } };
+}
+const tlakKonkurence = (f) => (f.konkurence ? 1 - Math.max(0, f.konkurence.sila - 30) / 280 : 1);
+
+Object.assign(FX_SYSTEMY, {
+  pribeh: (g, n) => {
+    const klic = klicPribehu(g);
+    const p = g.pribehy[klic];
+    return p ? { g: { ...g, pribehy: { ...g.pribehy, [klic]: { ...p, dil: Math.min(PRIBEHY[klic].dilu, p.dil + 1), body: p.body + n, dalsi: g.age + rand(1, 3) } } }, zmena: { label: 'Příběh pokračuje', jenText: true } } : { g };
+  },
+  konecPribehu: (g, konec) => {
+    const klic = klicPribehu(g);
+    return g.pribehy[klic] ? { g: zazil({ ...g, pribehy: { ...g.pribehy, [klic]: { ...g.pribehy[klic], konec, konecVek: g.age } } }, `pribeh-${klic}-${konec}`), zmena: { label: `Konec příběhu: ${PRIBEHY[klic].label}`, jenText: true } } : { g };
+  },
+  vztahVanek: (g, n) => ({ g: { ...g, znami: g.znami.map((p) => (jeVanek(p) && p.alive ? { ...p, relation: clamp(p.relation + n), zasluhy: Math.max(p.zasluhy, 1) } : p)) } }),
+  novySourozenec: (g) => {
+    const gender = pick(['m', 'f']);
+    const p = createPerson('sibling', gender, g.surnamePair, clamp(g.age + rand(2, 7), 1), 68, { firstName: volneJmeno(gender, g.people.map((x) => x.firstName).concat(g.firstName)), nalezeny: true });
+    return { g: addLog({ ...g, people: [...g.people, { ...p, look: { ...p.look, skin: g.look.skin, hair: g.look.hair, eyes: g.look.eyes } }] }, 'rodina', fillPerson('{jmeno}. Tak se jmenuje [tvůj bratr|tvoje sestra], o [kterém|které] nikdo nemluvil. U nedělního stolu přibyla židle.', p)), zmena: { label: 'Nový sourozenec', jenText: true } };
+  },
+  lide: (g, n) => {
+    if (!g.firma) return { g };
+    const lide = clamp(g.firma.lide + n, 0, MAX_LIDI);
+    return { g: srovnejTym({ ...g, firma: { ...g.firma, lide } }), zmena: lide === g.firma.lide ? null : { label: 'Zaměstnanci', delta: lide - g.firma.lide } };
+  },
+  tym: (g, { kdo, pryc, nalada = 0, zmena }) => {
+    if (!g.firma || !(g.firma.tym || []).length) return { g };
+    if (kdo === 'vsichni') return { g: { ...g, firma: { ...g.firma, tym: g.firma.tym.map((p) => ({ ...p, nalada: clamp(p.nalada + nalada, 1) })) } }, zmena: { label: 'Nálada v týmu', delta: nalada } };
+    const p = kdo === 'prvni' ? g.firma.tym[0] : g.firma.tym.find((x) => x.vlastnost === kdo);
+    if (!p) return { g };
+    if (pryc) return { g: vyradZTymu(g, p.id), zmena: { label: `Odchází: ${p.firstName}`, jenText: true, spatne: true } };
+    return { g: upravClena(g, p.id, { nalada: clamp(p.nalada + nalada, 1), ...(zmena ? { vlastnost: zmena } : {}) }), zmena: { label: `Nálada: ${p.firstName}`, delta: nalada } };
+  },
+  konkurence: (g, n) => (g.firma && g.firma.konkurence ? { g: { ...g, firma: { ...g.firma, konkurence: { ...g.firma.konkurence, sila: clamp(g.firma.konkurence.sila + n, 1) } } }, zmena: { label: 'Síla konkurence', delta: n, spatne: true } } : { g }),
+  pohltit: (g) => (g.firma ? { g: zazil(srovnejTym({ ...g, firma: { ...g.firma, konkurence: null, pobocky: g.firma.pobocky + 1, lide: Math.min(MAX_LIDI, g.firma.lide + 2) } }), 'pohltit'), zmena: { label: 'Konkurence je tvoje', jenText: true } } : { g }),
+  prodejKoncernu: (g, nasobek) => {
+    if (!g.firma) return { g };
+    const cena = Math.round((Math.max(FIRMY[g.firma.typ].vklad, hodnotaFirmy(g.firma)) * nasobek) / 1000) * 1000;
+    return { g: zazil({ ...g, money: g.money + cena, firma: null }, 'koncern'), zmena: { label: 'Prodej firmy', delta: cena, money: true } };
+  },
+});
+
+/* =====================================================================================
+   LOGIKA: BAZAR, SEZÓNY A ŽIVOTOPIS
+   ===================================================================================== */
+
+/* --- Bazar --- nabídka v yearly.trh: { id, vec, cena, puvodni, mez, hodnota, stupen, trpelivost, prodejce, hlaska, stav } */
+const zaokrouhli = (n) => Math.max(50, Math.round(n / 50) * 50);
+function novaNabidka() {
+  const vec = pick(Object.keys(VECI));
+  const zaklad = rand(...VECI[vec].cena);
+  const [, od, do_, stupen] = pickWeighted(KVALITA_VECI.map((k) => ({ w: k[0], k })), null).k;
+  const prodejce = rand(0, PRODEJCI.length - 1);
+  const cena = zaokrouhli(zaklad * (rand(95, 135) / 100));
+  return { id: newId(), vec, cena, puvodni: cena, mez: zaokrouhli(cena * PRODEJCI[prodejce].mez), hodnota: zaokrouhli((zaklad * rand(od * 100, do_ * 100)) / 100), stupen, trpelivost: PRODEJCI[prodejce].trpelivost, prodejce, hlaska: '', stav: 'volno' };
+}
+const novyTrh = () => { const trh = []; while (trh.length < 3) { const n = novaNabidka(); if (!trh.some((x) => x.vec === n.vec || x.prodejce === n.prodejce)) trh.push(n); } return trh; };
+// Oko se cvičí: čím víc nákupů a čím chytřejší hlava, tím častěji odhad sedí
+const presnostOka = (g) => clamp(Math.round(38 + g.stats.inteligence * 0.25 + g.zkusenostBazar * 4), 40, 92);
+function tipOka(g, n) {
+  return seSeminkem(`oko-${n.id}`, () => {
+    const vidi = nahoda() * 100 < presnostOka(g);
+    const dobre = n.stupen !== 'smejd';
+    return (vidi ? dobre : !dobre) ? 'Tvoje oko říká: tohle vypadá poctivě.' : 'Tvoje oko říká: něco tu nesedí.';
+  });
+}
+const upravNabidku = (g, id, zmena) => ({ ...g, yearly: { ...g.yearly, trh: g.yearly.trh.map((n) => (n.id === id ? { ...n, ...zmena } : n)) } });
+const nabidkaTrhu = (g, id) => (g.yearly.trh || []).find((n) => n.id === id && n.stav === 'volno');
+const bazarBlocker = (g) => (g.age < 12 ? 'Až od 12 let' : g.vezeni ? 'Jsi ve vězení' : '');
+function smlouvej(g, id, tah) {
+  const n = nabidkaTrhu(g, id);
+  const t = TAHY[tah];
+  if (!isFree(g) || !n || !t || bazarBlocker(g) || n.cena <= n.mez) return g;
+  const vyslo = nahoda() * 100 < t.sance + g.stats.vzhled * 0.08 + g.stats.inteligence * 0.08 + (maPovahu(g, 'vykuk') ? 10 : 0);
+  if (vyslo) {
+    const cena = Math.max(n.mez, zaokrouhli(n.cena * (1 - rand(t.sleva[0] * 100, t.sleva[1] * 100) / 100)));
+    return upravNabidku(g, id, { cena, trpelivost: n.trpelivost - 1, hlaska: cena === n.mez ? 'Níž už to nepůjde. Ruka je natažená, stačí plácnout.' : pick(t.ano), ...(n.trpelivost - 1 <= 0 && cena > n.mez ? { trpelivost: 1 } : {}) });
+  }
+  const trpelivost = n.trpelivost - t.cena;
+  if (trpelivost <= 0) return addLog(upravNabidku(g, id, { trpelivost: 0, stav: 'urazka', hlaska: 'Věc zmizela pod pultem. Rozhovor skončil.' }), 'majetek', `Bazar: ${PRODEJCI[n.prodejce].jmeno} s tebou už nemluví. Smlouvat se musí s citem.`);
+  return upravNabidku(g, id, { trpelivost, hlaska: pick(t.ne) });
+}
+const koupitVecBlocker = (g, n) => bazarBlocker(g) || (g.veci.length >= MAX_VECI ? 'Doma už se není kam hnout' : g.money < n.cena ? `Chybí ${formatKc(n.cena - g.money)}` : '');
+function kupVec(g, id) {
+  const n = nabidkaTrhu(g, id);
+  if (!isFree(g) || !n || koupitVecBlocker(g, n)) return g;
+  const next = { ...upravNabidku(g, id, { stav: 'koupeno', hlaska: 'Plácnuto!' }), money: g.money - n.cena, zkusenostBazar: g.zkusenostBazar + 1, veci: [...g.veci, { id: n.id, vec: n.vec, hodnota: n.hodnota, stupen: n.stupen, zaplaceno: n.cena, znama: false, opraveno: false }] };
+  return addLog(applyEffects(next, { stesti: 2 }).g, 'majetek', `Bazar: ${VECI[n.vec].label.toLowerCase()} za ${formatKc(n.cena)}${n.cena < n.puvodni ? `, místo původních ${formatKc(n.puvodni)}` : ''}. Domů se to neslo v dece.`);
+}
+const ODHAD_CENA = 900;
+const cenaOpravyVeci = (v) => zaokrouhli(300 + v.zaplaceno * 0.15);
+// Kdo prodává bez posudku, dostane od překupníka jen půlku. A netuší z čeho
+const vykupniCena = (v) => zaokrouhli(v.znama ? v.hodnota * 0.92 : Math.min(v.hodnota * 0.5, v.zaplaceno * 1.1));
+const vecBlocker = (g, v, co) => {
+  if (g.vezeni) return 'Jsi ve vězení';
+  if (co === 'odhad') return v.znama ? 'Posudek už máš' : g.money < ODHAD_CENA ? `Chybí ${formatKc(ODHAD_CENA - g.money)}` : '';
+  if (co === 'oprava') return v.opraveno ? 'Víc už z toho nevymáčkneš' : g.money < cenaOpravyVeci(v) ? `Chybí ${formatKc(cenaOpravyVeci(v) - g.money)}` : '';
+  return '';
+};
+function resVec(g, id, co) {
+  const v = g.veci.find((x) => x.id === id);
+  if (!isFree(g) || !v || !['odhad', 'oprava', 'prodej'].includes(co) || vecBlocker(g, v, co)) return g;
+  const nazev = VECI[v.vec].label;
+  const uprav = (zmena, cena) => ({ ...g, money: g.money - cena, veci: g.veci.map((x) => (x.id === id ? { ...x, ...zmena } : x)) });
+  if (co === 'odhad') {
+    const next = addLog(uprav({ znama: true }, ODHAD_CENA), 'majetek', `${nazev}: ${fill(pick(NALEZY[v.stupen].texty), g)} Hodnota ${formatKc(v.hodnota)}.`);
+    return applyEffects(v.stupen === 'poklad' ? zazil(next, 'poklad') : next, { stesti: { smejd: -3, poctive: 2, kousek: 8, poklad: 20 }[v.stupen] }).g;
+  }
+  if (co === 'oprava') {
+    const povedlo = nahoda() * 100 < 62 + g.stats.inteligence * 0.2 + (g.kurzy.includes('truhlar') ? 14 : 0);
+    const hodnota = zaokrouhli(v.hodnota * (povedlo ? rand(120, 155) : rand(45, 80)) / 100);
+    return addLog(uprav({ hodnota, opraveno: true }, cenaOpravyVeci(v)), 'majetek', povedlo ? `${nazev}: po víkendu se smirkem a trpělivostí to vypadá jako z výlohy.` : `${nazev}: lak nepatří všude. Teď to víš ty i ta věc.`);
+  }
+  const cena = vykupniCena(v);
+  const next = { ...g, money: g.money + cena, veci: g.veci.filter((x) => x.id !== id) };
+  return addLog(applyEffects(cena > v.zaplaceno * 3 ? zazil(next, 'obchodnik') : next, { stesti: cena > v.zaplaceno ? 4 : -2 }).g, 'majetek', `${nazev}: prodáno za ${formatKc(cena)}. ${cena > v.zaplaceno ? `Čistý zisk ${formatKc(cena - v.zaplaceno)}.` : 'Kupec odešel rychle a s úsměvem. To nebývá dobré znamení.'}`);
+}
+const hodnotaVeci = (g) => g.veci.reduce((sum, v) => sum + (v.znama ? v.hodnota : v.zaplaceno), 0);
+function advanceVeci(g) {
+  const next = { ...g, yearly: { ...g.yearly, trh: g.age >= 12 ? novyTrh() : [] } };
+  return g.veci.length ? { ...next, veci: g.veci.map((v) => (v.stupen === 'smejd' ? v : { ...v, hodnota: zaokrouhli(v.hodnota * (1 + rand(0, 5) / 100)) })) } : next;
+}
+
+/* --- Sezóny --- datum jde v testech podstrčit */
+const sezonaDne = (mesic, den) => Object.keys(SEZONY).find((k) => { const { od, do: konec } = SEZONY[k]; const x = mesic * 100 + den; return x >= od[0] * 100 + od[1] && x <= konec[0] * 100 + konec[1]; }) || null;
+let podstrceneDatum = null;
+function nastavDatum(d) { podstrceneDatum = d; }
+const aktualniSezona = (d = podstrceneDatum || new Date()) => sezonaDne(d.getMonth() + 1, d.getDate());
+const sezonaBlocker = (g, klic) => (g.age < 5 ? 'Až od 5 let' : g.vezeni ? 'Jsi ve vězení' : maHotovo(g, `sezona:${klic}`) ? 'Letos už proběhlo' : '');
+function oslavSezonu(g, klic) {
+  if (!isFree(g) || !SEZONY[klic] || sezonaBlocker(g, klic)) return g;
+  return { ...oznac(g, `sezona:${klic}`), pending: { eventId: `sezona:${klic}-${rand(0, SEZONNI_UDALOSTI[klic].length - 1)}`, result: null } };
+}
+function sezonaEvent(key) {
+  const [klic, i] = key.split('-');
+  const e = SEZONNI_UDALOSTI[klic][i];
+  return { ...e, id: `sezona:${key}`, stitek: SEZONY[klic].label, choices: e.choices.map((c) => ({ ...c, outcomes: c.outcomes.map((o) => ({ ...o, fx: { ...o.fx, sezona: klic } })) })) };
+}
+FX_SYSTEMY.sezona = (g, klic) => { const sezony = g.sezony.includes(klic) ? g.sezony : [...g.sezony, klic]; const next = { ...g, sezony }; return { g: sezony.length >= 4 ? zazil(next, 'kalendar') : next }; };
+
+/* --- Životopis --- skládá se jen z toho, co se opravdu stalo */
+const krat = (n) => ({ 1: 'jednou', 2: 'dvakrát', 3: 'třikrát', 4: 'čtyřikrát', 5: 'pětkrát' }[n] || `${n}krát`);
+// Obyčejná rande a neúspěšné pokusy se do kroniky nedostanou, jinak by v ní nebylo nic jiného
+function vsedniZapis(text) {
+  const jmeno = text.split(' ')[0];
+  return /nevyšlo|nevyšel|zatím nic/.test(text) || [...DATE_TEXTS, ...RANDE_SKOLA].some((t) => ['m', 'f'].some((gender) => fillPerson(t, { firstName: jmeno, gender }) === text));
+}
+function zivotopis(g) {
+  return seSeminkem(`zivotopis-${fullName(g)}-${g.age}-${g.decisions}`, () => {
+    const F = (text) => fill(text, g);
+    const jmeno = `${g.firstName} ${g.lastName}`;
+    const kapitoly = [];
+    const pridej = (nadpis, vety) => { const text = vety.filter(Boolean).map((v) => F(v)).join(' '); if (text) kapitoly.push({ nadpis, text }); };
+    const krouzky = Object.entries(g.krouzky).sort((a, b) => b[1] - a[1]);
+    const skolni = g.people.find((p) => p.skolni && ['partner', 'ex'].includes(p.role));
+    const potomci = deti(g);
+    const dospely = potomci.find((p) => p.osobnost);
+    const partneri = g.people.filter((p) => ['partner', 'ex'].includes(p.role));
+    const povaha = g.nature.hlavni || smerPovahy(g);
+    pridej('Jak to začalo', [
+      `${jmeno} {přišel|přišla} na svět ${(CITIES.find((m) => m.name === (g.rodneMesto || g.city.name)) || g.city).where} v roce ${g.rokNarozeni} a hned si {stěžoval|stěžovala}.`,
+      krouzky.length ? `Dětství {strávil|strávila} mimo jiné v kroužku jménem ${KROUZKY[krouzky[0][0]].label.toLowerCase()}, kde {vydržel|vydržela} ${yearsLabel(krouzky[0][1])}.` : g.log.some((r) => r.age < 10) && g.age >= 10 ? 'Do žádného kroužku {nechodil|nechodila}. Kroužek dělala parta kolem lavičky.' : '',
+      povaha && g.age >= 10 ? `Už tehdy bylo jasné, kdo z toho roste: ${nazevPovahy(g, povaha).toLowerCase()}.` : '',
+      skolni ? `Ve škole začala i láska jménem ${skolni.firstName}${skolni.role === 'partner' && skolni.alive ? ' a drží dodnes' : ''}.` : '',
+    ]);
+    if (g.age >= 18) {
+      pridej('Škola a práce', [
+        g.degrees.length ? `Na vysoké {získal|získala} obor ${VS_PROGRAMS[g.degrees[0]].label.toLowerCase()}${g.degrees.length > 1 ? ` a pak ze zvyku ještě ${g.degrees.length === 2 ? 'jeden další' : `${g.degrees.length - 1} další`}` : ''}.` : g.education === 'zakladni' || g.education === 'zadne' ? 'Škola skončila brzy, život ne.' : 'Školu {dokončil|dokončila} a učebnice {prodal|prodala} s nepoužitými stránkami.',
+        g.kariera ? `Živila {ho|ji} profese ${JOBS[g.kariera].zebricek[0][g.gender === 'm' ? 0 : 1].toLowerCase()}. Podnik ${JOBS[g.kariera].firma} na to nezapomene, i když se snaží.` : g.firma || g.politika.nejvyssi ? '' : 'Do práce se {dostal|dostala} jen omylem, když si {spletl|spletla} dveře.',
+        g.firma ? `K tomu ${FIRMY[g.firma.typ].jmeno}, vlastní podnik i s vlastními starostmi.` : g.zazil.includes('koncern') ? 'Vlastní podnik {prodal|prodala} koncernu a dort s logem {snědl|snědla}.' : '',
+        g.politika.nejvyssi ? `Nejvýš to {dotáhl|dotáhla} ve funkci: ${FUNKCE[g.politika.nejvyssi][g.gender].toLowerCase()}.` : '',
+      ]);
+      pridej('Láska a lidé', [
+        partneri.length ? `Srdce {rozdával|rozdávala} ${partneri.length === 1 ? 'jen jednou' : partneri.length < 5 ? krat(partneri.length) : `opakovaně, naposledy napočítáno ${krat(partneri.length)}`}.` : 'Na velkou lásku {čekal|čekala} trpělivě. Láska si asi spletla zastávku.',
+        potomci.length ? `{Vychoval|Vychovala} ${childrenLabel(potomci.length)}${potomci.some((p) => p.adoptovane) ? ', někdo z lásky a někdo z lásky přes úřad' : ''}. ${dospely ? `Nejvíc je slyšet ${dospely.firstName}, ${DITE_OSOBNOSTI[dospely.osobnost][dospely.gender]}.` : ''}` : '',
+        g.mazlicci.length ? `U nohou {měl|měla} vždycky někoho chlupatého, naposledy jménem ${g.mazlicci[0].jmeno}.` : '',
+      ]);
+    }
+    const konce = Object.keys(PRIBEHY).filter((k) => g.pribehy[k] && g.pribehy[k].konec).map((k) => `${konecTextem(g, k)}.`);
+    const zvlastni = [
+      g.plastiky.length ? `Obličej {měnil|měnila} ${krat(g.plastiky.length)}, povahu ani jednou.` : '', g.klinika.krev >= 3 ? `Krev {daroval|darovala} ${krat(g.klinika.krev)}. Někde ve městě koluje dodnes.` : '', g.zazil.includes('poklad') ? 'Na bazaru {našel|našla} poklad a nikdo {mu|jí} to nevěřil.' : '',
+      g.trestLet ? `Část života {bydlel|bydlela} na adrese s mřížemi, celkem ${yearsLabel(g.trestLet)}.` : '', g.procestovano.length ? `V pase {měl|měla} ${g.procestovano.length} ${g.procestovano.length === 1 ? 'razítko' : g.procestovano.length < 5 ? 'razítka' : 'razítek'}.` : '',
+    ];
+    pridej('Co by jinak nikdo nevěřil', [...konce, ...zvlastni]);
+    // Kronika: nejvýraznější zápisy z deníku, nejvýš jeden z každého roku
+    const vyznam = { smrt: 5, narozeni: 9, laska: 8, udalost: 6, ozvena: 7, prace: 5, skola: 4, zlocin: 6, soud: 6, firma: 3, rodina: 4, majetek: 3, slava: 5, rod: 4 };
+    const kronika = g.log.flatMap((r) => { const nej = r.items.filter((x) => !vsedniZapis(x.text)).sort((a, b) => (vyznam[b.kind] || 0) - (vyznam[a.kind] || 0))[0]; return nej && vyznam[nej.kind] && !vsedniZapis(nej.text) ? [{ vek: r.age, text: nej.text, druh: nej.kind, vaha: vyznam[nej.kind] + (/^[^.]{3,40}[:?!] /.test(nej.text) ? 3 : 0) + nahoda() * 3 }] : []; })
+      .sort((a, b) => b.vaha - a.vaha).filter((r, i, vse) => vse.slice(0, i).filter((x) => x.druh === r.druh).length < 4 && !vse.slice(0, i).some((x) => x.text === r.text)).slice(0, 8).sort((a, b) => a.vek - b.vek).map(({ vek, text, vaha }) => ({ vek, vaha, text: text.length > 150 ? `${text.slice(0, text.lastIndexOf(' ', 147))}…` : text }));
+    return {
+      titulek: `${jmeno}: ${pick(['život bez návodu', 'jak jsem to {zvoral|zvorala} a proč to bylo krásné', 'paměti jednoho rohlíku', 'nic z toho nebylo v plánu'].map((v) => F(v)))}`, kapitoly, kronika,
+      zaver: F(pick(['A kdyby to šlo znovu? Asi stejně, jen s lepšími botami.', 'Autor děkuje všem, kdo půjčili žebřík.', 'Konec. Pokračování u sousedů.', 'Poučení: vždycky si nech účtenku.'])),
+    };
+  });
+}
 
 /* =====================================================================================
    3) UI KOMPONENTY
@@ -11670,8 +12436,8 @@ function PropertySheet({ game, onClose, on, zalozka }) {
   const [druh] = (view || '').split('-');
   const dum = druh === 'dum' && game.nemovitosti.find((n) => n.id === view.slice(4));
   const pozemek = druh === 'pozemek' && game.pozemky.find((p) => p.id === view.slice(8));
-  const View = { finance: MoneyTab, bydleni: HomesTab, pozemky: LandTab, koupit: BuyTab, najem: RentTab, doplnky: TrinketsTab, zahrada: GardenTab, auta: CarsTab, investice: InvestTab, firma: BusinessTab, prijmy: PassiveTab }[druh];
-  const nazvy = { finance: 'Účet', bydleni: 'Bydlení', pozemky: 'Pozemky a stavby', koupit: 'Realitní kancelář', najem: 'Bydlet v nájmu', doplnky: 'Drobnosti do bytu', zahrada: 'Zahrada', auta: 'Auta', investice: 'Investice', firma: 'Firma', prijmy: 'Pasivní příjmy' };
+  const View = { finance: MoneyTab, bydleni: HomesTab, pozemky: LandTab, koupit: BuyTab, najem: RentTab, doplnky: TrinketsTab, zahrada: GardenTab, auta: CarsTab, investice: InvestTab, firma: BusinessTab, prijmy: PassiveTab, bazar: BazaarTab }[druh];
+  const nazvy = { finance: 'Účet', bydleni: 'Bydlení', pozemky: 'Pozemky a stavby', koupit: 'Realitní kancelář', najem: 'Bydlet v nájmu', doplnky: 'Drobnosti do bytu', zahrada: 'Zahrada', auta: 'Auta', investice: 'Investice', bazar: 'Bazar', firma: 'Firma', prijmy: 'Pasivní příjmy' };
   const rodic = druh === 'pozemek' ? 'pozemky' : ['dum', 'koupit', 'najem', 'doplnky', 'zahrada'].includes(druh) ? 'bydleni' : null;
   const b = game.bilance;
   const kusy = (n) => (n === 1 ? '1 nemovitost' : n < 5 ? `${n} nemovitosti` : `${n} nemovitostí`);
@@ -11682,6 +12448,7 @@ function PropertySheet({ game, onClose, on, zalozka }) {
     { id: 'auta', icon: Car, label: 'Auta', stav: game.auta.length ? game.auta.map((c) => CARS[c.model].label).join(', ') : game.flags.includes('ridicak') ? 'Zatím žádné' : 'Chybí řidičák' },
     { id: 'investice', icon: TrendingUp, label: 'Investice', stav: vsechnyInvestice(game) ? formatKc(vsechnyInvestice(game)) : 'Zatím nic' },
     { id: 'prijmy', icon: Coins, label: 'Pasivní příjmy', stav: game.pasivni.length ? `${formatKc(pasivniRocne(game))} ročně` : 'Peníze, které chodí samy' },
+    game.age >= 12 && { id: 'bazar', icon: Armchair, label: 'Bazar a starožitnosti', stav: game.veci.length ? `Doma ${game.veci.length} ${game.veci.length === 1 ? 'kousek' : game.veci.length < 5 ? 'kousky' : 'kousků'}` : 'Smlouvání, šmejdi a poklady' },
     { id: 'firma', icon: Store, label: 'Firma', stav: game.firma ? `${FIRMY[game.firma.typ].jmeno}, odhad ${formatKc(odhadFirmy(game))}` : 'Vlastní podnik' },
   ].filter(Boolean);
   const titul = dum ? nazevDomu(dum) : pozemek ? nazevPozemku(pozemek) : nazvy[druh] || 'Majetek';
@@ -11797,6 +12564,177 @@ function AdoptionView({ game, on }) {
   );
 }
 
+/* --- Lidé ve firmě a konkurence --- */
+function TeamView({ game, on }) {
+  const f = game.firma;
+  const [otevreny, setOtevreny] = useState(null);
+  const tym = f.tym || [];
+  return (
+    <div>
+      {!tym.length && <p className="m-0 text-base text-zinc-400">Zatím jsi na všechno {tvar(game, 'sám', 'sama')}. Vyber si někoho z uchazečů.</p>}
+      <ul className="list-none m-0 p-0">
+        {tym.map((p) => (
+          <li key={p.id} className="border-b border-zinc-800">
+            <button type="button" aria-expanded={otevreny === p.id} onClick={() => setOtevreny(otevreny === p.id ? null : p.id)} className="zb-press w-full flex items-center gap-3 py-3 text-left" style={{ minHeight: 64 }}>
+              <Avatar gender={p.gender} age={p.age} look={p.look} mood={p.nalada} size={44} />
+              <span className="flex-1 min-w-0"><span className="block font-semibold">{p.firstName} {p.lastName}{f.zastupce === p.id ? ', zástupce' : ''}</span><span className="block text-sm text-zinc-400">{nazevTymu(p)}, nálada {p.nalada} %</span></span>
+              <ChevronDown size={18} aria-hidden="true" style={{ transform: otevreny === p.id ? 'rotate(180deg)' : 'none' }} />
+            </button>
+            {otevreny === p.id && (
+              <div className="pb-4">
+                <p className="m-0 mb-3 text-base text-zinc-300">{POVAHY_TYMU[p.vlastnost].popis}</p>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(TYM_AKCE).map(([key, a]) => <SmallButton key={key} tone={key === 'vyhodit' ? 'nebezpeci' : 'vedlejsi'} disabled={Boolean(tymBlocker(game, p.id, key))} onClick={() => on.tym(p.id, key)} label={`${a.label}: ${p.firstName}`}>{a.label}{a.cena ? ` ${formatKc(a.cena)}` : ''}</SmallButton>)}
+                </div>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {(game.yearly.uchazeci || []).length > 0 && (
+        <div>
+          <SectionTitle>Uchazeči o práci</SectionTitle>
+          <ul className="list-none m-0 p-0">
+            {game.yearly.uchazeci.map((p) => <OfferRow key={p.id} title={`${p.firstName}, ${yearsLabel(p.age)}`} detail={POVAHY_TYMU[p.vlastnost].popis} price={formatKc(NAJEM_CLOVEKA)} blocker={najemBlocker(game)} action="Přijmout" onClick={() => on.najmout(p.id)} />)}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StoriesList({ game }) {
+  const radky = Object.keys(PRIBEHY).filter((k) => game.pribehy[k]);
+  if (!radky.length) return null;
+  return (
+    <div>
+      <SectionTitle>Příběhy</SectionTitle>
+      {radky.map((k) => <InfoRow key={k} label={PRIBEHY[k].label}>{game.pribehy[k].konec ? konecTextem(game, k) : `Díl ${game.pribehy[k].dil} z ${PRIBEHY[k].dilu}`}</InfoRow>)}
+    </div>
+  );
+}
+
+/* --- Bazar --- */
+function HaggleCard({ game, n, on, onZpet }) {
+  const p = PRODEJCI[n.prodejce];
+  const blok = koupitVecBlocker(game, n);
+  return (
+    <div>
+      <p className="m-0 text-xl font-semibold">{VECI[n.vec].label}</p>
+      <p className="m-0 mt-1 text-base text-zinc-300">{VECI[n.vec].popis}</p>
+      <p className="m-0 mt-2 text-sm text-zinc-400">{tipOka(game, n)} Trefí se v {`${presnostOka(game)}\u00a0%`} případů.</p>
+      <div className="mt-4 rounded-2xl p-4" style={{ background: COLORS.plocha2 }}>
+        <p className="m-0 text-sm text-zinc-400">{p.jmeno}. {p.popis}</p>
+        <p className="m-0 mt-2 text-3xl font-semibold" aria-live="polite">{formatKc(n.cena)}</p>
+        {n.cena < n.puvodni && <p className="m-0 text-sm text-zinc-400" style={{ textDecoration: 'line-through' }}>{formatKc(n.puvodni)}</p>}
+        <p className="m-0 mt-3 text-base" aria-live="polite" style={{ minHeight: 48 }}>{n.hlaska || '„Tak co, líbí?“'}</p>
+        <div className="mt-2 flex gap-1.5" role="img" aria-label={`Trpělivost ${n.trpelivost} z ${p.trpelivost}`}>
+          {Array.from({ length: p.trpelivost }, (_, i) => <span key={i} className="flex-1 rounded-full" style={{ height: 6, background: i < n.trpelivost ? COLORS.text : COLORS.plocha }} />)}
+        </div>
+      </div>
+      {n.stav === 'volno' ? (
+        <div className="mt-4">
+          {n.cena > n.mez && (
+            <div className="grid grid-cols-2 gap-2 mb-2">
+              {Object.entries(TAHY).map(([key, t]) => <SmallButton key={key} onClick={() => on.smlouvat(n.id, key)} label={t.label}>{t.label}</SmallButton>)}
+            </div>
+          )}
+          <PrimaryButton disabled={Boolean(blok)} onClick={() => on.koupitVec(n.id)}>{blok || `Plácnout za ${formatKc(n.cena)}`}</PrimaryButton>
+        </div>
+      ) : <div className="mt-4"><PrimaryButton tone="vedlejsi" onClick={onZpet}>Zpátky mezi stánky</PrimaryButton></div>}
+    </div>
+  );
+}
+
+function BazaarTab({ game, on }) {
+  const [vybrana, setVybrana] = useState(null);
+  const trh = game.yearly.trh || [];
+  const n = trh.find((x) => x.id === vybrana);
+  if (bazarBlocker(game)) return <p className="m-0 text-base text-zinc-400">Na bazar se chodí od dvanácti let. Zatím sbírej kaštany.</p>;
+  if (n) return <HaggleCard game={game} n={n} on={on} onZpet={() => setVybrana(null)} />;
+  const volne = trh.filter((x) => x.stav === 'volno');
+  return (
+    <div>
+      <Poznamka>Kup levně, nech ohodnotit a prodej. Většina věcí je šmejd, občas ale ne.</Poznamka>
+      <SectionTitle>Letos na stáncích</SectionTitle>
+      {volne.length ? <OfferList offers={volne.map((x) => ({ id: x.id, title: VECI[x.vec].label, detail: PRODEJCI[x.prodejce].jmeno, price: formatKc(x.cena), blocker: '', action: 'Smlouvat', onClick: () => setVybrana(x.id) }))} /> : <p className="m-0 text-base text-zinc-400">Stánky jsou prázdné. Nové zboží přijede za rok.</p>}
+      {game.veci.length > 0 && (
+        <div>
+          <SectionTitle>Doma na poličce</SectionTitle>
+          {game.veci.map((v) => (
+            <div key={v.id} className="py-4 border-b border-zinc-800">
+              <div className="flex justify-between gap-3 text-base font-semibold"><span>{VECI[v.vec].label}</span><span>{v.znama ? formatKc(v.hodnota) : '?'}</span></div>
+              <p className="m-0 mt-1 mb-3 text-sm text-zinc-400">{v.znama ? `${NALEZY[v.stupen].label}. ` : 'Bez posudku. '}Stálo {formatKc(v.zaplaceno)}</p>
+              <div className="flex flex-wrap gap-2">
+                {!v.znama && <SmallButton disabled={Boolean(vecBlocker(game, v, 'odhad'))} onClick={() => on.vec(v.id, 'odhad')} label={`${VECI[v.vec].label}: znalec`}>Znalec {formatKc(ODHAD_CENA)}</SmallButton>}
+                {!v.opraveno && <SmallButton disabled={Boolean(vecBlocker(game, v, 'oprava'))} onClick={() => on.vec(v.id, 'oprava')} label={`${VECI[v.vec].label}: opravit`}>Opravit {formatKc(cenaOpravyVeci(v))}</SmallButton>}
+                <SmallButton tone="hlavni" onClick={() => on.vec(v.id, 'prodej')} label={`${VECI[v.vec].label}: prodat`}>Prodat za {formatKc(vykupniCena(v))}</SmallButton>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* --- Životopis --- */
+function BiographyDialog({ game, onClose, onObrazek }) {
+  const z = zivotopis(game);
+  return (
+    <Dialog title="Životopis" onClose={onClose}>
+      <div className="px-5 pt-1 pb-6">
+        <h3 className="m-0 mb-4 text-2xl font-semibold leading-tight">{z.titulek}</h3>
+        {z.kapitoly.map((k) => <div key={k.nadpis} className="mb-5"><p className="m-0 mb-1 text-sm font-medium text-zinc-400">{k.nadpis}</p><p className="m-0 text-base leading-relaxed">{k.text}</p></div>)}
+        {z.kronika.length > 0 && (
+          <div className="mb-5">
+            <p className="m-0 mb-1 text-sm font-medium text-zinc-400">Rok po roce</p>
+            {z.kronika.map((r) => <p key={r.vek} className="m-0 py-2 text-base border-b border-zinc-800"><span className="text-zinc-400">{r.vek ? yearsLabel(r.vek) : 'Narození'}.</span> {r.text}</p>)}
+          </div>
+        )}
+        <p className="m-0 mb-5 text-base">{z.zaver}</p>
+        <PrimaryButton onClick={onObrazek}><Share2 size={20} aria-hidden="true" />Obrázek ke sdílení</PrimaryButton>
+      </div>
+    </Dialog>
+  );
+}
+async function nakresliZivotopis(game, avatarSvg) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const c = canvas.getContext('2d');
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const z = zivotopis(game);
+  const font = (size, weight) => { c.font = `${weight} ${size}px Geist, system-ui, sans-serif`; };
+  const radky = (text, sirka) => text.split(' ').reduce((vysledek, slovo) => {
+    const posledni = vysledek[vysledek.length - 1];
+    if (posledni && c.measureText(`${posledni} ${slovo}`).width <= sirka) return [...vysledek.slice(0, -1), `${posledni} ${slovo}`];
+    return [...vysledek, slovo];
+  }, []);
+  c.fillStyle = COLORS.pozadi; c.fillRect(0, 0, 1080, 1920);
+  c.fillStyle = COLORS.plocha; c.beginPath(); c.roundRect(50, 50, 980, 1820, 48); c.fill();
+  const obrazek = await avatarNaObrazek(avatarSvg);
+  if (obrazek) { c.save(); c.beginPath(); c.arc(200, 210, 100, 0, Math.PI * 2); c.clip(); c.drawImage(obrazek, 100, 110, 200, 200); c.restore(); }
+  c.fillStyle = COLORS.text;
+  let titul = 52;
+  font(titul, 600);
+  while (radky(z.titulek, 620).length > 3 && titul > 32) { titul -= 2; font(titul, 600); }
+  const nadpis = radky(z.titulek, 620);
+  nadpis.forEach((r, i) => c.fillText(r, 340, 220 + (i - (nadpis.length - 1) / 2) * titul * 1.15));
+  const bloky = [...z.kapitoly.map((k) => [k.nadpis, k.text]), ...[...z.kronika].sort((a, b) => b.vaha - a.vaha).slice(0, 5).sort((a, b) => a.vek - b.vek).map((r) => [r.vek ? yearsLabel(r.vek) : 'Narození', r.text])];
+  const vyska = (v) => { font(v, 400); return bloky.reduce((sum, [, t]) => sum + radky(t, 860).length * v * 1.36 + v * 2.3, 0); };
+  let velikost = 36;
+  while (vyska(velikost) > 1370 && velikost > 18) velikost -= 1;
+  let y = 400;
+  bloky.forEach(([n, t]) => {
+    c.fillStyle = COLORS.zluta; font(Math.round(velikost * 0.8), 600); c.fillText(n, 110, y); y += velikost * 1.3;
+    c.fillStyle = COLORS.text; font(velikost, 400); radky(t, 860).forEach((r) => { c.fillText(r, 110, y); y += velikost * 1.36; }); y += velikost;
+  });
+  c.fillStyle = COLORS.starsi; font(28, 500); c.fillText(`${game.rokNarozeni} až ${rok(game)}`, 110, 1815);
+  c.textAlign = 'right'; c.fillText('Životaběh', 970, 1815);
+  return canvas.toDataURL('image/png');
+}
+
 function PrisonView({ game, on }) {
   const { vezeni } = game;
   return (
@@ -11875,6 +12813,7 @@ function ActivitiesSheet({ game, onClose, on, zalozka }) {
     <Dialog key={view || 'koren'} title={nazev} onClose={onClose} onBack={view ? () => setView(View ? kategorieSystemu(view) : null) : null}>
       <div className="px-5 pt-1 pb-6">
         {View && <View game={game} on={on} />}
+        {!view && aktualniSezona() && <ul className="list-none m-0 mb-2 p-0"><OfferRow title={`Právě teď: ${SEZONY[aktualniSezona()].label}`} detail={SEZONY[aktualniSezona()].text} blocker={sezonaBlocker(game, aktualniSezona())} action="Slavit" onClick={() => on.sezona(aktualniSezona())} /></ul>}
         {!view && <Rozcestnik onOpen={(key) => setView(`k-${key}`)} polozky={Object.entries(KATEGORIE).map(([id, k]) => ({ id, icon: k.icon, label: k.label, stav: k.stav(game), vyrazne: Boolean(k.pozor && k.pozor(game)) }))} />}
         {kategorie === 'volno' && <LeisureView game={game} on={on} />}
         {kategorie === 'tradice' && <TraditionView game={game} on={on} />}
@@ -11888,6 +12827,7 @@ function ActivitiesSheet({ game, onClose, on, zalozka }) {
 function Graveyard({ game, rekord, onRestart, onContinue, onToast }) {
   const avatarRef = useRef(null);
   const [image, setImage] = useState(null);
+  const [zivotopisOtevren, setZivotopisOtevren] = useState(false);
   const ukazObrazek = async (nakresli, druh) => {
     try {
       setImage({ druh, data: await nakresli(game, avatarRef.current && avatarRef.current.querySelector('svg')) });
@@ -11950,9 +12890,11 @@ function Graveyard({ game, rekord, onRestart, onContinue, onToast }) {
             </div>
           )}
           <Obituary game={game} />
+          <div className="mt-5"><PrimaryButton onClick={() => setZivotopisOtevren(true)}><BookOpen size={20} aria-hidden="true" />Přečíst životopis</PrimaryButton></div>
           <div className="mt-5 flex flex-col gap-2"><PrimaryButton tone="vedlejsi" onClick={() => ukazObrazek(nakresliNekrolog, 'nekrolog')}><ScrollText size={20} aria-hidden="true" />Obrázek nekrologu</PrimaryButton><PrimaryButton tone="vedlejsi" onClick={() => ukazObrazek(nakresliNahrobek, 'nahrobek')}><Share2 size={20} aria-hidden="true" />Obrázek náhrobku</PrimaryButton><PrimaryButton onClick={onRestart}><Baby size={20} aria-hidden="true" />Začít úplně nový život</PrimaryButton></div>
         </div>
       </div>
+      {zivotopisOtevren && !image && <BiographyDialog game={game} onClose={() => setZivotopisOtevren(false)} onObrazek={() => ukazObrazek(nakresliZivotopis, 'zivotopis')} />}
       {image && <TombstoneDialog image={image.data} druh={image.druh} onClose={() => setImage(null)} onToast={onToast} />}
     </div>
   );
@@ -12012,6 +12954,7 @@ function OverviewSheet({ game, onClose }) {
         <InfoRow label="Obtížnost">{OBTIZNOSTI[game.obtiznost].label}</InfoRow>
         {game.denni && <InfoRow label="Denní život">{hezkeDatum(game.denni)}</InfoRow>}
         <InfoRow label="Životní skóre">{skore(game)}</InfoRow>
+        <StoriesList game={game} />
         {SYNERGIE.some((x) => x.kdy(game)) && (
           <div>
             <SectionTitle>Propojení</SectionTitle>
@@ -12233,6 +13176,7 @@ function PetsView({ game, on }) {
 
 function BusinessTab({ game, on }) {
   const f = game.firma;
+  const [cast, setCast] = useState('podnik');
   if (!f) {
     return (
       <div>
@@ -12242,14 +13186,17 @@ function BusinessTab({ game, on }) {
     );
   }
   const odhad = odhadFirmy(game);
+  const casti = <Tabs tabs={[['podnik', 'Podnik'], ['lide', `Lidé ${f.lide}`]]} value={cast} onChange={setCast} />;
+  if (cast === 'lide') return <div>{casti}<TeamView game={game} on={on} /></div>;
   return (
     <div>
+      {casti}
       <InfoRow label="Podnik">{FIRMY[f.typ].jmeno}</InfoRow>
-      <InfoRow label="Zaměstnanci">{f.lide}</InfoRow>
       <InfoRow label="Loňský výsledek">{f.zisk === null ? 'zatím žádný' : formatKc(f.zisk)}</InfoRow>
       <InfoRow label="Letošní odhad"><span style={{ color: odhad < 0 ? COLORS.cervena : COLORS.zelena }}>{formatKc(odhad)}</span></InfoRow>
       <InfoRow label="Hodnota firmy">{formatKc(hodnotaFirmy(f))}</InfoRow>
       <Meter label="Pověst" value={f.povest} /><Meter label="Kvalita" value={f.kvalita} />
+      {f.konkurence && <Meter label={`Konkurence: ${f.konkurence.jmeno}`} value={f.konkurence.sila} spatne />}
       <SectionTitle>Ceny</SectionTitle>
       <Tabs tabs={Object.entries(CENIK).map(([key, c]) => [key, c.label])} value={f.cenik} onChange={on.cenik} />
       <SectionTitle>Vedení firmy</SectionTitle>
@@ -12454,7 +13401,7 @@ async function nakresliNahrobek(game, avatarSvg) {
 }
 
 function TombstoneDialog({ image, druh, onClose, onToast }) {
-  const nazev = druh === 'nekrolog' ? 'Obrázek nekrologu' : 'Obrázek náhrobku';
+  const nazev = { nekrolog: 'Obrázek nekrologu', zivotopis: 'Obrázek životopisu' }[druh] || 'Obrázek náhrobku';
   const share = async () => {
     try {
       const file = new File([await (await fetch(image)).blob()], `${druh}.png`, { type: 'image/png' });
@@ -12467,7 +13414,7 @@ function TombstoneDialog({ image, druh, onClose, onToast }) {
   return (
     <Dialog title={nazev} onClose={onClose}>
       <div className="px-5 pb-6">
-        <img src={image} alt={druh === 'nekrolog' ? 'Nekrolog jako výstřižek z novin' : 'Náhrobek se jménem, věkem a získanou stuhou'} className="block w-full rounded-2xl mb-3" style={{ border: `1px solid ${COLORS.linka}` }} />
+        <img src={image} alt={druh === 'zivotopis' ? 'Životopis s portrétem a nejdůležitějšími okamžiky' : druh === 'nekrolog' ? 'Nekrolog jako výstřižek z novin' : 'Náhrobek se jménem, věkem a získanou stuhou'} className="block w-full rounded-2xl mb-3" style={{ border: `1px solid ${COLORS.linka}` }} />
         <div className="grid grid-cols-2 gap-2">
           <PrimaryButton onClick={share}><Share2 size={20} aria-hidden="true" />Sdílet</PrimaryButton>
           <a href={image} download={`${druh}.png`} className="zb-press w-full rounded-2xl px-4 py-3 text-base font-semibold flex items-center justify-center gap-2 no-underline" style={{ background: COLORS.plocha2, color: COLORS.text, minHeight: 52 }}><Download size={20} aria-hidden="true" />Stáhnout</a>
@@ -13578,12 +14525,18 @@ export default function App() {
     zrusPasivni: (key) => act((g) => zrusPasivni(g, key)),
     zalozit: (typ) => act((g) => zalozFirmu(g, typ)),
     cenik: (key) => setGame(nastavCenik(game, key)),
+    smlouvat: (id, tah) => setGame(smlouvej(game, id, tah)),
+    koupitVec: (id) => setGame(kupVec(game, id)),
+    vec: (id, co) => setGame(resVec(game, id, co)),
+    najmout: (id) => setGame(najmiCloveka(game, id)),
+    tym: (id, key) => setGame(resTym(game, id, key)),
     prodatFirmu: () => act(prodejFirmu),
     akce: (k) => krok({ t: 'akce', k }),
   };
   const activities = {
     activity: (k) => krok({ t: 'aktivita', k }),
     krouzek: (k) => krok({ t: 'krouzek', k }),
+    sezona: (klic) => act((g) => oslavSezonu(g, klic)),
     lecba: (kde) => setGame(vyberLecbu(game, kde)),
     plastika: (id, kde) => act((g) => zacniPlastiku(g, id, kde)),
     mesto: (name) => act((g) => prestehuj(g, name)),
