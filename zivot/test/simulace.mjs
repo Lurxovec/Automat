@@ -19,9 +19,9 @@ const any = (list) => list[rnd(list.length)];
 const count = (obj, key) => { obj[key] = (obj[key] || 0) + 1; };
 
 /* --- Statická kontrola dat --- */
-const all = [...G.EVENTS, ...G.MILESTONES, ...G.INICIATIVY, ...G.LIDE_UDALOSTI];
+const all = [...G.EVENTS, ...G.MILESTONES, ...G.INICIATIVY, ...G.LIDE_UDALOSTI, ...G.NAJEM_UDALOSTI, ...G.STAVBA_UDALOSTI];
 const osoba = G.createPerson ? { gender: 'f' } : null;
-for (const e of [...G.INICIATIVY, ...G.LIDE_UDALOSTI]) for (const t of [e.title, e.text, ...e.choices.flatMap((c) => [c.label, ...c.outcomes.map((o) => o.text)])]) {
+for (const e of [...G.INICIATIVY, ...G.LIDE_UDALOSTI, ...G.NAJEM_UDALOSTI, ...G.STAVBA_UDALOSTI]) for (const t of [e.title, e.text, ...e.choices.flatMap((c) => [c.label, ...c.outcomes.map((o) => o.text)])]) {
   for (const gender of ['m', 'f']) assert.ok(!/[[\]|{}]/.test(G.fillPerson(t, { ...osoba, gender, firstName: 'Jana', lastName: 'Nováková' }).replace(/\{osoba\}|\{skutek\}|\{jmenoHrace\}/g, 'Jana').replace(/\{([^{}|]*)\|([^{}]*)\}/g, '$1')), `${e.id}: ${t}`);
   assert.ok(e.rys === undefined || G.RYSY[e.rys], e.id);
 }
@@ -58,6 +58,17 @@ function checkState(g) {
     assert.ok(p.zasluhy >= -6 && p.zasluhy <= 6 && p.pamet.length <= 6 && G.RYSY[p.rys] && G.titulZnameho(p), 'známý');
     assert.ok(!/undefined|NaN|[{}|[\]]/.test(`${p.job || ''}${p.novinka}${p.pamet.map((v) => v.nazev).join()}`), `${p.novinka} ${p.job}`);
   }
+  for (const n of g.nemovitosti) {
+    assert.ok(G.PROPERTIES[n.typ] && Number.isInteger(n.hodnota) && n.hodnota > 0 && n.stav >= 0 && n.stav <= 100, `dům ${JSON.stringify(n)}`);
+    assert.equal(Boolean(n.pronajem), n.typ === 'bytovka' || Boolean(n.najemnik), 'pronájem bez nájemníka');
+    if (n.najemnik) { const p = n.najemnik; assert.ok(g.domov !== n.id && [p.spokojenost, p.poctivost, p.relation].every((v) => Number.isInteger(v) && v >= 0 && v <= 100) && p.job && p.prvniDojem && !/[{}|[\]]|undefined/.test(p.prvniDojem), JSON.stringify(p)); }
+    if (n.typ === 'bytovka') assert.ok(n.obsazeno >= 0 && n.obsazeno <= G.BYTU && g.domov !== n.id);
+    assert.ok(Number.isInteger(G.rentIncome(n)) && G.rentIncome(n) >= 0, 'nájem');
+  }
+  for (const p of g.pozemky) {
+    assert.ok(G.POZEMKY[p.typ] && Number.isInteger(p.hodnota) && Number.isInteger(p.najem) && p.mesto && (p.vlastni ? p.najem === 0 : p.najem > 0), JSON.stringify(p));
+    if (p.stavba) assert.ok([p.stavba.postup, p.stavba.kvalita, p.stavba.cena, p.stavba.zaplaceno, p.stavba.dluh].every((v) => Number.isInteger(v) && v >= 0) && p.stavba.postup < 100 && p.stavba.kvalita <= 100 && !(G.stavbaBezi(p) && p.vyuziti), JSON.stringify(p));
+  }
   if (g.job && !g.dead) { const s = G.srovnejLidi(g); assert.ok(G.getSef(s), 'práce bez šéfa'); assert.equal(G.srovnejLidi(s), s, 'srovnání lidí se neustálí'); }
   if (g.pending && !g.pending.result) { const e = G.getEvent(g.pending.eventId); for (const t of [e.title, e.text, ...e.choices.map((c) => c.label)]) assert.ok(!/undefined|NaN|[{}|[\]]/.test(G.fill(t, g)), `${e.id}: ${G.fill(t, g)}`); }
   assert.ok(g.people.filter((p) => p.role === 'partner' && p.alive).length <= 1, 'víc partnerů');
@@ -84,7 +95,7 @@ function checkState(g) {
   if (g.job) assert.ok(g.job.plat > 0 && G.jobTitle(g) && g.job.vykon >= 0 && g.job.vykon <= 100);
 }
 
-const stats = { lide: {}, udalosti: {}, prace: {}, vzdelani: {}, obory: {}, konec: [], jmeni65: [], ve40: [], insolvence: 0, zazito: {}, nemoci: {}, akce: {}, funkce: {}, hodnosti: {}, slava: {}, firmy: [], role: {}, ozveny: 0, vysetrovani: 0, stuhy: {}, generace: {}, priciny: {}, zeme: {}, spory: {}, svet: {}, synergie: {}, gang: {}, konecRole: {}, nove: {}, mesta: {}, povest: [], chvile: {}, napady: {}, kurzy: {}, dalkove: 0 };
+const stats = { lide: {}, stavby: {}, udalosti: {}, prace: {}, vzdelani: {}, obory: {}, konec: [], jmeni65: [], ve40: [], insolvence: 0, zazito: {}, nemoci: {}, akce: {}, funkce: {}, hodnosti: {}, slava: {}, firmy: [], role: {}, ozveny: 0, vysetrovani: 0, stuhy: {}, generace: {}, priciny: {}, zeme: {}, spory: {}, svet: {}, synergie: {}, gang: {}, konecRole: {}, nove: {}, mesta: {}, povest: [], chvile: {}, napady: {}, kurzy: {}, dalkove: 0 };
 
 // Velké chvíle se poznávají porovnáním života před změnou a po ní
 const cistyText = (t) => assert.ok(t && !/[{}|«»[\]]|undefined|NaN|null/.test(t), t);
@@ -209,6 +220,24 @@ function systemy(step, now) {
     if (p.pamet.length) count(stats.lide, 'vzpominky');
     if (p.alive) for (const key of Object.keys(G.LIDE_AKCE)) if (chance(['naschval', 'drb', 'cas'].includes(key) ? 0.03 : 0.08)) step((s) => { const po = G.podnikni(s, p.id, key); if (po !== s) count(stats.lide, key); return po; });
   }
+  // Pozemky, stavby a nájemníci
+  const stavi = chance(['investor', 'podnikatel', 'bez role'].includes(role || 'bez role') ? 0.35 : 0.06);
+  if (stavi && now().pozemky.length < 3) step((s) => { const n = any(G.nabidkaPozemku(s)); const najem = chance(0.3); const po = n ? G.ziskejPozemek(s, n.id, najem) : s; if (po !== s) count(stats.stavby, najem ? 'najato' : 'koupeno'); return po; });
+  for (const p of now().pozemky) {
+    if (chance(0.1)) step((s) => { const k = any(Object.keys(G.VYUZITI)); const po = G.vyuzij(s, p.id, k); if (po !== s) count(stats.stavby, k); return po; });
+    if (!p.stavba && chance(0.5)) step((s) => G.naplanuj(s, p.id, any(Object.keys(G.STAVBY)), any(Object.keys(G.STYLY))));
+    for (const jak of ['urad', 'znamy', any(['projektant', 'obalka', 'nic'])]) step((s) => { const po = G.vyridPovoleni(s, p.id, jak); if (po !== s) count(stats.stavby, `p-${jak}`); return po; });
+    const ted = now().pozemky.find((x) => x.id === p.id);
+    if (ted && ted.stavba && (ted.stavba.povoleni || chance(0.15))) for (const z of Object.keys(G.ZPUSOBY).sort(() => Math.random() - 0.5)) step((s) => { const uver = chance(0.4); const po = G.zacniStavet(s, p.id, z, uver); if (po !== s) { count(stats.stavby, `s-${z}`); if (uver) count(stats.stavby, 'uver'); } return po; });
+    if (chance(0.01)) step((s) => G.prodejPozemek(s, p.id));
+    if (chance(0.02)) step((s) => G.zrusPlan(s, p.id));
+  }
+  for (const n of now().nemovitosti) {
+    if (chance(0.5)) step((s) => { const m = G.hledejNajemnika(s, n.id); const p = any(m.yearly.zajemci[n.id] || []); return p ? G.nastehujNajemnika(m, n.id, p.id, any(Object.keys(G.CENY_NAJMU))) : m; });
+    if (n.typ === 'bytovka') { count(stats.stavby, 'bytovka'); if (chance(0.2)) step((s) => G.nastavNajem(s, n.id, any(Object.keys(G.CENY_NAJMU)))); }
+    if (n.vlastni) count(stats.stavby, `h-${n.typ}`);
+  }
+  if (chance(0.03)) step(G.prepniSpravce);
   if (chance(0.05)) step((s) => G.prepniPojisteni(s, any(Object.keys(G.POJISTENI))));
   for (const x of G.SYNERGIE) if (x.kdy(now())) count(stats.synergie, x.id);
   if (now().gang) count(stats.gang, now().gang.hodnost);
@@ -253,7 +282,7 @@ function extraActions(step, now) {
   for (const n of now().nemovitosti) {
     count(stats.zazito, n.hypoteka ? 'hypoteka' : 'splaceno');
     if (n.stav < 60) step((s) => G.renovate(s, n.id, any(Object.keys(G.REMESLNICI))));
-    if (chance(0.1)) step((s) => any([G.moveIntoProperty, G.toggleRent, G.toggleRent])(s, n.id));
+    if (chance(0.1)) step((s) => any([G.moveIntoProperty, G.ukonciNajem])(s, n.id));
     if (chance(0.02)) step((s) => G.sellProperty(s, n.id));
   }
   for (const k of Object.keys(G.ACTIVITIES)) if (chance(0.15)) step((s) => (s.age >= 6 ? G.doActivity(s, k) : s));
@@ -265,6 +294,24 @@ function extraActions(step, now) {
 }
 
 for (const [jmeno, pohlavi, par] of [['Nejezchleba', 'm', 'Nejezchlebová'], ['Hájek', 'm', 'Hájková'], ['Zlatý', 'm', 'Zlatá'], ['Kuřátková', 'f', 'Kuřátek'], ['Nováčková', 'f', 'Nováček'], ['Slaná', 'f', 'Slaný'], ['Martinů', 'm', 'Martinů']]) assert.ok(G.tvaryPrijmeni(jmeno, pohlavi).includes(par), jmeno);
+
+// Úřední den jde vždycky zvládnout, ale ne bezhlavě
+if (isMainThread) {
+  let pastí = 0;
+  const stihne = [];
+  const cest = (u, cas, mam) => (mam.length === 5 ? 1 : cas >= 16 ? 0 : u.filter((p) => !G.prepazkaBlocker(p, cas, mam)).reduce((n, p) => n + cest(u, cas + 1, [...mam, p.key]), 0) + cest(u, cas + 1, mam));
+  for (let i = 0; i < 3000; i += 1) {
+    const u = G.vytvorUrad();
+    stihne.push(cest(u, 8, []));
+    assert.ok(G.uradJde(u, 8, []), JSON.stringify(u));
+    assert.ok(u.every((p) => p.od >= 8 && p.do <= 16 && p.do > p.od && (!p.chce || u.some((x) => x.key === p.chce))));
+    let cas = 8; const mam = [];
+    while (cas < 16 && mam.length < 5) { const p = u.find((x) => !G.prepazkaBlocker(x, cas, mam)); if (p) mam.push(p.key); cas += 1; }
+    if (mam.length < 5) pastí += 1;
+  }
+  console.log('Úřad: bez rozmyslu nevyjde', Math.round(pastí / 30), '% | počet správných cest (10 %, medián, 90 %):', [0.1, 0.5, 0.9].map((x) => stihne.sort((a, b) => a - b)[Math.floor(stihne.length * x)]).join(', '));
+  assert.ok(pastí > 2900, 'úřad je příliš snadný');
+}
 
 /* --- Simulace --- */
 const LIVES = Number(process.env.ZIVOTY || 700);
@@ -478,6 +525,15 @@ assert.deepEqual([...Object.keys(G.KURZY), ...Object.keys(G.PASIVNI)].filter((k)
 assert.ok(stats.dalkove > 0);
 console.log('Lidé kolem:', JSON.stringify(stats.lide));
 assert.deepEqual(Object.keys(G.LIDE_AKCE).filter((k) => !stats.lide[k]), [], 'akce s lidmi, kterou nikdo neudělal');
+console.log('Stavby a nájmy:', JSON.stringify(stats.stavby));
+assert.deepEqual(['najato', 'koupeno', 'uver', ...Object.keys(G.VYUZITI), ...['urad', 'znamy', 'projektant', 'obalka'].map((x) => `p-${x}`), ...Object.keys(G.ZPUSOBY).map((x) => `s-${x}`), ...Object.keys(G.STAVBY).map((x) => `h-${x}`)].filter((k) => !stats.stavby[k]), [], 'stavění, které nikdo nezažil');
+// Starý pronájem bez nájemníka dostane po načtení konkrétního člověka
+{
+  memory[G.SAVE_KEY] = JSON.stringify({ ...G.createCharacter(), age: 40, nemovitosti: [{ id: 'x1', typ: 'byt31', hodnota: 4000000, stav: 80, pronajem: true, hypoteka: null }] });
+  const s = G.loadGame();
+  assert.ok(s.nemovitosti[0].najemnik && s.pozemky.length === 0);
+  checkState(s);
+}
 console.log('Velké chvíle:', JSON.stringify(stats.chvile), '| nápady:', JSON.stringify(stats.napady));
 assert.equal(G.zachytChvile(null, G.createCharacter()).chvile[0].key, 'narozeni');
 assert.deepEqual(Object.keys(G.CHVILE).filter((k) => !stats.chvile[k] && !['kmotr', 'stovka', 'scenar'].includes(k)), [], 'chvíle, kterou nikdo nezažil');
