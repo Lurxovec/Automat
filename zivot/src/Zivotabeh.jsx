@@ -1714,8 +1714,8 @@ const SCENARE = {
     start: { education: 'maturita', money: 140000, housing: 'garsonka', slava: { obor: 'zpevak', popularita: 17, vrchol: 58, roky: 20 } }, splneno: (g) => g.slava.popularita >= 70, selhalo: (g) => g.age > 60 || Boolean(g.dead),
   },
   duchodce: {
-    label: 'Důchodce s plánem', cil: 'Měj na konci jmění aspoň 600 tisíc.', vek: 66, zacatek: 'Důchod 13 800, gauč po tchánovi a leták s akcí na máslo. Plán je jasný.',
-    start: { education: 'vyucen', money: 120000, housing: 'garsonka', pension: 13800, kariera: 'tramvajak', stats: { zdravi: 82, stesti: 70 } }, splneno: (g) => netWorth(g) >= 600000, selhalo: (g) => Boolean(g.dead),
+    label: 'Důchodce s plánem', cil: 'Měj na konci jmění aspoň 600 tisíc.', vek: 66, zacatek: 'Důchod 23 500, gauč po tchánovi a leták s akcí na máslo. Plán je jasný.',
+    start: { education: 'vyucen', money: 220000, housing: 'garsonka', pension: 23500, kariera: 'tramvajak', stats: { zdravi: 82, stesti: 70 } }, splneno: (g) => netWorth(g) >= 600000, selhalo: (g) => Boolean(g.dead),
   },
   hrad: {
     label: 'Z vesnice až na Hrad', cil: 'Staň se hlavou státu.', vek: 18, mesto: 'Horní Dolní', zacatek: 'Autobus jede dvakrát denně. Jeden z nich musí na Hrad.',
