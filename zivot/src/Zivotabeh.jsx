@@ -663,6 +663,648 @@ const JOBS = {
     otazka: 'Dva měsíce nepršelo. Soused tančí na poli.',
     odpovedi: [['Přehodnotím osevní plán a zavlažování', 94], ['Přidám se', 60], ['Nabídnu sousedovi hudbu', 50]],
   },
+  zmrzlinar: {
+    brigada: true, minEdu: 'zadne', minInt: 0, plat: 9500, firma: 'Zmrzlina U Tučňáka',
+    zebricek: [['Zmrzlinář', 'Zmrzlinářka', 1], ['Vedoucí stánku', 'Vedoucí stánku', 1.3]],
+    otazka: 'Dítě upustilo kopeček a nadechuje se k pláči.',
+    odpovedi: [['Podám nový dřív, než začne', 96], ['Zvednu kopeček a ofouknu ho', 20], ['Zapláču taky, bude nás víc', 55]],
+  },
+  vrchnibrig: {
+    brigada: true, minEdu: 'zadne', minInt: 0, plat: 10500, firma: 'Letní kino Pod Hvězdami',
+    zebricek: [['Promítač v letním kině', 'Promítačka v letním kině', 1], ['Vedoucí letního kina', 'Vedoucí letního kina', 1.4]],
+    otazka: 'Uprostřed filmu začne pršet.',
+    odpovedi: [['Rozdám pláštěnky a promítám dál', 92], ['Pustím film o moři', 65], ['Vypnu to a jdu domů', 30]],
+  },
+  hlidacparku: {
+    brigada: true, minEdu: 'zadne', minInt: 0, plat: 9800, firma: 'Zámecký park Ptačí',
+    zebricek: [['Hlídač parku', 'Hlídačka parku', 1], ['Správce parku', 'Správkyně parku', 1.3]],
+    otazka: 'Páv zablokoval vjezd autobusu s turisty.',
+    odpovedi: [['Vylákám ho rohlíkem', 93], ['Vyjednám s ním mýtné', 60], ['Prohlásím páva za výluku', 50]],
+  },
+  inventura: {
+    brigada: true, minEdu: 'zadne', minInt: 20, plat: 10000, firma: 'Obchodní dům Regál',
+    zebricek: [['Inventurní brigádník', 'Inventurní brigádnice', 1], ['Vedoucí inventury', 'Vedoucí inventury', 1.3]],
+    otazka: 'Podle papírů má být na skladě 400 deštníků. Je tam jeden.',
+    odpovedi: [['Spočítám to znovu a nahlásím rozdíl', 95], ['Napíšu, že prší', 50], ['Ten jeden si vezmu', 10]],
+  },
+  statista: {
+    brigada: true, minEdu: 'zadne', minInt: 0, plat: 9000, firma: 'Skanzen Stará ves',
+    zebricek: [['Středověký oráč ve skanzenu', 'Středověká oračka ve skanzenu', 1], ['Rychtář skanzenu', 'Rychtářka skanzenu', 1.4]],
+    otazka: 'Turista se ptá, kde je tu wifi.',
+    odpovedi: [['Ukážu mu poštovního holuba', 88], ['Zůstanu v roli a zavolám čarodějnici', 80], ['Vytáhnu mobil z onuce', 40]],
+  },
+  prodavac: {
+    minEdu: 'zadne', minInt: 0, plat: 29500, firma: 'Elektro Zásuvka',
+    zebricek: [['Prodavač elektra', 'Prodavačka elektra', 1], ['Vedoucí oddělení', 'Vedoucí oddělení', 1.35], ['Ředitel prodejny', 'Ředitelka prodejny', 2]],
+    otazka: 'Zákazník chce televizi, která umí i vařit.',
+    odpovedi: [['Zjistím, co opravdu potřebuje', 95], ['Prodám mu dvě televize a vařič', 70], ['Pošlu ho za konkurencí', 25]],
+  },
+  kvetinar: {
+    minEdu: 'zakladni', minInt: 0, plat: 29000, firma: 'Květinářství Petúnie',
+    zebricek: [['Květinář', 'Květinářka', 1], ['Vedoucí květinářství', 'Vedoucí květinářství', 1.4], ['Svatební florista', 'Svatební floristka', 1.9]],
+    otazka: 'Muž chce kytici, která řekne promiň za všechno od roku 2011.',
+    odpovedi: [['Uvážu tu největší a přidám radu', 94], ['Nabídnu mu celý obchod', 65], ['Zeptám se, co provedl, a svolám kolegyně', 50]],
+  },
+  kosmetik: {
+    minEdu: 'vyucen', minInt: 0, plat: 31000, firma: 'Salon Meruňka', kval: { skoly: ['krasa'], kurzy: ['krasa'] },
+    zebricek: [['Kosmetik', 'Kosmetička', 1], ['Vizážista', 'Vizážistka', 1.5], ['Majitel salonu', 'Majitelka salonu', 2.3]],
+    otazka: 'Klientka chce vypadat jako na fotce. Na fotce je herečka a pes.',
+    odpovedi: [['Zeptám se, kterou část má na mysli', 93], ['Začnu tím psem', 45], ['Slíbím zázrak do čtvrtka', 55]],
+  },
+  hodinar: {
+    minEdu: 'vyucen', minInt: 35, plat: 36000, firma: 'Hodinářství Přesně tak',
+    zebricek: [['Hodinář', 'Hodinářka', 1], ['Mistr hodinář', 'Mistrová hodinářka', 1.6], ['Restaurátor orlojů', 'Restaurátorka orlojů', 2.4]],
+    otazka: 'Zákazník tvrdí, že mu hodinky kradou deset minut denně.',
+    odpovedi: [['Rozeberu strojek a najdu příčinu', 95], ['Poradím chodit o deset minut dřív', 60], ['Nabídnu mu kalendář', 40]],
+  },
+  pohrebak: {
+    minEdu: 'zakladni', minInt: 0, flag: 'ridicak', plat: 37000, firma: 'Pohřební služba Poslední zastávka',
+    zebricek: [['Pohřební asistent', 'Pohřební asistentka', 1], ['Obřadník', 'Obřadnice', 1.4], ['Ředitel pohřební služby', 'Ředitelka pohřební služby', 2.2]],
+    otazka: 'Během obřadu někomu zazvoní telefon. Je to známá hitovka.',
+    odpovedi: [['Důstojně počkám a budu pokračovat', 95], ['Nenápadně podupávám', 45], ['Zvednu to a řeknu, že tu nikdo živý není', 30]],
+  },
+  hotelier: {
+    minEdu: 'maturita', minInt: 40, plat: 46000, firma: 'Hotel Grand Pupík',
+    zebricek: [['Provozní hotelu', 'Provozní hotelu', 1], ['Zástupce ředitele', 'Zástupkyně ředitele', 1.5], ['Ředitel hotelu', 'Ředitelka hotelu', 2.6]],
+    otazka: 'Host ze sedmičky si stěžuje, že slyší moře. Jsme v Pardubicích.',
+    odpovedi: [['Zkontroluju potrubí a přesunu ho', 95], ['Připočtu mu výhled na moře', 60], ['Půjčím mu lehátko', 65]],
+  },
+  kadibudkar: {
+    minEdu: 'zadne', minInt: 0, flag: 'ridicak', plat: 38000, firma: 'Mobilní toalety Úleva',
+    zebricek: [['Rozvozce toalet', 'Rozvozkyně toalet', 1], ['Vedoucí festivalové čety', 'Vedoucí festivalové čety', 1.5], ['Toaletní magnát', 'Toaletní magnátka', 2.6]],
+    otazka: 'Festival, dvacet tisíc lidí, čtyři budky.',
+    odpovedi: [['Přivezu dalších třicet a papír', 96], ['Vyhlásím soutěž o budku', 50], ['Vypnu hudbu, ať to netančí', 40]],
+  },
+  realitnifoto: {
+    minEdu: 'maturita', minInt: 30, plat: 42000, firma: 'Home staging Polštář',
+    zebricek: [['Bytový aranžér', 'Bytová aranžérka', 1], ['Bytový designér', 'Bytová designérka', 1.6], ['Majitel studia', 'Majitelka studia', 2.5]],
+    otazka: 'V bytě na prodej bydlí děda, který se nechce hnout.',
+    odpovedi: [['Naaranžuju byt kolem dědy', 92], ['Prodám ho i s dědou', 60], ['Přehodím přes něj deku', 20]],
+  },
+  pekar: {
+    minEdu: 'vyucen', minInt: 0, plat: 32000, firma: 'Pekárna U Kynutého',
+    zebricek: [['Pekař', 'Pekařka', 1], ['Mistr pekař', 'Mistrová pekařka', 1.4], ['Šéf pekárny', 'Šéfka pekárny', 2]],
+    otazka: 'Jsou tři ráno, těsto uteklo a rohlíky mají být v šest.',
+    odpovedi: [['Zadělám nové a zrychlím kynutí', 95], ['Budu ho hledat', 40], ['Prohlásím to za focacciu', 75]],
+  },
+  cukrar: {
+    minEdu: 'vyucen', minInt: 10, plat: 33000, firma: 'Cukrárna Větrník', kval: { skoly: ['kuchar'], obory: ['umeni'] },
+    zebricek: [['Cukrář', 'Cukrářka', 1], ['Dortový mistr', 'Dortová mistrová', 1.6], ['Majitel cukrárny', 'Majitelka cukrárny', 2.3]],
+    otazka: 'Nevěsta chce třípatrový dort, který se vejde do felicie.',
+    odpovedi: [['Navrhnu dort na skládání', 95], ['Poradím jí větší auto', 60], ['Upeču felicii', 70]],
+  },
+  reznik: {
+    minEdu: 'vyucen', minInt: 0, minZdravi: 40, plat: 34000, firma: 'Řeznictví Ocásek',
+    zebricek: [['Řezník', 'Řeznice', 1], ['Mistr řezník', 'Mistrová řeznice', 1.4], ['Majitel řeznictví', 'Majitelka řeznictví', 2.2]],
+    otazka: 'Vegetariánka se ptá, co jí doporučíš.',
+    odpovedi: [['Kyselé okurky a úsměv', 93], ['Kuře, to se nepočítá', 35], ['Výlet do zeleninové', 70]],
+  },
+  sommelier: {
+    minEdu: 'maturita', minInt: 40, plat: 47000, firma: 'Restaurace Pod Zátkou', kval: { skoly: ['kuchar'], obory: ['zemedelstvi'] },
+    zebricek: [['Someliér', 'Someliérka', 1], ['Hlavní someliér', 'Hlavní someliérka', 1.6], ['Mistr sklepů', 'Mistryně sklepů', 2.6]],
+    otazka: 'Host vrací víno. Prý chutná po hroznech.',
+    odpovedi: [['Omluvím se a nabídnu jiné', 94], ['Pochválím jeho postřeh', 70], ['Přiliju do něj vodu', 25]],
+  },
+  sladek: {
+    minEdu: 'vyucen', minInt: 30, plat: 44000, firma: 'Pivovar Zlatá pěna',
+    zebricek: [['Pivovarník', 'Pivovarnice', 1], ['Podsládek', 'Podsládková', 1.5], ['Sládek', 'Sládková', 2.5]],
+    otazka: 'Várka chutná jako mokrý pes. Kdo ji ochutnal, si přidal.',
+    odpovedi: [['Vyliju ji a zjistím chybu', 90], ['Pojmenuju ji Mokrý pes a prodám', 82], ['Vypiju důkazy', 30]],
+  },
+  michelin: {
+    minEdu: 'vyucen', minInt: 45, plat: 58000, firma: 'Restaurace Tři hrášky', kval: { skoly: ['kuchar'] },
+    zebricek: [['Kuchař v luxusní restauraci', 'Kuchařka v luxusní restauraci', 1], ['Zástupce šéfkuchaře', 'Zástupkyně šéfkuchaře', 1.6], ['Šéfkuchař s hvězdou', 'Šéfkuchařka s hvězdou', 3.2]],
+    otazka: 'Kritik u stolu tři hledá v polévce smysl.',
+    odpovedi: [['Osobně mu vysvětlím nápad jídla', 94], ['Přidám mu lžíci smyslu', 60], ['Nakrmím ho', 35]],
+  },
+  foodtruck: {
+    minEdu: 'zakladni', minInt: 0, flag: 'ridicak', plat: 35000, firma: 'Pojízdná jídelna Klobása na kolech',
+    zebricek: [['Prodavač z food trucku', 'Prodavačka z food trucku', 1], ['Šéf dodávky', 'Šéfka dodávky', 1.5], ['Majitel flotily', 'Majitelka flotily', 2.6]],
+    otazka: 'Fronta má čtyřicet lidí a došly žemle.',
+    odpovedi: [['Nabídnu talířek a slevu', 94], ['Odjedu', 15], ['Vyhlásím bezlepkový den', 80]],
+  },
+  zamecnik: {
+    minEdu: 'vyucen', minInt: 10, plat: 37000, firma: 'Zámečnictví Otevřeno',
+    zebricek: [['Zámečník', 'Zámečnice', 1], ['Mistr zámečník', 'Mistrová zámečnice', 1.5], ['Trezorový specialista', 'Trezorová specialistka', 2.4]],
+    otazka: 'Pán si zabouchl klíče. Podle zvonku bydlí jinde.',
+    odpovedi: [['Ověřím si jeho totožnost', 96], ['Otevřu, je zima', 30], ['Otevřu obě adresy', 10]],
+  },
+  pokryvac: {
+    minEdu: 'vyucen', minInt: 0, minZdravi: 55, plat: 42000, firma: 'Střechy Bez obav',
+    zebricek: [['Pokrývač', 'Pokrývačka', 1], ['Předák pokrývačů', 'Předačka pokrývačů', 1.4], ['Majitel střešní firmy', 'Majitelka střešní firmy', 2.4]],
+    otazka: 'Jsi na střeše a zákazník ti odnesl žebřík.',
+    odpovedi: [['Zavolám kolegovi a zatím pracuju', 94], ['Skočím na trampolínu', 30], ['Nastěhuju se na půdu', 55]],
+  },
+  malir: {
+    minEdu: 'zakladni', minInt: 0, plat: 34000, firma: 'Malířství Bílá stěna',
+    zebricek: [['Malíř pokojů', 'Malířka pokojů', 1], ['Mistr malíř', 'Mistrová malířka', 1.4], ['Restaurátor fresek', 'Restaurátorka fresek', 2.2]],
+    otazka: 'Zákaznice chce barvu, která není ani teplá, ani studená, ani barva.',
+    odpovedi: [['Ukážu vzorník a pomůžu s výběrem', 95], ['Bílou', 78], ['Nechám zeď zdí', 45]],
+  },
+  kovar: {
+    minEdu: 'vyucen', minInt: 0, minZdravi: 60, plat: 36000, firma: 'Kovárna U Kladívka',
+    zebricek: [['Kovář', 'Kovářka', 1], ['Umělecký kovář', 'Umělecká kovářka', 1.6], ['Mistr kovadliny', 'Mistryně kovadliny', 2.3]],
+    otazka: 'Kůň stojí na třech nohách a ta čtvrtá tě zajímá.',
+    odpovedi: [['Uklidním ho a pracuju pomalu', 95], ['Domluvím se s ním na slevě', 60], ['Okovu podlahu', 35]],
+  },
+  kominik: {
+    minEdu: 'vyucen', minInt: 0, minZdravi: 45, plat: 38000, firma: 'Kominictví Pro štěstí',
+    zebricek: [['Kominík', 'Kominice', 1], ['Revizní technik', 'Revizní technička', 1.5], ['Kominický mistr', 'Kominická mistrová', 2]],
+    otazka: 'Každý druhý si na tebe chce sáhnout pro štěstí.',
+    odpovedi: [['Usměju se a dám jim knoflík', 94], ['Zavedu ceník', 68], ['Sáhnu na ně první', 50]],
+  },
+  sklar: {
+    minEdu: 'vyucen', minInt: 15, mesto: ['prumysl', 'pohranici'], plat: 35000, firma: 'Sklárna Dech',
+    zebricek: [['Sklář', 'Sklářka', 1], ['Mistr sklář', 'Mistrová sklářka', 1.6], ['Sklářský výtvarník', 'Sklářská výtvarnice', 2.6]],
+    otazka: 'Foukáš vázu a chce se ti kýchnout.',
+    odpovedi: [['Odložím píšťalu a kýchnu stranou', 95], ['Vznikne nový tvar', 72], ['Vázu spolknu', 5]],
+  },
+  jerabnik: {
+    minEdu: 'vyucen', minInt: 15, minZdravi: 50, plat: 46000, firma: 'Jeřáby Nad věcí',
+    zebricek: [['Jeřábník', 'Jeřábnice', 1], ['Hlavní jeřábník', 'Hlavní jeřábnice', 1.4], ['Šéf jeřábů', 'Šéfka jeřábů', 2]],
+    otazka: 'Dole mávají. Nevíš, jestli zdraví, nebo utíkají.',
+    odpovedi: [['Zastavím a zeptám se vysílačkou', 97], ['Zamávám taky', 50], ['Zvednu ruku i s panelem', 10]],
+  },
+  montaznik: {
+    minEdu: 'zakladni', minInt: 0, plat: 33000, firma: 'Automobilka Šroubek',
+    zebricek: [['Operátor linky', 'Operátorka linky', 1], ['Předák linky', 'Předačka linky', 1.35], ['Vedoucí výroby', 'Vedoucí výroby', 2.1]],
+    otazka: 'Na konci směny ti zbyl jeden šroubek.',
+    odpovedi: [['Zastavím linku a najdu, kam patří', 95], ['Dám si ho na památku', 30], ['Přidám k němu druhý', 20]],
+  },
+  obrabec: {
+    minEdu: 'vyucen', minInt: 25, plat: 45000, firma: 'Strojírny Setina',
+    zebricek: [['Obráběč kovů', 'Obráběčka kovů', 1], ['Programátor strojů', 'Programátorka strojů', 1.5], ['Vedoucí dílny', 'Vedoucí dílny', 2.1]],
+    otazka: 'Výkres chce přesnost na setinu a zákazník „od oka“.',
+    odpovedi: [['Držím se výkresu', 95], ['Změřím mu oko', 55], ['Udělám dva kusy a uvidí se', 70]],
+  },
+  statikar: {
+    minEdu: 'vysoka', minInt: 65, plat: 72000, firma: 'Statika Drží to', kval: { obory: ['stavebnictvi'] },
+    zebricek: [['Statik', 'Statička', 1], ['Hlavní statik', 'Hlavní statička', 1.6], ['Autorita přes mosty', 'Autorita přes mosty', 2.6]],
+    otazka: 'Investor chce vyndat sloup, protože mu překáží na fotkách.',
+    odpovedi: [['Vysvětlím, co ten sloup drží', 97], ['Navrhnu ho obarvit na modro', 72], ['Vyfotím mu to po vyndání', 15]],
+  },
+  stavbyvedouci: {
+    minEdu: 'maturita', minInt: 40, plat: 58000, firma: 'Stavby Do Vánoc', kval: { skoly: ['prumyslovka', 'nastavba'], obory: ['stavebnictvi'] },
+    zebricek: [['Stavbyvedoucí', 'Stavbyvedoucí', 1], ['Hlavní stavbyvedoucí', 'Hlavní stavbyvedoucí', 1.6], ['Ředitel stavební firmy', 'Ředitelka stavební firmy', 2.9]],
+    otazka: 'Beton je na cestě, bednění ještě v lese.',
+    odpovedi: [['Přesměruju beton a zavolám tesaře', 94], ['Vyliju ho do lesa', 15], ['Slíbím, že do Vánoc', 65]],
+  },
+  energetik: {
+    minEdu: 'vysoka', minInt: 58, plat: 68000, firma: 'Elektrárna Jiskra', kval: { obory: ['strojirenstvi', 'informatika'] },
+    zebricek: [['Energetik', 'Energetička', 1], ['Směnový inženýr', 'Směnová inženýrka', 1.6], ['Ředitel elektrárny', 'Ředitelka elektrárny', 3]],
+    otazka: 'Na panelu bliká kontrolka, kterou nikdo nezná.',
+    odpovedi: [['Najdu ji v dokumentaci', 97], ['Zakryju ji lístečkem', 20], ['Zeptám se jí, co potřebuje', 45]],
+  },
+  tiskar: {
+    minEdu: 'vyucen', minInt: 15, plat: 37000, firma: 'Tiskárna Velké písmeno',
+    zebricek: [['Tiskař', 'Tiskařka', 1], ['Mistr tisku', 'Mistrová tisku', 1.4], ['Ředitel tiskárny', 'Ředitelka tiskárny', 2.2]],
+    otazka: 'Ve sto tisících letácích je „sleva na slepice“. Mělo být na slepence.',
+    odpovedi: [['Zastavím tisk a volám zákazníkovi', 95], ['Seženu slepice', 62], ['Škrtnu to ručně', 40]],
+  },
+  taxikar: {
+    minEdu: 'zakladni', minInt: 0, flag: 'ridicak', minAge: 21, plat: 34000, firma: 'Taxi Zpátečka',
+    zebricek: [['Taxikář', 'Taxikářka', 1], ['Dispečer taxi', 'Dispečerka taxi', 1.3], ['Majitel taxislužby', 'Majitelka taxislužby', 2.3]],
+    otazka: 'Zákazník chce „rychle za tím autem“.',
+    odpovedi: [['Zeptám se na adresu a dodržím předpisy', 93], ['Konečně! A šlápnu na to', 50], ['Pustím detektivní hudbu', 74]],
+  },
+  autobusak: {
+    minEdu: 'vyucen', minInt: 0, flag: 'ridicak', minAge: 21, plat: 41000, firma: 'Dopravní podnik Harmonika',
+    zebricek: [['Řidič autobusu', 'Řidička autobusu', 1], ['Školitel řidičů', 'Školitelka řidičů', 1.3], ['Vedoucí provozu', 'Vedoucí provozu', 1.9]],
+    otazka: 'Stará paní běží na autobus. Běží už od minulého.',
+    odpovedi: [['Počkám na ni', 95], ['Zatroubím na povzbuzenou', 55], ['Pojedu vedle ní', 66]],
+  },
+  pruvodci: {
+    minEdu: 'zakladni', minInt: 0, plat: 33000, firma: 'Dráhy s láskou',
+    zebricek: [['Průvodčí', 'Průvodčí', 1], ['Vlakvedoucí', 'Vlakvedoucí', 1.3], ['Přednosta stanice', 'Přednostka stanice', 1.9]],
+    otazka: 'Cestující má jízdenku na zítřek.',
+    odpovedi: [['Najdu s ním řešení podle řádu', 94], ['Nechám ho sedět do zítřka', 50], ['Pogratuluju mu k předstihu', 60]],
+  },
+  postak: {
+    minEdu: 'zakladni', minInt: 0, plat: 30000, firma: 'Pošta U Podacího lístku',
+    zebricek: [['Pošťák', 'Pošťačka', 1], ['Vedoucí doručování', 'Vedoucí doručování', 1.35], ['Přednosta pošty', 'Přednostka pošty', 1.9]],
+    otazka: 'Pes u čísla 14 nesnáší dopisy s okýnkem.',
+    odpovedi: [['Domluvím se s majitelem', 93], ['Naučím psa podepisovat', 66], ['Nechám výzvu, že nebyl doma', 72]],
+  },
+  kapitan: {
+    minEdu: 'maturita', minInt: 40, minAge: 24, minZdravi: 50, plat: 56000, firma: 'Paroloď Vltavanka',
+    zebricek: [['Lodník', 'Lodnice', 1], ['Kormidelník', 'Kormidelnice', 1.4], ['Kapitán lodi', 'Kapitánka lodi', 2.3]],
+    otazka: 'Uprostřed řeky plave labuť a odmítá uhnout.',
+    odpovedi: [['Zpomalím a obepluju ji', 95], ['Předám jí velení', 60], ['Zatroubím hymnu', 58]],
+  },
+  dispecer: {
+    minEdu: 'maturita', minInt: 55, minAge: 21, plat: 78000, firma: 'Řízení letového provozu Výška', kval: { kurzy: ['anglictina'] },
+    zebricek: [['Řídící letového provozu', 'Řídící letového provozu', 1], ['Vedoucí směny na věži', 'Vedoucí směny na věži', 1.5], ['Ředitel věže', 'Ředitelka věže', 2.4]],
+    otazka: 'Dva piloti chtějí přistát první. Oba mají na palubě starostu.',
+    odpovedi: [['Rozhodnu podle pravidel a paliva', 97], ['Hodím si korunou', 10], ['Pošlu starosty na druhé kolo', 45]],
+  },
+  popelar: {
+    minEdu: 'zadne', minInt: 0, minZdravi: 45, plat: 36000, firma: 'Svoz odpadu Čistá ulice',
+    zebricek: [['Popelář', 'Popelářka', 1], ['Řidič popelářského vozu', 'Řidička popelářského vozu', 1.3], ['Vedoucí svozu', 'Vedoucí svozu', 1.8]],
+    otazka: 'V kontejneru je klavír.',
+    odpovedi: [['Zavolám velký vůz a sběrný dvůr', 94], ['Zahraju na něj', 72], ['Vezmu ho domů', 60]],
+  },
+  bagrista: {
+    minEdu: 'vyucen', minInt: 0, minZdravi: 35, plat: 44000, firma: 'Zemní práce Hrouda',
+    zebricek: [['Bagrista', 'Bagristka', 1], ['Mistr zemních prací', 'Mistrová zemních prací', 1.4], ['Majitel bagrů', 'Majitelka bagrů', 2.4]],
+    otazka: '{Vykopal|Vykopala} jsi kost. Je velká a má obojek.',
+    odpovedi: [['Zastavím práci a zavolám odborníky', 95], ['Zahrabu ji a budu hrabat vedle', 20], ['Hodím ji psovi', 30]],
+  },
+  celnik: {
+    minEdu: 'maturita', minInt: 30, plat: 43000, firma: 'Celní správa Šlagbaum',
+    zebricek: [['Celník', 'Celnice', 1], ['Inspektor celní správy', 'Inspektorka celní správy', 1.5], ['Ředitel celnice', 'Ředitelka celnice', 2.3]],
+    otazka: 'Kufr se hýbe. Cestující tvrdí, že jsou to ponožky.',
+    odpovedi: [['Otevřu ho podle předpisu', 96], ['Popřeju ponožkám dobrou cestu', 15], ['Zaťukám na něj', 62]],
+  },
+  veznice: {
+    minEdu: 'maturita', minInt: 20, minAge: 21, minZdravi: 50, plat: 42000, firma: 'Věznice Klidná',
+    zebricek: [['Dozorce', 'Dozorkyně', 1], ['Vrchní dozorce', 'Vrchní dozorkyně', 1.4], ['Ředitel věznice', 'Ředitelka věznice', 2.5]],
+    otazka: 'Vězeň tě žádá o pilník. Na nehty.',
+    odpovedi: [['Nabídnu mu pilníček z kantýny', 90], ['Odmítnu a nahlásím to', 92], ['Půjčím mu svůj', 5]],
+  },
+  soudni: {
+    minEdu: 'vysoka', minInt: 74, minAge: 30, plat: 105000, firma: 'Okresní soud', kval: { obory: ['prava'] },
+    zebricek: [['Justiční čekatel', 'Justiční čekatelka', 1], ['Soudce', 'Soudkyně', 1.6], ['Předseda soudu', 'Předsedkyně soudu', 2.3]],
+    otazka: 'Obžalovaný se omlouvá, že kradl ze zvyku.',
+    odpovedi: [['Budu se držet důkazů a zákona', 97], ['Uložím mu nový zvyk', 60], ['Schovám si peněženku', 50]],
+  },
+  zalobce: {
+    minEdu: 'vysoka', minInt: 70, minAge: 28, plat: 92000, firma: 'Státní zastupitelství', kval: { obory: ['prava'] },
+    zebricek: [['Právní čekatel', 'Právní čekatelka', 1], ['Státní zástupce', 'Státní zástupkyně', 1.6], ['Nejvyšší státní zástupce', 'Nejvyšší státní zástupkyně', 2.8]],
+    otazka: 'Svědek si nepamatuje nic, zato úplně přesně.',
+    odpovedi: [['Kladu krátké a jasné otázky', 95], ['Zeptám se, co přesně zapomněl', 78], ['Usvědčím ho z paměti', 45]],
+  },
+  matrikar: {
+    minEdu: 'maturita', minInt: 20, plat: 35000, firma: 'Matrika Tady podepsat',
+    zebricek: [['Matrikář', 'Matrikářka', 1], ['Vedoucí matriky', 'Vedoucí matriky', 1.4], ['Tajemník úřadu', 'Tajemnice úřadu', 2.2]],
+    otazka: 'Rodiče chtějí dítě pojmenovat Rychlík.',
+    odpovedi: [['Vysvětlím pravidla a nabídnu seznam', 95], ['Zeptám se, jestli bude mít zpoždění', 66], ['Zapíšu ho jako Osobák', 30]],
+  },
+  diplomat: {
+    minEdu: 'vysoka', minInt: 70, minAge: 26, plat: 84000, firma: 'Ministerstvo zahraničí', kval: { obory: ['jazyky', 'prava', 'filozofie'] },
+    zebricek: [['Atašé', 'Atašé', 1], ['Konzul', 'Konzulka', 1.6], ['Velvyslanec', 'Velvyslankyně', 2.7]],
+    otazka: 'Na recepci sis {spletl|spletla} vlajky dvou sousedních zemí. Nemají se rády.',
+    odpovedi: [['Omluvím se oběma a změním téma', 94], ['Navrhnu jim společnou vlajku', 66], ['Schovám se za palmu', 25]],
+  },
+  skladatelspisu: {
+    minEdu: 'zakladni', minInt: 0, plat: 29500, firma: 'Archiv města Prachov',
+    zebricek: [['Archivář', 'Archivářka', 1], ['Hlavní archivář', 'Hlavní archivářka', 1.4], ['Strážce kroniky', 'Strážkyně kroniky', 1.9]],
+    otazka: 'Starosta hledá smlouvu z roku 1962. Měla by být pod mourem.',
+    odpovedi: [['Najdu ji podle evidence', 95], ['Zeptám se moura', 66], ['Napíšu novou', 10]],
+  },
+  zubar: {
+    minEdu: 'vysoka', minInt: 72, minAge: 25, plat: 112000, firma: 'Zubní ordinace Ááá', kval: { obory: ['medicina'] },
+    zebricek: [['Zubař', 'Zubařka', 1], ['Hlavní stomatolog', 'Hlavní stomatoložka', 1.5], ['Majitel zubní kliniky', 'Majitelka zubní kliniky', 2.4]],
+    otazka: 'Pacient tě kousl.',
+    odpovedi: [['Zachovám klid a zkusím to znovu', 95], ['Kousnu ho taky', 15], ['Pochválím mu skus', 78]],
+  },
+  fyzioterapeut: {
+    minEdu: 'vysoka', minInt: 40, plat: 46000, firma: 'Fyzio Rovná záda', kval: { obory: ['sport', 'medicina'] },
+    zebricek: [['Fyzioterapeut', 'Fyzioterapeutka', 1], ['Vedoucí fyzioterapeut', 'Vedoucí fyzioterapeutka', 1.5], ['Majitel rehabilitace', 'Majitelka rehabilitace', 2.3]],
+    otazka: 'Pacient přišel shrbený a tvrdí, že hledá minci.',
+    odpovedi: [['Vyšetřím ho a najdu příčinu', 95], ['Pomůžu mu hledat', 60], ['Hodím mu další', 30]],
+  },
+  porodni: {
+    minEdu: 'vysoka', minInt: 45, plat: 52000, firma: 'Porodnice Čáp', kval: { skoly: ['zdravka'], obory: ['medicina'] },
+    zebricek: [['Porodní asistent', 'Porodní asistentka', 1], ['Vedoucí porodního sálu', 'Vedoucí porodního sálu', 1.4], ['Vrchní asistent porodnice', 'Vrchní asistentka porodnice', 1.9]],
+    otazka: 'Tatínek omdlel dřív, než to začalo.',
+    odpovedi: [['Podložím mu nohy a věnuju se mamince', 97], ['Uložím ho vedle ní', 60], ['Vyfotím ho na památku', 48]],
+  },
+  chirurg: {
+    minEdu: 'vysoka', minInt: 84, minAge: 28, plat: 128000, firma: 'Fakultní nemocnice Skalpel', kval: { obory: ['medicina'] },
+    zebricek: [['Chirurg', 'Chirurgyně', 1], ['Vedoucí chirurg', 'Vedoucí chirurgyně', 1.7], ['Primář chirurgie', 'Primářka chirurgie', 2.6]],
+    otazka: 'Po operaci ti přebývá jedna svorka.',
+    odpovedi: [['Okamžitě to prověřím snímkem', 98], ['Dám ji do šuplíku k ostatním', 5], ['Spočítám je znovu, pomaleji', 60]],
+  },
+  optik: {
+    minEdu: 'maturita', minInt: 30, plat: 39000, firma: 'Oční optika Kukátko', kval: { skoly: ['zdravka', 'prumyslovka'] },
+    zebricek: [['Optik', 'Optička', 1], ['Optometrista', 'Optometristka', 1.5], ['Majitel optiky', 'Majitelka optiky', 2.2]],
+    otazka: 'Zákazník čte tabuli bezchybně. Stojí k ní zády.',
+    odpovedi: [['Přeměřím ho poctivě na přístroji', 95], ['Prodám mu zpětné zrcátko', 60], ['Zatleskám', 50]],
+  },
+  klaunzdravotni: {
+    minEdu: 'maturita', minInt: 0, minAge: 20, plat: 32000, firma: 'Zdravotní klauni Červený nos',
+    zebricek: [['Zdravotní klaun', 'Zdravotní klaunka', 1], ['Vedoucí klaunů', 'Vedoucí klaunů', 1.4], ['Vrchní nos', 'Vrchní nos', 1.9]],
+    otazka: 'Kluk na pokoji pět se už týden nesmál.',
+    odpovedi: [['Sednu si k němu a počkám, co řekne on', 95], ['Spadnu ze židle třemi způsoby', 84], ['Rozesměju doktora', 72]],
+  },
+  logoped: {
+    minEdu: 'vysoka', minInt: 45, plat: 44000, firma: 'Logopedie Řeřicha', kval: { obory: ['pedagogika', 'psychologie'] },
+    zebricek: [['Logoped', 'Logopedka', 1], ['Klinický logoped', 'Klinická logopedka', 1.5], ['Vedoucí centra řeči', 'Vedoucí centra řeči', 2]],
+    otazka: 'Dítě řekne všechno krásně, jen ne „ř“. Jmenuje se Jiří.',
+    odpovedi: [['Začneme hrou a trpělivostí', 96], ['Přejmenujeme ho', 30], ['Zakážu mu Řehoře', 35]],
+  },
+  lazenskylekar: {
+    minEdu: 'vysoka', minInt: 70, mesto: ['lazne'], minAge: 27, plat: 88000, firma: 'Lázně Pramen mládí', kval: { obory: ['medicina'] },
+    zebricek: [['Lázeňský lékař', 'Lázeňská lékařka', 1], ['Hlavní lékař lázní', 'Hlavní lékařka lázní', 1.5], ['Ředitel lázní', 'Ředitelka lázní', 2.5]],
+    otazka: 'Pacient pil místo pramene slivovici. Cítí se lépe.',
+    odpovedi: [['Domluvím mu a upravím léčbu', 94], ['Zapíšu si dávkování', 40], ['Přejmenuju pramen', 58]],
+  },
+  dula: {
+    minEdu: 'zakladni', minInt: 0, plat: 30000, firma: 'Osobní asistence Opora',
+    zebricek: [['Osobní asistent', 'Osobní asistentka', 1], ['Koordinátor asistence', 'Koordinátorka asistence', 1.4], ['Ředitel organizace', 'Ředitelka organizace', 2]],
+    otazka: 'Klient chce na koncert. Začíná za hodinu a výtah nejede.',
+    odpovedi: [['Seženu pomoc a vyrazíme', 95], ['Pustíme si ho doma nahlas', 70], ['Přivedu kapelu', 62]],
+  },
+  ucitelhudby: {
+    minEdu: 'maturita', minInt: 20, plat: 34000, firma: 'Základní umělecká škola Dur', kval: { skoly: ['umelecka'], obory: ['umeni', 'pedagogika'] },
+    zebricek: [['Učitel hudby', 'Učitelka hudby', 1], ['Vedoucí hudebního oboru', 'Vedoucí hudebního oboru', 1.4], ['Ředitel umělecké školy', 'Ředitelka umělecké školy', 2]],
+    otazka: 'Žák hraje už rok jednu písničku. A pořád jinou.',
+    odpovedi: [['Pochválím ho a rozdělím ji na kousky', 95], ['Přejmenuju ji na jazz', 78], ['Koupím si špunty', 50]],
+  },
+  kurator: {
+    minEdu: 'vysoka', minInt: 50, plat: 45000, firma: 'Galerie Bílá místnost', kval: { obory: ['umeni', 'filozofie'] },
+    zebricek: [['Kurátor', 'Kurátorka', 1], ['Hlavní kurátor', 'Hlavní kurátorka', 1.5], ['Ředitel galerie', 'Ředitelka galerie', 2.5]],
+    otazka: 'Uklízečka vyhodila exponát. Byl to pytel odpadků.',
+    odpovedi: [['Omluvím se autorovi a řeším pojistku', 93], ['Vystavím uklízečku', 70], ['Přinesu vlastní pytel', 62]],
+  },
+  profesor: {
+    minEdu: 'vysoka', minInt: 80, minAge: 28, plat: 74000, firma: 'Univerzita Na Kopci', kval: { obory: ['doktorat'] },
+    zebricek: [['Odborný asistent', 'Odborná asistentka', 1], ['Docent', 'Docentka', 1.4], ['Profesor', 'Profesorka', 1.9], ['Rektor', 'Rektorka', 2.8]],
+    otazka: 'Student odevzdal práci, kterou jsi {napsal|napsala} ty.',
+    odpovedi: [['Projednám to podle řádu', 95], ['Dám mu za jedna, je výborná', 45], ['Zeptám se ho, co jsem tím {myslel|myslela}', 76]],
+  },
+  archeolog: {
+    minEdu: 'vysoka', minInt: 50, plat: 42000, firma: 'Archeologický ústav Střep', kval: { obory: ['filozofie', 'umeni'] },
+    zebricek: [['Archeolog', 'Archeoložka', 1], ['Vedoucí výzkumu', 'Vedoucí výzkumu', 1.5], ['Ředitel ústavu', 'Ředitelka ústavu', 2.3]],
+    otazka: '{Našel|Našla} jsi pravěkou misku. Na dně je nápis „mýt v myčce“.',
+    odpovedi: [['Zdokumentuju ji a ověřím stáří', 95], ['Přepíšu dějiny myček', 58], ['Umyju ji', 40]],
+  },
+  astronom: {
+    minEdu: 'vysoka', minInt: 76, plat: 52000, firma: 'Hvězdárna Nekonečno', kval: { obory: ['doktorat', 'informatika', 'strojirenstvi'] },
+    zebricek: [['Astronom', 'Astronomka', 1], ['Vedoucí hvězdárny', 'Vedoucí hvězdárny', 1.6], ['Objevitel planet', 'Objevitelka planet', 2.4]],
+    otazka: 'Na snímku je nová planeta. Nebo drobek.',
+    odpovedi: [['Vyčistím čočku a změřím to znovu', 97], ['Pojmenuju ji po mámě', 62], ['Sním ji', 25]],
+  },
+  meteorolog: {
+    minEdu: 'vysoka', minInt: 55, plat: 47000, firma: 'Meteorologický ústav Přeháňka', kval: { obory: ['informatika', 'zemedelstvi', 'strojirenstvi'] },
+    zebricek: [['Meteorolog', 'Meteoroložka', 1], ['Hlavní prognostik', 'Hlavní prognostička', 1.5], ['Tvář předpovědi', 'Tvář předpovědi', 2.4]],
+    otazka: '{Předpověděl|Předpověděla} jsi slunce. Venku plavou auta.',
+    odpovedi: [['Omluvím se a upravím model', 94], ['Řeknu, že slunce bylo, jen nahoře', 68], ['Vypnu telefon', 20]],
+  },
+  geolog: {
+    minEdu: 'vysoka', minInt: 48, plat: 51000, firma: 'Geologický průzkum Žula', kval: { obory: ['stavebnictvi', 'zemedelstvi', 'strojirenstvi'] },
+    zebricek: [['Geolog', 'Geoložka', 1], ['Vedoucí průzkumu', 'Vedoucí průzkumu', 1.6], ['Hlavní geolog', 'Hlavní geoložka', 2.3]],
+    otazka: 'Kámen, který zkoumáš, se pohnul.',
+    odpovedi: [['Ustoupím a proměřím svah', 96], ['Omluvím se mu', 62], ['Je to želva', 74]],
+  },
+  genetik: {
+    minEdu: 'vysoka', minInt: 80, plat: 69000, firma: 'Laboratoř Dvojitá šroubovice', kval: { obory: ['medicina', 'farmacie', 'doktorat'] },
+    zebricek: [['Genetik', 'Genetička', 1], ['Vedoucí laboratoře', 'Vedoucí laboratoře', 1.6], ['Ředitel výzkumu', 'Ředitelka výzkumu', 2.7]],
+    otazka: 'V misce ti vyrostlo něco, co mává.',
+    odpovedi: [['Uzavřu laboratoř a zapíšu to', 96], ['Zamávám taky', 50], ['Dám mu jméno a jídlo', 42]],
+  },
+  chemik: {
+    minEdu: 'vysoka', minInt: 58, plat: 50000, firma: 'Chemička Bublina', kval: { obory: ['farmacie', 'zemedelstvi', 'strojirenstvi'] },
+    zebricek: [['Chemik', 'Chemička', 1], ['Technolog', 'Technoložka', 1.5], ['Hlavní chemik', 'Hlavní chemička', 2.4]],
+    otazka: 'Kapalina změnila barvu, vůni i náladu všech přítomných.',
+    odpovedi: [['Vyvětrám a zjistím, co se stalo', 97], ['Přivoním ještě jednou', 10], ['Začnu ji prodávat jako parfém', 52]],
+  },
+  kosmonaut: {
+    minEdu: 'vysoka', minInt: 82, minZdravi: 82, minAge: 27, maxAge: 45, plat: 145000, firma: 'Vesmírná agentura Výš', kval: { kurzy: ['pilot'], obory: ['doktorat'] },
+    zebricek: [['Kandidát na kosmonauta', 'Kandidátka na kosmonautku', 1], ['Palubní inženýr', 'Palubní inženýrka', 1.5], ['Velitel mise', 'Velitelka mise', 2.6]],
+    otazka: 'Na oběžné dráze ti uletěl knedlík.',
+    odpovedi: [['Zachytím ho dřív, než vlétne do přístrojů', 97], ['Nahlásím nové těleso', 62], ['Otevřu okénko', 1]],
+  },
+  statistik: {
+    minEdu: 'vysoka', minInt: 62, plat: 56000, firma: 'Statistický úřad Průměr', kval: { obory: ['ekonomie', 'informatika'] },
+    zebricek: [['Statistik', 'Statistička', 1], ['Vedoucí analýz', 'Vedoucí analýz', 1.5], ['Předseda úřadu', 'Předsedkyně úřadu', 2.5]],
+    otazka: 'Průměrná rodina má 1,6 dítěte. Novinář chce rozhovor s tím 0,6.',
+    odpovedi: [['Vysvětlím mu, co je průměr', 95], ['Dám mu číslo na bratrance', 60], ['Pošlu mu graf na výšku', 66]],
+  },
+  datovy: {
+    minEdu: 'vysoka', minInt: 66, plat: 82000, firma: 'Data Kopec', kval: { obory: ['informatika', 'ekonomie'] },
+    zebricek: [['Datový analytik', 'Datová analytička', 1], ['Datový vědec', 'Datová vědkyně', 1.5], ['Šéf dat', 'Šéfka dat', 2.6]],
+    otazka: 'Z dat vyplývá, že nejvíc nakupují psi.',
+    odpovedi: [['Zkontroluju, jak se data sbírala', 96], ['Navrhnu psí slevy', 66], ['Zeptám se psa', 48]],
+  },
+  webdesigner: {
+    minEdu: 'maturita', minInt: 35, plat: 48000, firma: 'Studio Pixel sem', kval: { skoly: ['umelecka', 'prumyslovka'], kurzy: ['kod'], obory: ['umeni', 'informatika'] },
+    zebricek: [['Webdesignér', 'Webdesignérka', 1], ['Vedoucí designér', 'Vedoucí designérka', 1.5], ['Kreativní ředitel', 'Kreativní ředitelka', 2.5]],
+    otazka: 'Klient chce logo větší. Už teď je větší než web.',
+    odpovedi: [['Ukážu mu dvě verze vedle sebe', 94], ['Pošlu mu jen to logo', 60], ['Zmenším klienta', 35]],
+  },
+  hernidesigner: {
+    minEdu: 'maturita', minInt: 50, plat: 56000, firma: 'Herní studio Druhý život', kval: { kurzy: ['kod'], skoly: ['prumyslovka'], obory: ['informatika', 'umeni'] },
+    zebricek: [['Herní designér', 'Herní designérka', 1], ['Vedoucí designu', 'Vedoucí designu', 1.6], ['Ředitel studia', 'Ředitelka studia', 2.9]],
+    otazka: 'Testeři zjistili, že hru lze vyhrát tím, že si hráč sedne.',
+    odpovedi: [['Vymyslím důvod, proč vstát', 95], ['Přejmenuju ji na simulátor úřadu', 72], ['Zakážu židle', 50]],
+  },
+  robotik: {
+    minEdu: 'vysoka', minInt: 70, plat: 79000, firma: 'Robotika Šroub a duše', kval: { obory: ['strojirenstvi', 'informatika'] },
+    zebricek: [['Robotik', 'Robotička', 1], ['Hlavní konstruktér robotů', 'Hlavní konstruktérka robotů', 1.6], ['Ředitel vývoje', 'Ředitelka vývoje', 2.7]],
+    otazka: 'Robot požádal o dovolenou.',
+    odpovedi: [['Najdu, kde se vzal ten příkaz', 96], ['Schválím mu ji', 62], ['Vypnu ho a předstírám, že jsem to {neslyšel|neslyšela}', 30]],
+  },
+  technikvytahu: {
+    minEdu: 'vyucen', minInt: 25, plat: 43000, firma: 'Výtahy Nahoru dolů', kval: { skoly: ['elektro'], kurzy: ['elektro'] },
+    zebricek: [['Technik výtahů', 'Technička výtahů', 1], ['Revizní technik výtahů', 'Revizní technička výtahů', 1.5], ['Vedoucí servisu', 'Vedoucí servisu', 1.9]],
+    otazka: 'Ve výtahu uvízl soused Vaněk. S metrem.',
+    odpovedi: [['Uklidním ho a výtah spustím', 95], ['Dám si nejdřív kávu', 60], ['Pustím mu hudbu a odejdu', 35]],
+  },
+  mobilar: {
+    minEdu: 'zakladni', minInt: 20, plat: 33000, firma: 'Opravna Prasklý displej',
+    zebricek: [['Opravář telefonů', 'Opravářka telefonů', 1], ['Vedoucí servisu telefonů', 'Vedoucí servisu telefonů', 1.4], ['Majitel sítě opraven', 'Majitelka sítě opraven', 2.5]],
+    otazka: 'Telefon spadl do polévky. Kuřecí.',
+    odpovedi: [['Rozeberu ho a vysuším', 94], ['Přisolím', 30], ['Zavolám na něj, jestli žije', 62]],
+  },
+  geodet: {
+    minEdu: 'maturita', minInt: 40, plat: 49000, firma: 'Geodézie Kolík', kval: { skoly: ['prumyslovka'], obory: ['stavebnictvi', 'architektura'] },
+    zebricek: [['Geodet', 'Geodetka', 1], ['Vedoucí měření', 'Vedoucí měření', 1.5], ['Úředně oprávněný geodet', 'Úředně oprávněná geodetka', 2.2]],
+    otazka: '{Naměřil|Naměřila} jsi, že plot stojí o deset centimetrů vedle. Soused už běží.',
+    odpovedi: [['Ukážu mu protokol a mapu', 95], ['Změřím souseda', 55], ['Posunu kolík, ať je klid', 20]],
+  },
+  bankovni: {
+    minEdu: 'maturita', minInt: 30, plat: 41000, firma: 'Banka Prasátko', kval: { skoly: ['obchodka', 'gymnazium'], obory: ['ekonomie'] },
+    zebricek: [['Bankovní poradce', 'Bankovní poradkyně', 1], ['Vedoucí pobočky', 'Vedoucí pobočky', 1.7], ['Regionální ředitel', 'Regionální ředitelka', 2.8]],
+    otazka: 'Paní chce uložit úspory. Má je ve sklenici s okurkami.',
+    odpovedi: [['Přijmu je a vysvětlím možnosti', 94], ['Zeptám se na recept', 66], ['Uložím i ty okurky', 58]],
+  },
+  pojistak: {
+    minEdu: 'maturita', minInt: 20, plat: 40000, firma: 'Pojišťovna Co kdyby',
+    zebricek: [['Pojišťovací agent', 'Pojišťovací agentka', 1], ['Vedoucí agentů', 'Vedoucí agentů', 1.6], ['Oblastní ředitel', 'Oblastní ředitelka', 2.7]],
+    otazka: 'Klient chce pojistit štěstí.',
+    odpovedi: [['Vysvětlím, co pojistit jde', 94], ['Sepíšu mu to a pohladím ho po ruce', 48], ['Zeptám se, kolik ho má', 68]],
+  },
+  broker: {
+    minEdu: 'vysoka', minInt: 68, plat: 95000, firma: 'Burzovní dům Býk a Medvěd', kval: { obory: ['ekonomie'] },
+    zebricek: [['Makléř na burze', 'Makléřka na burze', 1], ['Hlavní obchodník', 'Hlavní obchodnice', 1.8], ['Ředitel fondu', 'Ředitelka fondu', 3.4]],
+    otazka: 'Akcie padají, telefon zvoní a kolega spí pod stolem.',
+    odpovedi: [['Držím se plánu a uklidním klienty', 95], ['Lehnu si k němu', 20], ['Prodám i stůl', 45]],
+  },
+  auditor: {
+    minEdu: 'vysoka', minInt: 60, plat: 71000, firma: 'Audit Čárka', kval: { obory: ['ekonomie', 'prava'] },
+    zebricek: [['Auditor', 'Auditorka', 1], ['Vedoucí auditor', 'Vedoucí auditorka', 1.6], ['Partner auditorské firmy', 'Partnerka auditorské firmy', 2.9]],
+    otazka: 'V účetnictví je položka „různé“. Má čtrnáct milionů.',
+    odpovedi: [['Vyžádám si všechny doklady', 97], ['Zařadím ji mezi „hodně různé“', 20], ['Zeptám se, jestli si můžu taky vzít', 8]],
+  },
+  personalista: {
+    minEdu: 'maturita', minInt: 35, plat: 44000, firma: 'Personální agentura My se ozveme', kval: { skoly: ['obchodka', 'gymnazium'], obory: ['psychologie', 'ekonomie'] },
+    zebricek: [['Personalista', 'Personalistka', 1], ['Vedoucí náboru', 'Vedoucí náboru', 1.5], ['Ředitel personálního', 'Ředitelka personálního', 2.5]],
+    otazka: 'Tak schválně: jaké je to na téhle straně stolu?',
+    odpovedi: [['Stejně důležité jako na té druhé', 94], ['Měkčí židle', 78], ['My se vám ozveme', 55]],
+  },
+  exekutor: {
+    minEdu: 'vysoka', minInt: 60, minAge: 27, plat: 78000, firma: 'Exekutorský úřad Poslední výzva', kval: { obory: ['prava'] },
+    zebricek: [['Exekutorský kandidát', 'Exekutorská kandidátka', 1], ['Soudní exekutor', 'Soudní exekutorka', 1.8], ['Prezident komory', 'Prezidentka komory', 2.6]],
+    otazka: 'Dlužník nabízí místo televize papouška.',
+    odpovedi: [['Postupuju podle zákona a lidsky', 95], ['Papoušek zná heslo k účtu?', 70], ['Vezmu si ho domů', 30]],
+  },
+  krupier: {
+    minEdu: 'maturita', minInt: 25, minAge: 21, plat: 38000, firma: 'Kasino Poslední žeton',
+    zebricek: [['Krupiér', 'Krupiérka', 1], ['Vedoucí stolů', 'Vedoucí stolů', 1.5], ['Ředitel kasina', 'Ředitelka kasina', 2.9]],
+    otazka: 'Host sází hodinky, snubák a švagra.',
+    odpovedi: [['Vysvětlím, co přijímáme, a nabídnu pauzu', 95], ['Beru švagra', 48], ['Zavolám švagrovi', 74]],
+  },
+  vcelar: {
+    minEdu: 'zakladni', minInt: 0, minZdravi: 35, plat: 30000, firma: 'Včelí farma Žihadlo',
+    zebricek: [['Včelař', 'Včelařka', 1], ['Vedoucí včelařství', 'Vedoucí včelařství', 1.4], ['Medový baron', 'Medová baronka', 2.2]],
+    otazka: 'Roj sedí na starostově autě.',
+    odpovedi: [['Setřepu ho do úlu a starostu uklidním', 95], ['Nechám ho řídit', 45], ['Prodám auto jako úl', 50]],
+  },
+  rybar: {
+    minEdu: 'zakladni', minInt: 0, minZdravi: 40, plat: 31000, firma: 'Rybářství Kapří ráj',
+    zebricek: [['Rybář', 'Rybářka', 1], ['Porybný', 'Porybná', 1.4], ['Ředitel rybářství', 'Ředitelka rybářství', 2.2]],
+    otazka: 'Při výlovu ses dostal do sítě ty.',
+    odpovedi: [['Zavolám na kolegy a směju se s nimi', 94], ['Počkám do Vánoc', 62], ['Předstírám kapra', 70]],
+  },
+  krotitel: {
+    minEdu: 'maturita', minInt: 15, minZdravi: 45, plat: 36000, firma: 'Zoo Za Mřížemi',
+    zebricek: [['Ošetřovatel v zoo', 'Ošetřovatelka v zoo', 1], ['Vedoucí pavilonu', 'Vedoucí pavilonu', 1.5], ['Ředitel zoo', 'Ředitelka zoo', 2.6]],
+    otazka: 'Tučňák ti ukradl klíče.',
+    odpovedi: [['Vyměním je za sardinku', 95], ['Odemkne si sám', 62], ['Nahlásím krádež', 48]],
+  },
+  jezdec: {
+    minEdu: 'zakladni', minInt: 0, minZdravi: 50, plat: 32000, firma: 'Jezdecký areál Klus',
+    zebricek: [['Ošetřovatel koní', 'Ošetřovatelka koní', 1], ['Trenér jezdectví', 'Trenérka jezdectví', 1.5], ['Majitel stájí', 'Majitelka stájí', 2.4]],
+    otazka: 'Kůň odmítá jít přes louži.',
+    odpovedi: [['Seskočím a převedu ho', 95], ['Přenesu ho', 20], ['Obejdeme ji přes Moravu', 66]],
+  },
+  horskysluzba: {
+    minEdu: 'vyucen', minInt: 20, minZdravi: 68, minAge: 20, plat: 40000, firma: 'Horská služba Lavina',
+    zebricek: [['Záchranář horské služby', 'Záchranářka horské služby', 1], ['Velitel družstva', 'Velitelka družstva', 1.4], ['Náčelník horské služby', 'Náčelnice horské služby', 2]],
+    otazka: 'Turista na hřebeni má sandály a rohlík.',
+    odpovedi: [['Zabalím ho do deky a svedu dolů', 96], ['Pochválím rohlík', 52], ['Půjčím mu ponožky', 60]],
+  },
+  drevorubec: {
+    minEdu: 'zakladni', minInt: 0, minZdravi: 60, plat: 38000, firma: 'Dřevo Paseka',
+    zebricek: [['Dřevorubec', 'Dřevorubkyně', 1], ['Předák těžby', 'Předačka těžby', 1.4], ['Majitel pily', 'Majitelka pily', 2.4]],
+    otazka: 'Strom padá. Bohužel směrem k tvému obědu.',
+    odpovedi: [['Odskočím a zavolám pozor', 97], ['Zachráním oběd', 25], ['Vyjednám s ním jiný směr', 48]],
+  },
+  chmelar: {
+    minEdu: 'zadne', minInt: 0, minZdravi: 35, plat: 29000, firma: 'Chmelnice Zelené zlato',
+    zebricek: [['Chmelař', 'Chmelařka', 1], ['Vedoucí sklizně', 'Vedoucí sklizně', 1.4], ['Majitel chmelnice', 'Majitelka chmelnice', 2.4]],
+    otazka: 'Brigádníci místo česání zpívají.',
+    odpovedi: [['Přidám se a zrychlím refrén', 90], ['Dám jim pauzu a pak normu', 92], ['Zakážu refrény', 40]],
+  },
+  moderator: {
+    minEdu: 'maturita', minInt: 45, minVzhled: 30, plat: 54000, firma: 'Rádio Zádrhel',
+    zebricek: [['Moderátor v rádiu', 'Moderátorka v rádiu', 1], ['Moderátor ranní show', 'Moderátorka ranní show', 1.6], ['Televizní tvář', 'Televizní tvář', 3]],
+    otazka: 'Host mlčí už minutu. Živě.',
+    odpovedi: [['Položím mu lehčí otázku', 95], ['Mlčím taky, budu lepší', 52], ['Pustím dvakrát znělku', 70]],
+  },
+  herec: {
+    minEdu: 'maturita', minInt: 20, plat: 38000, firma: 'Divadlo Na Vrtule', kval: { skoly: ['umelecka'], obory: ['umeni'] },
+    zebricek: [['Herec', 'Herečka', 1], ['Herec hlavních rolí', 'Herečka hlavních rolí', 1.8], ['Umělecký šéf divadla', 'Umělecká šéfka divadla', 2.8]],
+    otazka: 'Kolega na jevišti zapomněl text a hraje s tebou jinou hru.',
+    odpovedi: [['Improvizuju, ať to divák nepozná', 95], ['Umřu o dějství dřív', 70], ['Pošeptám mu ho. Nahlas', 60]],
+  },
+  kameraman: {
+    minEdu: 'maturita', minInt: 25, plat: 46000, firma: 'Televize Obrázek', kval: { skoly: ['umelecka'], kurzy: ['foto'], obory: ['umeni'] },
+    zebricek: [['Kameraman', 'Kameramanka', 1], ['Hlavní kameraman', 'Hlavní kameramanka', 1.6], ['Držitel zlaté kliky', 'Držitelka zlaté kliky', 2.7]],
+    otazka: 'Medvěd na scéně nedodržuje scénář.',
+    odpovedi: [['Točím dál z bezpečné vzdálenosti', 94], ['Požádám ho o druhou klapku', 60], ['Točím ho zblízka', 25]],
+  },
+  reziser: {
+    minEdu: 'vysoka', minInt: 48, plat: 62000, firma: 'Film Klapka', kval: { obory: ['umeni'] },
+    zebricek: [['Asistent režie', 'Asistentka režie', 1], ['Režisér', 'Režisérka', 1.8], ['Oscarový režisér', 'Oscarová režisérka', 3.4]],
+    otazka: 'Hvězda filmu odmítá vyjít z karavanu.',
+    odpovedi: [['Jdu za ní a zjistím, co se děje', 95], ['Točíme film o karavanu', 74], ['Odtáhnu ho i s ní', 35]],
+  },
+  dabing: {
+    minEdu: 'maturita', minInt: 20, plat: 44000, firma: 'Dabingové studio Ozvěna', kval: { skoly: ['umelecka'], kurzy: ['retorika'], obory: ['umeni'] },
+    zebricek: [['Dabér', 'Dabérka', 1], ['Hlas hlavních hrdinů', 'Hlas hlavních hrdinek', 1.7], ['Režisér dabingu', 'Režisérka dabingu', 2.3]],
+    otazka: 'Máš nadabovat slona, který šeptá.',
+    odpovedi: [['Zkusím tři polohy a vybereme', 95], ['Zatroubím potichu', 80], ['Pošeptám, že slon neumí mluvit', 52]],
+  },
+  komik: {
+    minEdu: 'zakladni', minInt: 38, minAge: 18, plat: 36000, firma: 'Klub Trapné ticho',
+    zebricek: [['Komik', 'Komička', 1], ['Hvězda večera', 'Hvězda večera', 1.8], ['Vyprodaná aréna', 'Vyprodaná aréna', 3.2]],
+    otazka: 'Nikdo se nesměje. Ani tvoje máma v první řadě.',
+    odpovedi: [['Udělám si legraci z toho ticha', 96], ['Zopakuju vtip pomaleji', 35], ['Rozesměju mámu, zbytek se chytne', 80]],
+  },
+  spisovatel: {
+    minEdu: 'maturita', minInt: 58, plat: 40000, firma: 'Nakladatelství Kapitola',
+    zebricek: [['Spisovatel na zakázku', 'Spisovatelka na zakázku', 1], ['Autor bestsellerů', 'Autorka bestsellerů', 1.9], ['Klasik za živa', 'Klasička za živa', 3]],
+    otazka: 'Uzávěrka je zítra a máš první větu. Půlku.',
+    odpovedi: [['Sednu si a napíšu aspoň osnovu', 94], ['Ta půlka je výborná, vydáme ji', 52], ['Prodloužím dnešek', 60]],
+  },
+  influencer: {
+    minEdu: 'zadne', minInt: 15, minVzhled: 55, minAge: 18, plat: 34000, firma: 'Agentura Lajk',
+    zebricek: [['Influencer', 'Influencerka', 1], ['Tvář značek', 'Tvář značek', 2], ['Majitel vlastní značky', 'Majitelka vlastní značky', 3.4]],
+    otazka: 'Značka nabízí statisíce za reklamu na zázračnou vodu z kohoutku.',
+    odpovedi: [['Odmítnu, nechci sledující klamat', 92], ['Natočím to s mrknutím', 50], ['Vypiju ji a změním jméno', 35]],
+  },
+  reklamka: {
+    minEdu: 'maturita', minInt: 42, plat: 52000, firma: 'Reklamka Hlasitě', kval: { obory: ['ekonomie', 'umeni', 'psychologie'], skoly: ['obchodka', 'umelecka'] },
+    zebricek: [['Textař reklam', 'Textařka reklam', 1], ['Kreativec', 'Kreativka', 1.6], ['Šéf agentury', 'Šéfka agentury', 3]],
+    otazka: 'Vymysli slogan na ponožky.',
+    odpovedi: [['„Protože nohy taky něco cítí.“', 95], ['„Dvě za cenu páru.“', 88], ['„Ponožky.“', 66]],
+  },
+  kaskader: {
+    minEdu: 'vyucen', minInt: 0, minZdravi: 78, minAge: 18, maxAge: 48, plat: 57000, firma: 'Kaskadéři Au',
+    zebricek: [['Kaskadér', 'Kaskadérka', 1], ['Hlavní kaskadér', 'Hlavní kaskadérka', 1.5], ['Koordinátor pádů', 'Koordinátorka pádů', 2.2]],
+    otazka: 'Skok z pátého patra. Matrace je u druhého domu.',
+    odpovedi: [['Zastavím natáčení a matraci přesunu', 97], ['Doskočím', 15], ['Zeptám se, jestli nestačí první patro', 68]],
+  },
+  ochutnavac: {
+    minEdu: 'zakladni', minInt: 10, plat: 39000, firma: 'Čokoládovna Hořká pravda',
+    zebricek: [['Ochutnávač čokolády', 'Ochutnávačka čokolády', 1], ['Hlavní chuťový soudce', 'Hlavní chuťová soudkyně', 1.6], ['Čokoládový papež', 'Čokoládová papežka', 2.6]],
+    otazka: 'Třicátá tabulka dneska. Co cítíš?',
+    odpovedi: [['Praženou lískou a tón pomeranče', 95], ['Knoflík', 55], ['Lítost', 66]],
+  },
+  testerposteli: {
+    minEdu: 'zadne', minInt: 0, plat: 37000, firma: 'Matrace Tvrdý spánek',
+    zebricek: [['Tester postelí', 'Testerka postelí', 1], ['Vedoucí spánku', 'Vedoucí spánku', 1.5], ['Ředitel ticha', 'Ředitelka ticha', 2.4]],
+    otazka: '{Zaspal|Zaspala} jsi na pohovor.',
+    odpovedi: [['{Bral|Brala} jsem to jako zkoušku a mám zápisky', 93], ['Promiňte, ještě pět minut', 70], ['Jaký pohovor?', 40]],
+  },
+  krtkar: {
+    minEdu: 'zadne', minInt: 0, minZdravi: 30, plat: 35000, firma: 'Krtkařství Hromada',
+    zebricek: [['Krtkař', 'Krtkařka', 1], ['Vrchní krtkař', 'Vrchní krtkařka', 1.5], ['Mír s krtky', 'Mír s krtky', 2.2]],
+    otazka: 'Zákazník má na trávníku čtyřicet hromádek a slzy v očích.',
+    odpovedi: [['Vystěhuju krtka šetrně na louku', 95], ['Prohlásím to za golf', 70], ['Udělám čtyřicátou první', 20]],
+  },
+  vorar: {
+    minEdu: 'zakladni', minInt: 0, minZdravi: 50, plat: 34000, firma: 'Vory Po proudu',
+    zebricek: [['Vorař', 'Vorařka', 1], ['Vrátný voru', 'Vrátná voru', 1.4], ['Kníže řeky', 'Kněžna řeky', 2.1]],
+    otazka: 'Vor se rozpadl na dva. Na každém je půlka turistů.',
+    odpovedi: [['Svážu je lanem a pluju dál', 95], ['Vyhlásím závod', 78], ['Zamávám té druhé půlce', 35]],
+  },
+  hledacpokladu: {
+    minEdu: 'zakladni', minInt: 25, minZdravi: 35, plat: 33000, firma: 'Detektory Píp',
+    zebricek: [['Hledač pokladů', 'Hledačka pokladů', 1], ['Vedoucí výprav', 'Vedoucí výprav', 1.6], ['Lovec legend', 'Lovkyně legend', 2.8]],
+    otazka: 'Detektor pípá. V základech cizího domu.',
+    odpovedi: [['Zeptám se majitele a památkářů', 96], ['Koupím ten dům', 62], ['Přijdu v noci', 10]],
+  },
+  strasidlo: {
+    minEdu: 'zadne', minInt: 0, plat: 31000, firma: 'Hrad Hrůzostrach',
+    zebricek: [['Hradní strašidlo', 'Hradní strašidlo', 1], ['Bílý pán', 'Bílá paní', 1.5], ['Vrchní přízrak kraje', 'Vrchní přízrak kraje', 2.1]],
+    otazka: 'Dítě se nebojí a chce tě obejmout.',
+    odpovedi: [['Obejmu ho a zašeptám bú', 95], ['Uteču, bojím se dětí', 68], ['Průvan!', 52]],
+  },
+  vestec: {
+    minEdu: 'zadne', minInt: 20, minAge: 20, plat: 36000, firma: 'Křišťálová koule a.s.',
+    zebricek: [['Věštec', 'Věštkyně', 1], ['Televizní věštec', 'Televizní věštkyně', 1.8], ['Nejvyšší orákulum', 'Nejvyšší orákulum', 3]],
+    otazka: 'Tak to jistě víš, na co se zeptám.',
+    odpovedi: [['Vím. A vím i to, že mě vezmete', 92], ['Na plat?', 80], ['Koule se zrovna aktualizuje', 74]],
+  },
+  lamaobchod: {
+    minEdu: 'zakladni', minInt: 0, minZdravi: 35, plat: 32000, firma: 'Lamí farma Plivanec',
+    zebricek: [['Průvodce s lamami', 'Průvodkyně s lamami', 1], ['Vedoucí stáda', 'Vedoucí stáda', 1.4], ['Lamí magnát', 'Lamí magnátka', 2.3]],
+    otazka: 'Lama plivla na nevěstu.',
+    odpovedi: [['Podám ručník a historku na celý život', 94], ['Plivnu na lamu', 25], ['Prohlásím to za štěstí', 84]],
+  },
 };
 
 const WORK_ACTIONS = {
@@ -691,17 +1333,21 @@ const WORK_ACTIONS = {
 
 /* --- Obory práce --- každé povolání patří právě do jednoho */
 const SEKTORY = {
-  brigady: { label: 'Brigády', popis: 'Od patnácti let, jdou i při škole', icon: Clock, jobs: ['kino', 'kuryr', 'hranolky', 'tabor', 'plavcik'] },
-  sluzby: { label: 'Obchod a služby', popis: 'Prodej, hotely, krása, reality', icon: Store, jobs: ['pokladni', 'skladnik', 'obchodnik', 'recepcni', 'kadernik', 'makler', 'pruvodce', 'laznar'] },
-  gastro: { label: 'Jídlo a pití', popis: 'Kuchyně, kavárny, vinné sklepy', icon: Beer, jobs: ['kuchar', 'cisnik', 'barista', 'vinar'] },
-  remesla: { label: 'Řemesla a průmysl', popis: 'Zlaté ručičky, zlaté hodinovky', icon: Hammer, jobs: ['automechanik', 'instalater', 'elektrikar', 'truhlar', 'zednik', 'svarec', 'havir'] },
-  doprava: { label: 'Doprava', popis: 'Po kolejích, po silnici i vzduchem', icon: Car, jobs: ['tramvajak', 'kamion', 'strojvedouci', 'palubni', 'pilot'] },
-  bezpecnost: { label: 'Úřady a bezpečnost', popis: 'Razítka, uniformy, sirény', icon: Shield, jobs: ['urednik', 'straznik', 'policista', 'vojak', 'hasic', 'detektiv'] },
-  pece: { label: 'Zdraví a péče', popis: 'Lidé, zvířata i duše', icon: HeartPulse, jobs: ['pecovatel', 'sestra', 'zachranar', 'lekarnik', 'psycholog', 'veterinar', 'lekar'] },
-  kultura: { label: 'Školství a kultura', popis: 'Děti, knihy, média a věda', icon: Library, jobs: ['vychovatel', 'ucitel', 'knihovnik', 'novinar', 'fotograf', 'tlumocnik', 'grafik', 'trener', 'vedec'] },
-  technika: { label: 'Technika a počítače', popis: 'Kód, stroje, stavby', icon: Laptop, jobs: ['tester', 'sitar', 'programator', 'kyber', 'konstrukter', 'stavar', 'architekt'] },
-  finance: { label: 'Peníze a právo', popis: 'Tabulky, paragrafy, obleky', icon: Scale, jobs: ['ucetni', 'poradce', 'analytik', 'manazer', 'pravnik', 'notar'] },
-  priroda: { label: 'Příroda', popis: 'Čerstvý vzduch v ceně', icon: Flower2, jobs: ['zahradnik', 'lesnik', 'traktorista', 'agronom'] },
+  brigady: { label: 'Brigády', popis: 'Od patnácti let, jdou i při škole', icon: Clock, jobs: ['kino', 'kuryr', 'hranolky', 'tabor', 'plavcik', 'zmrzlinar', 'vrchnibrig', 'hlidacparku', 'inventura', 'statista'] },
+  sluzby: { label: 'Obchod a služby', popis: 'Prodej, hotely, krása, reality', icon: Store, jobs: ['pokladni', 'skladnik', 'obchodnik', 'recepcni', 'kadernik', 'makler', 'pruvodce', 'laznar', 'prodavac', 'kvetinar', 'kosmetik', 'hodinar', 'pohrebak', 'hotelier', 'kadibudkar', 'realitnifoto'] },
+  gastro: { label: 'Jídlo a pití', popis: 'Kuchyně, kavárny, vinné sklepy', icon: Beer, jobs: ['kuchar', 'cisnik', 'barista', 'vinar', 'pekar', 'cukrar', 'reznik', 'sommelier', 'sladek', 'michelin', 'foodtruck'] },
+  remesla: { label: 'Řemesla', popis: 'Zlaté ručičky, zlaté hodinovky', icon: Hammer, jobs: ['automechanik', 'instalater', 'elektrikar', 'truhlar', 'zednik', 'zamecnik', 'pokryvac', 'malir', 'kovar', 'kominik', 'sklar'] },
+  doprava: { label: 'Doprava', popis: 'Po kolejích, po silnici i vzduchem', icon: Car, jobs: ['tramvajak', 'kamion', 'strojvedouci', 'palubni', 'pilot', 'taxikar', 'autobusak', 'pruvodci', 'postak', 'kapitan', 'dispecer', 'popelar'] },
+  bezpecnost: { label: 'Úřady a bezpečnost', popis: 'Razítka, uniformy, sirény', icon: Shield, jobs: ['urednik', 'straznik', 'policista', 'vojak', 'hasic', 'detektiv', 'celnik', 'veznice', 'soudni', 'zalobce', 'matrikar', 'diplomat', 'skladatelspisu'] },
+  pece: { label: 'Zdraví a péče', popis: 'Lidé, zvířata i duše', icon: HeartPulse, jobs: ['pecovatel', 'sestra', 'zachranar', 'lekarnik', 'psycholog', 'veterinar', 'lekar', 'zubar', 'fyzioterapeut', 'porodni', 'chirurg', 'optik', 'klaunzdravotni', 'logoped', 'lazenskylekar', 'dula'] },
+  kultura: { label: 'Školství a kultura', popis: 'Děti, knihy a umění', icon: Library, jobs: ['vychovatel', 'ucitel', 'knihovnik', 'tlumocnik', 'grafik', 'trener', 'ucitelhudby', 'kurator', 'profesor'] },
+  technika: { label: 'Technika a počítače', popis: 'Kód, stroje, stavby', icon: Laptop, jobs: ['tester', 'sitar', 'programator', 'kyber', 'konstrukter', 'stavar', 'architekt', 'datovy', 'webdesigner', 'hernidesigner', 'robotik', 'technikvytahu', 'mobilar', 'geodet'] },
+  finance: { label: 'Peníze a právo', popis: 'Tabulky, paragrafy, obleky', icon: Scale, jobs: ['ucetni', 'poradce', 'analytik', 'manazer', 'pravnik', 'notar', 'bankovni', 'pojistak', 'broker', 'auditor', 'personalista', 'exekutor', 'krupier'] },
+  priroda: { label: 'Příroda', popis: 'Čerstvý vzduch v ceně', icon: Flower2, jobs: ['zahradnik', 'lesnik', 'traktorista', 'agronom', 'vcelar', 'rybar', 'krotitel', 'jezdec', 'horskysluzba', 'drevorubec', 'chmelar'] },
+  prumysl: { label: 'Stavby a továrny', popis: 'Jeřáby, linky, helmy a směny', icon: Building2, jobs: ['svarec', 'havir', 'jerabnik', 'montaznik', 'obrabec', 'statikar', 'stavbyvedouci', 'energetik', 'tiskar', 'bagrista'] },
+  veda: { label: 'Věda a výzkum', popis: 'Hvězdy, střepy, zkumavky', icon: Globe, jobs: ['vedec', 'archeolog', 'astronom', 'meteorolog', 'geolog', 'genetik', 'chemik', 'kosmonaut', 'statistik'] },
+  media: { label: 'Média a zábava', popis: 'Kamery, pódia, uzávěrky', icon: Mic, jobs: ['novinar', 'fotograf', 'moderator', 'herec', 'kameraman', 'reziser', 'dabing', 'komik', 'spisovatel', 'influencer', 'reklamka', 'kaskader'] },
+  kuriozity: { label: 'Podivná povolání', popis: 'Někdo to dělat musí', icon: Sparkles, jobs: ['ochutnavac', 'testerposteli', 'krtkar', 'vorar', 'hledacpokladu', 'strasidlo', 'vestec', 'lamaobchod'] },
 };
 
 /* --- Kurzy a rekvalifikace --- jeden za rok, jdou i při práci */
@@ -803,8 +1449,6 @@ const DATE_TEXTS = ['{jmeno} a ty jste se na rande smáli tak nahlas, že vás p
 const PERSONALITIES = ['miluje ranní vstávání', 'sbírá houby i kompromitující fotky', 'vaří lépe než tvoje babička', 'mluví ve filmových hláškách', 'má tři kočky a jeden názor',
   'jezdí na vodu', 'peče kváskový chleba', 'hraje na harmoniku', 'plánuje všechno v tabulkách', 'neumí odejít z hospody první', 'rozumí autům', 'pláče u pohádek'];
 
-const ADOPTION_COST = 30000;
-
 /* --- Autobazar --- (poruchy = kolik procent stavu průměrně ubude za rok) */
 const CARS = {
   felicie: { label: 'Obouchaná Felicie', cena: 32000, poruchy: 13, provoz: 26000, radost: 1 },
@@ -864,14 +1508,6 @@ const ACTIVITIES = {
       { w: 1, text: 'Na prvním kilometru tě předběhla paní s hůlkami. Na druhém taky.', fx: { zdravi: 2, stesti: -1 } },
     ],
   },
-  plastika: {
-    skupina: 'Tělo', label: 'Plastická chirurgie', icon: Sparkles, min: 18, cena: 85000,
-    outcomes: [
-      { w: 7, text: 'Zákrok se povedl. Máma tě poznala až podle hlasu.', fx: { vzhled: 16, stesti: 5, zdravi: -2 } },
-      { w: 2, text: 'Výsledek je nenápadný. Tak nenápadný, že si ho nikdo nevšiml.', fx: { vzhled: 3, stesti: -5, zdravi: -2 } },
-      { w: 1, text: 'Obočí teď máš trvale překvapené. Reklamace trvá.', fx: { vzhled: -14, stesti: -12, zdravi: -5 } },
-    ],
-  },
   knihovna: {
     skupina: 'Hlava', label: 'Knihovna', icon: Library, min: 6, cena: 100,
     outcomes: [
@@ -929,7 +1565,7 @@ const CRIMES = {
   vydirani: { label: 'Vydírání', hint: '', min: 16, icon: Skull, trest: [3, 8], stopa: 0, osvobozeni: 18, podminka: 25, skryty: true },
   korupce: { label: 'Korupce', hint: '', min: 18, icon: Gavel, trest: [2, 7], stopa: 0, osvobozeni: 25, podminka: 45, skryty: true },
 };
-const JOBS_BEZ_ZAZNAMU = ['policista', 'ucitel', 'pravnik', 'lekar', 'vojak'];
+const JOBS_BEZ_ZAZNAMU = ['soudni', 'zalobce', 'celnik', 'veznice', 'diplomat', 'exekutor', 'policista', 'ucitel', 'pravnik', 'lekar', 'vojak'];
 
 const PRISON_ACTIONS = {
   cviceni: {
@@ -1366,6 +2002,61 @@ const vFunkci = (g) => Boolean(g.politika.funkce);
 const znamy = (g) => Boolean(g.slava.obor);
 
 const AKCE = {
+  /* --- Klinika --- */
+  velkaProhlidka: {
+    skupina: 'klinika', ikona: 'zdravi', label: 'Velká prohlídka', hint: 'Celý den, všechny přístroje, dvě sušenky', cena: 8500, min: 25,
+    outcomes: [
+      { w: 3, text: 'Zkontrolovali všechno od palce po temeno. Jsi v záruce a máš to na papíře.', fx: { zdravi: 6, stesti: 3 } },
+      { w: 2, text: 'Něco drobného našli a hned to vyřešili. Kdybys {přišel|přišla} za rok, drobné už by to nebylo.', fx: { zdravi: 11, stesti: 2 } },
+      { w: 1, text: 'Výsledky zaměnili s pánem, co má stoosmdesát kilo a krokodýla. Druhé kolo bylo zdarma a dopadlo dobře.', fx: { zdravi: 5, stesti: 6 } },
+    ],
+  },
+  darovatKrev: {
+    skupina: 'klinika', ikona: 'zdravi', label: 'Darovat krev', hint: (g) => `Zdarma, dobrý pocit a svačina. Zatím ${g.klinika.krev}krát`, min: 18, kdy: (g) => g.age <= 65, blok: (g) => (g.stats.zdravi < 45 ? 'Chce to zdraví aspoň 45 %' : ''),
+    outcomes: [
+      { w: 4, text: 'Půl litru dobra a k tomu párek s hořčicí. Někdo, koho nikdy nepotkáš, ti dneska děkuje.', fx: { krev: 1, stesti: 6 } },
+      { w: 1, text: 'Omdlel{|a} jsi dřív, než ti sundali náramek. Sestra řekla, že chlapi v montérkách padají taky.', fx: { krev: 1, stesti: 3, zdravi: -1 } },
+    ],
+  },
+  ockovani: {
+    skupina: 'klinika', ikona: 'zdravi', label: 'Očkování', hint: 'Příští rok menší riziko nemoci', cena: 900, min: 6,
+    outcomes: [{ w: 1, text: 'Píchlo to míň než pohled na účet z parkoviště. Příští rok budou bacily hledat někoho jiného.', fx: { ockovani: true } }],
+  },
+  hygiena: {
+    skupina: 'klinika', ikona: 'zdravi', label: 'Zubní hygiena', hint: 'Čistší úsměv a výčitky zdarma', cena: 1800, min: 8,
+    outcomes: [
+      { w: 3, text: '„Používáte nit?“ „Samozřejmě.“ Oba jste věděli svoje. Zuby se lesknou.', fx: { vzhled: 2, zdravi: 1 } },
+      { w: 1, text: 'Hygienistka našla kousek svatebního dortu z roku 2019. Teď je z něj exponát.', fx: { vzhled: 2, stesti: 4 } },
+    ],
+  },
+  laserOci: {
+    skupina: 'klinika', ikona: 'zdravi', label: 'Laserová operace očí', hint: 'Sbohem, brýle', cena: 42000, min: 20, kdy: (g) => podoba(g.look).bryle,
+    outcomes: [
+      { w: 9, text: 'Brýle letí do šuplíku. Poprvé vidíš, že sousedův trpaslík má celou dobu zdvižený prst.', fx: { laserOci: true, vzhled: 4, stesti: 8 } },
+      { w: 1, text: 'Vidíš výborně do dálky i do blízka. Jen mezi tím je takové přátelské mlíko. Časem přejde.', fx: { laserOci: true, stesti: -3, zdravi: -2 } },
+    ],
+  },
+  rehabilitace: {
+    skupina: 'klinika', ikona: 'zdravi', label: 'Rehabilitace', hint: 'Pomáhá na záda a klouby', cena: 9500, min: 25,
+    outcomes: [
+      { w: 3, text: 'Deset sezení, jeden velký míč a fyzioterapeutka bez slitování. Zavážeš si tkaničky a ani nehekneš.', fx: { vylecit: { nemoci: ['zada', 'klouby'] }, zdravi: 4 } },
+      { w: 2, text: 'Ulevilo se to. Z míče jsi {spadl|spadla} jen čtyřikrát a pokaždé s lepší technikou.', fx: { zdravi: 4, stesti: 3 } },
+    ],
+  },
+  spankova: {
+    skupina: 'klinika', ikona: 'zdravi', label: 'Spánková laboratoř', hint: 'Jedna noc s dráty na hlavě', cena: 6000, min: 25,
+    outcomes: [
+      { w: 2, text: 'Diagnóza: chrápeš v rytmu polky. Dostal{|a} jsi polštář a po letech se {vyspal|vyspala}.', fx: { zdravi: 4, stesti: 6 } },
+      { w: 1, text: 'Celou noc jsi {nespal|nespala}, protože tě hlídali, jak spíš. Ráno poděkovali za cenná data.', fx: { stesti: -2 } },
+    ],
+  },
+  umeleOplodneni: {
+    skupina: 'klinika', ikona: 'laska', label: 'Pomoc s miminkem', hint: 'Umělé oplodnění, pojišťovna přispívá', cena: 68000, min: 20, kdy: (g) => spolu(g) && obaDospeli(g, getPartner(g)), blok: (g) => ivfBlocker(g),
+    outcomes: [
+      { w: (g) => Math.max(8, 78 - Math.max(0, vekMatky(g) - 28) * 2.6), text: 'Telefon zazvonil v půl osmé. „Gratulujeme.“ Zbytek věty jste oba neslyšeli.', fx: { tehotnost: true, stesti: 16, partner: 8 } },
+      { w: 40, text: 'Letos to nevyšlo. Seděli jste v autě na parkovišti a drželi se za ruce, dokud nezhaslo rádio.', fx: { stesti: -8, partner: 4 } },
+    ],
+  },
   /* Policie: z druhé strany zákona */
   dobrota: {
     skupina: 'policie', ikona: 'policie', label: 'Držet se při zemi', hint: 'Podezření pomalu vychladne', kdy: (g) => g.policie.podezreni > 0,
@@ -1895,6 +2586,47 @@ const PRUVODCE = [
    osoba = role, kterých se to týká; rys = povaha, u které je událost pětkrát pravděpodobnější; vek = od kolika let je druhá strana.
    V textu {osoba} = jméno a [mužský|ženský] tvar podle ní. */
 const INICIATIVY = [
+  /* --- Láska ze školy --- */
+  {
+    id: 'o-sl-ruce', osoba: ['partner'], min: 11, max: 17, title: 'Celá škola to ví', text: '{osoba} tě na chodbě [chytil|chytila] za ruku. Přestaly mluvit tři třídy a jeden zeměpisář.',
+    choices: [
+      volba('Držet se dál', vysledek(1, 'Došli jste tak až k jídelně. Knedlíky pak každý jedl levou rukou.', { osoba: 12, stesti: 9, navyk: 'rebel' })),
+      volba('Pustit se a předstírat, že měříš tep', vysledek(1, '„Devadesát osm,“ řekl{|a} jsi vážně. {osoba} se [smál|smála] tak, že tep stoupl.', { osoba: 6, stesti: 6, navyk: 'vykuk' })),
+      volba('Rychle zmizet na záchod', vysledek(1, 'Stál{|a} jsi tam dvě hodiny. {osoba} ti pod dveře [podstrčil|podstrčila] svačinu.', { osoba: -4, stesti: -3 })),
+    ],
+  },
+  {
+    id: 'o-sl-rodice', osoba: ['partner'], min: 13, max: 17, title: 'Oběd u rodičů', text: '{osoba} tě poprvé [vzal|vzala] domů. Na stole je svíčková a její táta si tě měří jako parkovací místo.',
+    choices: [
+      volba('Chválit svíčkovou', vysledek(1, 'Po třetím přidání jsi {byl|byla} člen rodiny. Po čtvrtém pacient.', { osoba: 10, stesti: 6, zdravi: -1, navyk: 'dobrak' })),
+      volba('Tvrdit, že máš samé jedničky', vysledek((g) => 35 + g.school.prospech / 2, 'Prošlo to. Její máma tě od té doby dává bratranci za příklad.', { osoba: 8, stesti: 7, navyk: 'vykuk' }), vysledek(35, 'Její máma učí na tvé škole matematiku.', { osoba: -5, stesti: -7, navyk: 'vykuk' })),
+      volba('Mlčet a jíst', vysledek(1, 'Táta to vzal jako charakter. Ukázal ti dílnu, a to dělá jen vyvoleným.', { osoba: 7, stesti: 4, navyk: 'tvrdak' })),
+    ],
+  },
+  {
+    id: 'o-sl-ukol', osoba: ['partner'], min: 11, max: 17, title: 'Láska a zlomky', text: '{osoba} by [potřeboval|potřebovala] opsat úkol z matiky. Dívá se na tebe tak, že bys {opsal|opsala} i slovník.',
+    choices: [
+      volba('Dát opsat', vysledek(1, 'Dostali jste oba trojku a oba stejnou poznámku. Máte ji v památníčku.', { osoba: 8, prospech: -4, stesti: 5 })),
+      volba('Naučit zlomky na pizze', vysledek(1, 'Tři osminy pizzy pochopil[|a] hned. Zbylých pět osmin jste snědli z radosti.', { osoba: 11, inteligence: 2, stesti: 6, navyk: 'pilny' })),
+      volba('Odmítnout, zásady jsou zásady', vysledek(1, 'Zásady jsi {ubránil|ubránila}. Večer jste si ale nepsali.', { osoba: -9, prospech: 3, navyk: 'pilny' })),
+    ],
+  },
+  {
+    id: 'o-sl-spolu', osoba: ['partner'], vek: 18, min: 18, max: 21, kdy: (g, p) => Boolean(p.skolni), title: 'Co teď s námi?', text: 'Škola končí. {osoba} drží přihlášku do jiného města a tvoji ruku. Pustit se dá jen jedno.',
+    choices: [
+      volba('Zůstaneme spolu, i přes vlaky', vysledek((g) => 30 + vztahPartner(g), 'Naučili jste se jízdní řád nazpaměť. Průvodčí vám drží místo u okna.', { osoba: 16, stesti: 10, penize: -6000 }), vysledek(25, 'Vlaky mívaly zpoždění a zprávy taky. Jednou už nikdo nenastoupil.', { odejde: true, stesti: -8 })),
+      volba('Pojďme bydlet spolu', vysledek(1, 'Krabice od banánů, jedna matrace a dva hrníčky. Bohatší už nikdy nebudete.', { osoba: 18, stesti: 13, penize: -9000 })),
+      volba('Rozejít se, dokud je to hezké', vysledek(1, 'Bylo to nejslušnější rozloučení v dějinách nádraží. Oba jste brečeli a oba se smáli.', { odejde: true, stesti: 2, inteligence: 2 })),
+    ],
+  },
+  {
+    id: 'o-sl-lavice', osoba: ['partner'], min: 30, max: 90, kdy: (g, p) => Boolean(p.skolni), title: 'Vyrytá lavice', text: 'Stará škola vyprodává nábytek. {osoba} [našel|našla] lavici, do které jste kdysi vyryli svoje jména.',
+    choices: [
+      volba('Koupit ji a dát do kuchyně', vysledek(1, 'Snídá se na ní trochu nakřivo. Nikdo na světě nemá lepší stůl.', { osoba: 16, stesti: 14, penize: -800 })),
+      volba('Nechat ji dalším', vysledek(1, 'Koupil ji mladý pár a pod vaše jména přidal svoje.', { osoba: 9, stesti: 8 })),
+      volba('Opravit pravopisnou chybu', vysledek(1, 'Po třiceti letech je tam správně „navždy“. {osoba} ti [dal|dala] jedničku.', { osoba: 12, stesti: 10, inteligence: 1 })),
+    ],
+  },
   {
     id: 'o-vnouce-hlidani', osoba: ['grandchild'], min: 45, max: 110, vek: 1, vekDo: 9, title: 'Hlídání', text: '{osoba} zůstává u tebe na víkend. Instrukce mají tři strany a začínají slovy „Hlavně žádný cukr“.',
     choices: [
@@ -2032,7 +2764,7 @@ const INICIATIVY = [
     ],
   },
   {
-    id: 'o-navrat', osoba: ['ex'], rys: 'verny', min: 19, max: 85, kdy: (g, p) => !getPartner(g) && p.relation > 0, title: 'Zpráva ve 2:14', text: '„Spíš?“ Píše {osoba}. Po takové době a se smajlíkem, který jste mívali jen vy dva.',
+    id: 'o-navrat', osoba: ['ex'], rys: 'verny', vek: 18, min: 19, max: 85, kdy: (g, p) => !getPartner(g) && p.relation > 0, title: 'Zpráva ve 2:14', text: '„Spíš?“ Píše {osoba}. Po takové době a se smajlíkem, který jste mívali jen vy dva.',
     choices: [
       volba('Zkusit to znovu', vysledek(1, 'Oba jste starší a oba víte, kdo nevynáší koš. Tentokrát to má šanci.', { znovuSpolu: true, stesti: 14 })),
       volba('Popřát dobrou noc', vysledek(1, 'Odpověď přišla hned: „Tobě taky.“ A bylo to vlastně hezké.', { osoba: 8, stesti: 4 })),
@@ -2159,7 +2891,7 @@ const LIDE_AKCE = {
   laskavost: { label: 'Požádat o laskavost', hint: 'Podle toho, co kdo umí', min: 18 },
   doporuceni: { label: 'Požádat o doporučení', hint: 'Letošní pohovory půjdou líp', min: 18 },
   pritel: { label: 'Vzít do party přátel', hint: 'Zůstane mezi tvými blízkými', min: 6 },
-  rande: { label: 'Pozvat na rande', hint: 'Buď láska, nebo trapné ticho', min: 18 },
+  rande: { label: 'Vyznat lásku', hint: 'Buď láska, nebo trapné ticho', min: 11 },
 };
 const LASKAVOSTI = {
   brigady: ['{jmeno} ti [sehnal|sehnala] lístky do kina i s popcornem.', { stesti: 8 }], sluzby: ['{jmeno} [zatáhl|zatáhla] za nitky a máš nový účes, kabát i jistotu.', { vzhled: 5, stesti: 4 }],
@@ -2168,6 +2900,10 @@ const LASKAVOSTI = {
   pece: ['{jmeno} tě [prohlédl|prohlédla] mimo pořadí a [poslal|poslala] spát.', { zdravi: 9 }], kultura: ['{jmeno} ti [půjčil|půjčila] knihu, která ti něco přeskládala v hlavě.', { inteligence: 3, stesti: 4 }],
   technika: ['{jmeno} ti [opravil|opravila] počítač. Stačilo ho zapnout, ale [vysvětlil|vysvětlila] to krásně.', { inteligence: 2, penize: 7000 }], finance: ['{jmeno} [našel|našla] v tvých papírech přeplatek starý šest let.', { penize: 32000 }],
   priroda: ['{jmeno} ti [ukázal|ukázala] hřiby, o kterých mluví jen v noci a šeptem.', { zdravi: 4, stesti: 9 }],
+  prumysl: ['{jmeno} ti [přivezl|přivezla] jeřábem gauč rovnou na balkon. Sousedé tleskali.', { domStav: 14, stesti: 7 }],
+  veda: ['{jmeno} ti [ukázal|ukázala] dalekohledem Saturn. Kávu jste pili ze zkumavek.', { inteligence: 4, stesti: 6 }],
+  media: ['{jmeno} tě [dostal|dostala] do večerního vysílání. Na čtyři vteřiny, ale mával{|a} jsi krásně.', { popularita: 5, stesti: 7 }],
+  kuriozity: ['{jmeno} tě [vzal|vzala] do práce. Nesmíš o tom mluvit, ale lama tě má ráda.', { stesti: 12 }],
 };
 
 /* --- Události s konkrétním člověkem --- druh = kdo to může být, vraci = staré dobro (1) nebo stará křivda (-1) */
@@ -2587,7 +3323,356 @@ const STAVBA_UDALOSTI = [
   },
 ];
 
+/* =====================================================================================
+   DĚTSTVÍ, POVAHA HRÁČE, KROUŽKY A VÝCHOVA DĚTÍ (data)
+   ===================================================================================== */
+
+/* --- Povaha hráče --- skládá se z drobných rozhodnutí do osmnácti, potom zůstane napořád */
+const POVAHY_HRACE = {
+  vykuk: { m: 'Filuta', f: 'Filuta', popis: 'Pravdu používáš jako koření. Po špetkách.', vliv: 'Víc hlasů ve volbách a větší naděje u soudu' },
+  pilny: { m: 'Svědomitý puntičkář', f: 'Svědomitá puntičkářka', popis: 'Máš seznam věcí na dnešek i seznam těch seznamů.', vliv: 'Lepší pohovory a rychlejší povýšení' },
+  rebel: { m: 'Rebel', f: 'Rebelka', popis: 'Pravidla čteš hlavně proto, abys věděl{|a}, co porušuješ.', vliv: 'Sláva roste rychleji' },
+  dobrak: { m: 'Dobrák', f: 'Dobračka', popis: 'Půjčíš i deštník, pod kterým stojíš.', vliv: 'Vztahy drží pevněji' },
+  snilek: { m: 'Snílek', f: 'Zasněná duše', popis: 'Tělem u stolu, hlavou na Měsíci. Tam je líp.', vliv: 'Štěstí se drží výš' },
+  tvrdak: { m: 'Drsňák', f: 'Drsňačka', popis: 'Bolest je jen informace a rýma taky.', vliv: 'Zdraví slábne pomaleji' },
+};
+
+/* --- Kroužky --- nejvýš dva za rok, po třech letech přijde odměna */
+const KROUZKU_ZA_ROK = 2;
+const KROUZKY = {
+  fotbal: { label: 'Fotbal', hint: 'Zdraví a odřená kolena', fx: { zdravi: 3, stesti: 2 }, texty: ['Fotbal: na hřišti devět dětí, na lavičce osm trenérů z řad rodičů.', 'Fotbal: první gól! Do správné brány! Trenér plakal a táta taky.'], mistr: ['Tři roky fotbalu. Z přípravky je sehraný tým a z tebe {kapitán|kapitánka}.', { zdravi: 6, stesti: 6, flag: 'fotbal', navyk: 'tvrdak' }] },
+  hudebka: { label: 'Housle', hint: 'Trpělivost, hlavně sousedů', fx: { inteligence: 2, vzhled: 1 }, texty: ['Housle: první rok to zní jako kočka v okapu. Učitelka přikyvuje a má v uších vatu.', 'Housle: Vaněk přišel zaklepat. Prý jestli by to nešlo hrát rychleji.'], mistr: ['Tři roky houslí. Na besídce poprvé nikdo neutekl a babička si utřela oči.', { inteligence: 5, stesti: 5, flag: 'housle', navyk: 'pilny' }] },
+  dramatak: { label: 'Dramaťák', hint: 'Sebejistota a kostým stromu', fx: { stesti: 3, vzhled: 2 }, texty: ['Dramaťák: hraješ třetí houbu zleva. S vlastní životní motivací.', 'Dramaťák: Hamlet ve dvanácti minutách. Přežili všichni, diváci těsně.'], mistr: ['Tři roky dramaťáku. Umíš plakat na povel a na rodičáku se to začalo hodit.', { vzhled: 5, stesti: 6, zazil: 'herec', navyk: 'vykuk' }] },
+  robotika: { label: 'Robotika', hint: 'Hlava a spálené prsty od páječky', fx: { inteligence: 3 }, texty: ['Robotika: robot jezdí! Zatím jen do zdi, zato vytrvale.', 'Robotika: pes doma utíká před něčím, co má kolečka a tvoje jméno.'], mistr: ['Tři roky robotiky. Tvůj robot vyhrál krajské kolo a pak odjel ze sálu. Hledá se.', { inteligence: 8, stesti: 4, navyk: 'pilny' }] },
+  vytvarka: { label: 'Výtvarka', hint: 'Radost a barvy na stropě', fx: { stesti: 4 }, texty: ['Výtvarka: koně kreslíš zásadně zezadu. Zepředu je to prý na delší dobu.', 'Výtvarka: hrníček z keramiky stojí nakřivo a máma z něj odmítá přestat pít.'], mistr: ['Tři roky výtvarky. Obraz visí ve vestibulu školy a jedna porota v něm vidí osamění. Je to kráva.', { stesti: 8, inteligence: 2, navyk: 'snilek' }] },
+  skaut: { label: 'Skaut', hint: 'Uzly, stezky a kamarádi', fx: { zdravi: 2, kamarad: 3 }, texty: ['Skaut: umíš devět uzlů. Rozvázat umíš dva.', 'Skaut: noční hlídka v lese. Nepřítel byl ježek a vyhrál.'], mistr: ['Tři roky skautu. Rozděláš oheň v dešti a jednou denně automaticky uděláš dobrý skutek.', { zdravi: 4, stesti: 5, flag: 'skaut', navyk: 'dobrak' }] },
+};
+
+/* --- Výchova dětí --- styl jde kdykoli změnit, rozhoduje součet let do osmnácti */
+const VYCHOVA = {
+  prisna: { label: 'Přísně', popis: 'Úkoly, řád, večerka v osm. Chytřejší hlava, chladnější vztah.', inteligence: [0, 2], vztah: [-3, 0], po: 'přísně, s rozvrhem na lednici', povaha: 'pilny' },
+  laskava: { label: 'Laskavě', popis: 'Objetí před vysvědčením i po něm. Pevný vztah, měkčí lokty.', inteligence: [0, 1], vztah: [1, 3], po: 'laskavě a s kakaem v posteli', povaha: 'dobrak' },
+  volna: { label: 'Volně', popis: 'Ať si na to přijde. Může z toho být umění i modřina.', inteligence: [-1, 1], vztah: [0, 2], po: 'volně, hlavně aby bylo do večera doma', povaha: 'snilek' },
+};
+const BEZ_VYCHOVY = { inteligence: [-1, 0], vztah: [-3, -1], po: 'tak nějak samospádem', povaha: 'vykuk' };
+const DITE_OSOBNOSTI = {
+  vzorny: { m: 'vzorný syn', f: 'vzorná dcera', popis: 'Volá každou neděli v 17:00. Přesně.', studium: 0.97 },
+  vzbourenec: { m: 'vzbouřenec', f: 'vzbouřenka', popis: 'Celé dětství na povel, celá dospělost natruc.', studium: 0.2 },
+  srdcar: { m: 'srdcař', f: 'srdcařka', popis: 'Přiveze polévku dřív, než kýchneš.', studium: 0.75 },
+  mamanek: { m: 'mamánek', f: 'mazánek', popis: 'Doma je nejlíp. Hlavně v lednici.', studium: 0.6 },
+  umelec: { m: 'umělec', f: 'umělkyně', popis: 'Maluje, hraje, píše. Nájem zatím řeší múza.', studium: 0.5 },
+  dobrodruh: { m: 'dobrodruh', f: 'dobrodružka', popis: 'Pohledy chodí z míst, kde nejede pošta.', studium: 0.45 },
+  samorost: { m: 'samorost', f: 'samorost', popis: 'Na všechno si přijde bez pomoci. Musí.', studium: 0.7 },
+  rostak: { m: 'rošťák', f: 'rošťačka', popis: 'Zná ve městě každého. Hlavně z podchodu.', studium: 0.2 },
+};
+
+const RANDE_SKOLA = ['{jmeno} a ty jste byli v kině. Film neviděl nikdo, oba jste hlídali, čí ruka leží blíž.', '{jmeno} ti [koupil|koupila] zmrzlinu a [snědl|snědla] ti ji. Prý z lásky.', '{jmeno} a ty jste obešli rybník čtyřikrát. Pokaždé jste řekli, že už půjdete domů.', '{jmeno} ti [půjčil|půjčila] jedno sluchátko. Písnička měla tři minuty a trvala celé odpoledne.'];
+
+/* =====================================================================================
+   KLINIKA, PLASTIKA A ADOPCE (data)
+   ===================================================================================== */
+
+/* --- Kde se léčit --- soukromá klinika stojí víc, ale častěji pomůže */
+const LECBA = {
+  verejna: { label: 'Nemocnice', popis: 'Hradí se jen nadstandard. Oběd v jedenáct, večeře taky.', bonus: 0, nasobek: 1, prirazka: 0 },
+  soukroma: { label: 'Soukromá klinika', popis: 'Vyšší šance na uzdravení, čaj v porcelánu a účet na dvě stránky.', bonus: 18, nasobek: 3, prirazka: 14000 },
+};
+
+/* --- Plastická chirurgie --- riziko = kolik procent zákroků se nepovede */
+const PLASTICKE_KLINIKY = {
+  garaz: { label: 'Krása v garáži', popis: 'Levně, rychle a mezi sekačkou a lyžemi.', cena: 0.45, riziko: 34, kouzlo: 0.8 },
+  promena: { label: 'Klinika Proměna', popis: 'Poctivá práce, okurková voda v čekárně.', cena: 1, riziko: 13, kouzlo: 1 },
+  ustav: { label: 'Švýcarský ústav', popis: 'Hodinky na zdi jdou přesně a ruce chirurga taky.', cena: 2.6, riziko: 3, kouzlo: 1.25 },
+};
+const LIMIT_PLASTIK = 5;
+const PLASTIKY = {
+  nos: { label: 'Nový nos', hint: 'Změní tvar nosu', cena: 78000, vzhled: 11, zdravi: 2, zmena: (l) => ({ nos: (podoba(l).nos + 1) % 3 }), dobre: 'Nos sedí uprostřed a kouká dopředu. Víc se od nosu čekat nedá.', spatne: 'Nos kouká doleva. Od té doby tam častěji chodíš.' },
+  vicka: { label: 'Oční víčka', hint: 'Změní tvar očí', cena: 42000, vzhled: 8, zdravi: 1, zmena: (l) => ({ oci: (podoba(l).oci + 1) % 3 }), dobre: 'Vypadáš, jako bys {spal|spala} osm hodin. Poprvé od školky.', spatne: 'Oči teď zavíráš na etapy.' },
+  kontury: { label: 'Kontury obličeje', hint: 'Změní tvar tváře', cena: 135000, vzhled: 13, zdravi: 3, zmena: (l) => ({ tvar: (podoba(l).tvar + 1) % 4 }), dobre: 'Lícní kosti jako z katalogu. Na občance vypadáš jako vlastní příbuzný.', spatne: 'Úsměv se dostaví vždycky, jen s mírným zpožděním.' },
+  vlasy: { label: 'Transplantace vlasů', hint: 'Jiný a hustší účes', cena: 96000, vzhled: 9, zdravi: 1, zmena: (l) => ({ ucesNovy: (podoba(l).ucesNovy + 1) % 6 }), dobre: 'Vlasy rostou všude, kde mají. Holič plakal dojetím.', spatne: 'Rostou. Jen každý jiným směrem.' },
+  pihy: { label: 'Laser na pleť', hint: 'Pihy zmizí, nebo přibydou', cena: 18000, vzhled: 5, zdravi: 0, zmena: (l) => ({ pihy: !podoba(l).pihy }), dobre: 'Pleť jako po filtru. Jen bez telefonu.', spatne: 'Týden jsi {svítil|svítila}. Doslova. Sousedi ušetřili za lampu.' },
+  botox: { label: 'Botox', hint: 'Obličej o šest let mladší', min: 30, cena: 24000, vzhled: 6, zdravi: 0, opak: true, zmena: (l) => ({ omlazeni: Math.min(24, (l.omlazeni || 0) + 6) }), dobre: 'Čelo hladké jako led. Nikdo už nepozná, co si myslíš. Ani ty.', spatne: 'Obočí máš trvale překvapené. Úřady jsou k tobě milejší.' },
+  lifting: { label: 'Lifting', hint: 'Obličej o dvanáct let mladší', min: 45, cena: 165000, vzhled: 14, zdravi: 4, opak: true, zmena: (l) => ({ omlazeni: Math.min(24, (l.omlazeni || 0) + 12) }), dobre: 'V tramvaji tě přestali pouštět sednout. Je to vítězství i problém.', spatne: 'Pupík máš teď pod bradou. Vypadá jako ďolík, tak to nikomu neříkej.' },
+  liposukce: { label: 'Liposukce', hint: 'Postava, ne obličej', cena: 88000, vzhled: 10, zdravi: 3, opak: true, zmena: () => ({}), dobre: 'Kalhoty z maturity zapneš na první pokus. Prosíš jen o klid při sezení.', spatne: 'Zmizelo to. Bohužel jen z jedné strany.' },
+  zuby: { label: 'Fazety na zuby', hint: 'Úsměv, který osvítí chodbu', cena: 120000, vzhled: 9, zdravi: 0, zmena: () => ({}), dobre: 'Úsměv svítí i potmě. Řízek jíš opatrně a s úctou.', spatne: 'Při písmenu S ti jeden zub odletěl do polévky ministra.' },
+};
+
+/* --- Adopce --- */
+const ADOPCE_CENA = 12000;
+const PRIBEHY_DETI = [
+  'Mluví málo, zato k holubům. Na polštáři má schovaný bonbon pro toho, kdo přijde.', 'Staví věže ze všeho, i z knedlíků. Zbourat je smí jen vlastní rukou.', 'Umí nazpaměť jízdní řády a chce vědět, kam jezdí poslední vlak.',
+  'Směje se tak nakažlivě, že teta u večeře vyprskla polévku. Dvakrát.', 'Kreslí domy. Na každém jsou všechna okna rozsvícená.', 'Spí s plyšovým krokodýlem, který prý hlídá, aby se nic nestalo.', 'Ptá se na všechno. Od rána. Proč? Právě proto.',
+  'Boty si zouvá dokonale rovně a čeká, jestli si toho někdo všimne.', 'Rozebralo by hodiny a složilo z nich něco, co jezdí.', 'Zpívá si pod stolem. Když se někdo skloní, dělá, že to byl stůl.',
+];
+
+/* Události, které se samy nelosují, spouští je klinika nebo adopce */
+const SPECIALNI_UDALOSTI = [
+  {
+    id: 'adopce-navsteva', title: 'Návštěva z úřadu', text: 'Sociální pracovnice si sundala boty, sedla si na gauč a vytáhla formulář. Pod gaučem něco křuplo. Nikdo z vás se nepodíval.',
+    choices: [
+      volba('Říct pravdu i s těmi vadami', vysledek(1, 'Přiznal{|a} jsi vaření z krabičky i strach, že to nezvládneš. „Tak to jste první za měsíc,“ usmála se a něco si zapsala.', { adopcePlus: 24, stesti: 4 })),
+      volba('Předvést dokonalou domácnost', vysledek((g) => 40 + g.stats.inteligence / 4, 'Bábovka, květiny, naleštěný kohoutek. Krabici s nepořádkem ve vaně nenašla.', { adopcePlus: 18 }), vysledek(40, 'Otevřela skříň. Z ní vypadlo všechno, co do ní ráno padlo.', { adopcePlus: 5, stesti: -5 })),
+      volba('Ukázat pokojíček, který už čeká', vysledek(1, 'Na stropě svítí nalepené hvězdy. Stála tam chvíli potichu a pak se zeptala, kde se dají koupit.', { adopcePlus: 26, penize: -9000, stesti: 6 })),
+      volba('Pozvat na pomoc souseda Vaňka', vysledek(1, 'Vaněk odpřísáhl, že jsi {slušný|slušná}. Pak hodinu mluvil o výtahu. Podepsala hlavně proto, aby mohla jít.', { adopcePlus: 14, stesti: 3 })),
+    ],
+  },
+  {
+    id: 'adopce-kurz', title: 'Kurz pro budoucí rodiče', text: 'Osm dospělých sedí v kruhu na dětských židličkách. Lektorka se ptá: „Dítě půl hodiny brečí a neřekne proč. Co uděláte?“',
+    choices: [
+      volba('Sednu si vedle a počkám', vysledek(1, 'Lektorka odložila papíry. „Tohle se naučit nedá,“ řekla. A dala ti razítko.', { adopcePlus: 26, inteligence: 1 })),
+      volba('Nabídnu kakao', vysledek(1, 'Tři lidi v kruhu si řekli o recept. Kakao je v tomhle oboru uznávaná metoda.', { adopcePlus: 20, stesti: 3 })),
+      volba('Zeptám se internetu', vysledek(1, 'Internet radil restart. Lektorka si povzdechla, ale úsměv měla upřímný.', { adopcePlus: 8 })),
+      volba('Budu brečet taky', vysledek(1, 'Zasmál se celý kruh a jedna paní se opravdu rozplakala. Prý úlevou.', { adopcePlus: 17, stesti: 5 })),
+    ],
+  },
+  {
+    id: 'adopce-vecer', osoba: ['child'], title: 'První večer doma', text: '{osoba} stojí v předsíni, v ruce batoh a bundu má pořád zapnutou. „A zítra tu budu taky?“',
+    choices: [
+      volba('Zítra. A pozítří. A napořád.', vysledek(1, 'Zip u bundy povolil o deset centimetrů. Do rána ji [sundal|sundala] celou.', { dite: 16, stesti: 14 })),
+      volba('Podat bačkory s medvědem', vysledek(1, 'Byly o číslo větší. „Do těch dorostu,“ [řekl|řekla] {osoba} a tím bylo rozhodnuto.', { dite: 14, stesti: 12 })),
+      volba('Nechat [ho|ji] vybrat večeři', vysledek(1, 'Palačinky s kečupem. Snědl{|a} jsi tři a tvrdil{|a}, že je to nejlepší jídlo na světě.', { dite: 15, stesti: 10, zdravi: -1 })),
+    ],
+  },
+];
+
 const EVENTS = [
+  /* ---------- Klinika a adopce ---------- */
+  {
+    id: 'kl-zamena', obor: true, min: 28, max: 95, cond: (g) => g.nemoci.length > 0 || g.age > 50, title: 'Cizí chorobopis', text: 'Primář ti gratuluje k dvojčatům. Podle jména na deskách jsi paní Hromádková a podle data narození ti je sto čtyři.',
+    choices: [
+      volba('Upozornit na omyl', vysledek(1, 'Desky vyměnili, omluvili se a paní Hromádková konečně dostala svůj čaj.', { zdravi: 2, stesti: 3 })),
+      volba('Zeptat se, jestli budou zdravá', vysledek(1, 'Celé oddělení se smálo do vizity. Dostal{|a} jsi pokoj s výhledem a dvě malé čepičky.', { stesti: 11 })),
+      volba('Nechat si vypsat příspěvek na kočárek', vysledek(1, 'Úřad si toho všiml za půl roku. Do té doby jsi {vozil|vozila} nákup ve velkém stylu.', { penize: 6000, stesti: 5, povest: -1 })),
+    ],
+  },
+  {
+    id: 'kl-spolubydlici', obor: true, min: 30, max: 95, cond: (g) => g.age > 45 || g.nemoci.length > 0, title: 'Noc na oddělení', text: 'Zůstáváš jednu noc na pozorování. Na vedlejší posteli leží pán, který chrápe, žvýká a zároveň vypráví o vojně.',
+    choices: [
+      volba('Poslouchat', vysledek(1, 'Ráno ti dal deset receptů na utopence a adresu na chalupě. Uzdravil{|a} ses hlavně zvědavostí.', { stesti: 7, zdravi: 1 })),
+      volba('Poprosit o špunty', vysledek(1, 'Sestra podala vatu. Pánovi ji dala do pusy. Omylem, prý.', { zdravi: 4, stesti: 5 })),
+      volba('Začít vyprávět taky', vysledek(1, 'Ve tři ráno přišla celá chodba. Ve čtyři se hrál mariáš o kompot.', { stesti: 12, zdravi: -2 })),
+    ],
+  },
+  {
+    id: 'kl-zrcadlo', obor: true, min: 20, max: 90, cond: (g) => g.plastiky.length > 0, title: 'Sraz se zrcadlem', text: 'Potkal{|a} jsi kamaráda ze školy. Prošel kolem, vrátil se, prošel ještě jednou. „Promiňte, vy jste někoho známého…“',
+    choices: [
+      volba('To jsem já!', vysledek(1, 'Zíral minutu. Pak řekl: „Ten smích máš naštěstí pořád stejně hrozný.“ Šli jste na pivo.', { stesti: 8, penize: -300 })),
+      volba('Vydávat se za vlastní sestřenici', vysledek(1, 'Hodinu ti vyprávěl, jaký jsi {byl|byla} poklad. Dojalo tě to a pak jsi {musel|musela} rychle na tramvaj.', { stesti: 11 })),
+      volba('Tvrdit, že je to spánkem', vysledek(1, 'Zapsal si značku matrace. Koupil dvě.', { stesti: 5 })),
+    ],
+  },
+  {
+    id: 'kl-reklamace', obor: true, min: 19, max: 95, cond: (g) => g.plastiky.some((z) => !z.ok && !z.vyrizeno), title: 'Reklamační oddělení krásy', text: 'V ruce držíš fotku před a po. Paní na přepážce se podívala na obě a zeptala se, která je která.',
+    choices: [
+      volba('Chtít opravu zdarma', vysledek(3, 'Opravili to a přidali ručník s logem. Zrcadlo dostalo milost.', { opravaPlastiky: true, vzhled: 9, stesti: 8 }), vysledek(1, 'Oprava se povedla napůl. Teď je to aspoň souměrné.', { opravaPlastiky: true, vzhled: 4, stesti: 1 })),
+      volba('Chtít peníze zpátky', vysledek(1, 'Vrátili polovinu a prosbu, ať o tom nikde nemluvíš. Ústy to zatím stejně moc nejde.', { opravaPlastiky: true, penize: 40000 })),
+      volba('Prohlásit to za svůj styl', vysledek(1, 'Za měsíc ho měly na sídlišti další tři lidi. Schválně.', { opravaPlastiky: true, stesti: 12, vzhled: 2 })),
+    ],
+  },
+  {
+    id: 'kl-zavislak', obor: true, min: 25, max: 90, cond: (g) => g.plastiky.length >= LIMIT_PLASTIK, title: 'Věrnostní karta', text: 'Chirurg ti podal kartičku: šestý zákrok zdarma. Doma tě pes nejdřív očichal a pak si šel pro jistotu zavolat.',
+    choices: [
+      volba('Kartičku roztrhat', vysledek(1, 'V zrcadle je někdo, koho znáš čím dál míň. Dneska ses na něj ale {usmál|usmála}.', { stesti: 11, vzhled: -2 })),
+      volba('Využít ji', vysledek(1, 'Výraz: žádný. Pokožka: napjatá jako buben. Na narozeniny jsi {sfoukl|sfoukla} svíčky ušima.', { vzhled: -9, stesti: 3, zdravi: -3 })),
+      volba('Dát ji Vaňkovi', vysledek(1, 'Vaněk si nechal udělat dolík v bradě. Má v něm teď poznámky k domovnímu řádu.', { stesti: 13 })),
+    ],
+  },
+  {
+    id: 'ad-koreny', obor: true, min: 28, max: 100, dite: (p) => Boolean(p.adoptovane) && p.age >= 14 && p.age <= 40, title: 'Odkud jsem', text: '{osoba} drží obálku z archivu. „Chci vědět, odkud jsem. Ale chci, abys {šel|šla} se mnou.“',
+    choices: [
+      volba('Jet spolu', vysledek(1, 'Malé město, žlutý dům, na zvonku jiné jméno. Cestou zpátky {osoba} [usnul|usnula] v autě: „Domů?“ „Domů.“', { dite: 18, stesti: 10, penize: -1500 })),
+      volba('Nechat rozhodnutí na [něm|ní]', vysledek(1, 'Obálka zůstala měsíc na lednici. Pak ji [otevřel|otevřela] a řekl[|a], že mámu a tátu už má.', { dite: 14, stesti: 9 })),
+      volba('Přiznat, že se toho bojíš', vysledek(1, '„Já taky,“ [řekl|řekla] {osoba}. Strach na půl je menší než polovina.', { dite: 17, stesti: 7 })),
+    ],
+  },
+  {
+    id: 'ad-strom', obor: true, min: 27, max: 80, dite: (p) => Boolean(p.adoptovane) && p.age >= 6 && p.age <= 12, title: 'Rodokmen do školy', text: '{osoba} má za úkol nakreslit rodinný strom. Dívá se na prázdný papír a okusuje pastelku.',
+    choices: [
+      volba('Nakreslit les', vysledek(1, 'Dva stromy, spojené větve a houpačka mezi nimi. Učitelka to dala na nástěnku a letos ji nesundala.', { dite: 16, stesti: 10 })),
+      volba('Nakreslit všechny, kdo [ho|ji] mají rádi', vysledek(1, 'Došly papíry. Na posledním je pes, prodavačka z cukrárny a pan Vaněk.', { dite: 14, stesti: 11 })),
+      volba('Zavolat učitelce', vysledek(1, 'Učitelka zadání změnila pro celou třídu. Ukázalo se, že ulevilo sedmi dětem.', { dite: 11, stesti: 6, povest: 1 })),
+    ],
+  },
+  /* ---------- Dětství: drobnosti, ze kterých se skládá povaha ---------- */
+  {
+    id: 'dt-okno', obor: true, min: 6, max: 12, title: 'Kdo rozbil okno?', text: 'Ve sklepním okně je díra přesně velikosti tvého míče. Míč leží uvnitř a je podepsaný.',
+    choices: [
+      volba('Přiznat se', vysledek(1, 'Sklenář stál dvě stovky, přiznání nic. Táta řekl, že to je poprvé, co mu v téhle rodině někdo řekl pravdu.', { otec: 8, stesti: 3, navyk: 'dobrak' })),
+      volba('Svalit to na vítr', vysledek((g) => 40 + g.stats.inteligence / 3, '„Silný vítr,“ přikývl táta. Zítra prý zkontroluje předpověď zpětně.', { stesti: 5, navyk: 'vykuk' }), vysledek(35, 'Vítr neumí psát tvoje jméno na míč.', { otec: -8, stesti: -5, navyk: 'vykuk' })),
+      volba('Vydělat si na nové', vysledek(1, 'Měsíc jsi {sbíral|sbírala} lahve. Okno je nové, sklenář ti nabídl místo.', { otec: 10, zdravi: 2, inteligence: 1, navyk: 'pilny' })),
+    ],
+  },
+  {
+    id: 'dt-poznamka', obor: true, min: 7, max: 14, title: 'Poznámka v žákovské', text: 'Červenou propiskou: „Při hodině prodává spolužákům cizí svačiny.“ A pod tím prázdná kolonka na podpis rodičů.',
+    choices: [
+      volba('Podepsat to za mámu', vysledek((g) => 30 + g.stats.inteligence / 2, 'Podpis byl lepší než originál. Máma ho dodnes používá jako vzor.', { stesti: 8, navyk: 'vykuk' }), vysledek(40, 'Napsal{|a} jsi „Máma“. Učitelka to zarámovala.', { stesti: -7, matka: -8, prospech: -3, navyk: 'vykuk' })),
+      volba('Ukázat ji doma', vysledek(1, 'Máma se zeptala na cenu a řekla, že bys měl{|a} mít větší marži. Pak přišel trest.', { matka: 5, penize: 60, navyk: 'pilny' })),
+      volba('Požádat o odvolání k řediteli', vysledek(1, 'Ředitel tě vyslechl a koupil si rohlík se salámem. Poznámka platí, obchod taky.', { stesti: 9, penize: 40, navyk: 'rebel' })),
+    ],
+  },
+  {
+    id: 'dt-rodicak', obor: true, min: 7, max: 15, title: 'Třídní schůzky', text: 'Dnes v pět. Rodiče si berou kabáty a ty víš o třech věcech, o kterých oni ještě nevědí.',
+    choices: [
+      volba('Říct jim to dřív než třídní', vysledek(1, 'Dvě ze tří věcí je rozesmály. Ta třetí stála týden bez mobilu, ale mohlo to být do Vánoc.', { matka: 6, otec: 6, stesti: -2, navyk: 'dobrak' })),
+      volba('Schovat jim klíče od auta', vysledek(1, 'Šli pěšky. Po cestě potkali třídní a měli to rychleji a na čerstvém vzduchu.', { matka: -7, otec: -5, stesti: -3, navyk: 'vykuk' })),
+      volba('Uklidit celý byt', vysledek(1, 'Vrátili se zachmuření, otevřeli dveře a zapomněli, co chtěli říct. Vydrželo to do rána.', { matka: 9, stesti: 5, navyk: 'pilny' })),
+      volba('Jít s nimi a mluvit první', vysledek(1, 'Čtyřicet minut jsi {vysvětloval|vysvětlovala} své vize školství. Třídní si dělala poznámky.', { stesti: 7, inteligence: 2, prospech: 3, navyk: 'rebel' })),
+    ],
+  },
+  {
+    id: 'dt-penezenka', obor: true, min: 8, max: 15, title: 'Peněženka na lavičce', text: 'Tlustá, kožená a bez majitele. Uvnitř osm set korun, fotka jezevčíka a průkazka do klubu chovatelů.',
+    choices: [
+      volba('Vrátit ji i s penězi', vysledek(1, 'Pán otevřel, jezevčík taky. Dostal{|a} jsi stovku a kalendář s jezevčíky na čtyři roky.', { penize: 100, stesti: 7, navyk: 'dobrak' })),
+      volba('Vrátit ji. Tu peněženku.', vysledek(1, 'Pán byl šťastný hlavně za tu fotku. Ten pohled jezevčíka tě ale pronásleduje.', { penize: 800, stesti: -5, navyk: 'vykuk' })),
+      volba('Přejít ji, jako by nebyla', vysledek(1, 'Celý večer přemýšlíš, jak se asi jmenuje ten jezevčík.', { stesti: -2, navyk: 'snilek' })),
+    ],
+  },
+  {
+    id: 'dt-garaz', obor: true, min: 8, max: 14, title: 'Skok z garáže', text: 'Dva metry, dole hromada listí a kolem celá ulice. Někdo řekl: „To nedáš.“ A tím to vlastně začalo.',
+    choices: [
+      volba('Skočit', vysledek(2, 'Listí bylo hluboké a sláva sladká. Tři dny jsi {byl|byla} největší osobnost sídliště.', { stesti: 11, zdravi: -1, navyk: 'tvrdak' }), vysledek(1, 'Pod listím byl obrubník. Sádru ti podepsalo i to děcko, co to řeklo.', { zdravi: -8, stesti: 4, navyk: 'tvrdak' })),
+      volba('Vyměřit výšku a odmítnout', vysledek(1, 'Přednesl{|a} jsi výpočet dopadové rychlosti. Nikdo neposlouchal, ale nikdo neskočil.', { inteligence: 3, navyk: 'pilny' })),
+      volba('Vyzvat toho, kdo to řekl', vysledek(1, 'Zbledl a vzpomněl si na oběd. Ulice pochopila, kdo tu má slovo.', { stesti: 8, navyk: 'rebel' })),
+    ],
+  },
+  {
+    id: 'dt-mrak', min: 5, max: 11, title: 'Mrak ve tvaru jezevce', text: 'Ležíš na louce místo toho, abys {byl|byla} na plavání. Nad tebou pluje jezevec, za ním pračka a za ní nikdo nepospíchá.',
+    choices: [
+      volba('Dívat se až do večera', vysledek(1, 'Viděl{|a} jsi celou bitvu mraků a zapomněl{|a} jsi, jak se jmenuješ. Našli tě podle lupení.', { stesti: 11, matka: -3, navyk: 'snilek' })),
+      volba('Doběhnout na plavání', vysledek(1, 'Uplaval{|a} jsi dva bazény. Jezevec na tebe za oknem počkal.', { zdravi: 4, stesti: 3, navyk: 'pilny' })),
+      volba('Nakreslit ho', vysledek(1, 'Obrázek visí na lednici. Rodiče v něm vidí tetu Květu a ty jim to necháš.', { stesti: 7, matka: 5, navyk: 'snilek' })),
+    ],
+  },
+  {
+    id: 'dt-novacek', obor: true, min: 7, max: 14, title: 'Nový ve třídě', text: 'Sedí u okna, nemluví a má na sobě svetr se sobem. V květnu. Nikdo si k němu nepřisedl.',
+    choices: [
+      volba('Přisednout si', vysledek(1, 'Umí zpaměti všechny vlajky světa a jeho máma peče makové záviny. Život je najednou bohatší.', { stesti: 7, kamaradNovy: true, navyk: 'dobrak' })),
+      volba('Půjčit si ten svetr', vysledek(1, 'Druhý den přišel ve svetru se sobem každý druhý. Móda se rodí na divných místech.', { stesti: 9, vzhled: 2, navyk: 'rebel' })),
+      volba('Počkat, co udělají ostatní', vysledek(1, 'Ostatní čekali na tebe. Seděl tam sám do června.', { stesti: -4, navyk: 'snilek' })),
+    ],
+  },
+  {
+    id: 'dt-darky', min: 5, max: 11, title: 'Skříň, do které se nesmí', text: 'Je čtrnáct dní do Vánoc a z ložnice slyšíš šustění. Skříň má klíč a ty víš, kde visí.',
+    choices: [
+      volba('Podívat se', vysledek(2, 'Pod stromečkem jsi {hrál|hrála} překvapení tak přesvědčivě, že teta navrhla konzervatoř.', { stesti: 4, inteligence: 2, navyk: 'vykuk' }), vysledek(1, 'Uvnitř byl vysavač. S mašlí. Prosíš osud, aby byl pro mámu.', { stesti: -3, navyk: 'vykuk' })),
+      volba('Vydržet', vysledek(1, 'Čtrnáct nocí beze spánku a pak ten jeden večer. Stál za to do poslední jehličky.', { stesti: 10, navyk: 'pilny' })),
+      volba('Dát tam vlastní dárek', vysledek(1, 'Rodiče našli mezi balíčky i ten svůj. Máma si musela jít sednout.', { matka: 9, otec: 9, stesti: 8, navyk: 'dobrak' })),
+    ],
+  },
+  {
+    id: 'dt-pomsta', obor: true, min: 9, max: 15, title: 'Křída v houbě', text: 'Dějepisář ti dal pětku za to, že jsi {měl|měla} pravdu. Na katedře leží jeho houba a celá třída se dívá na tebe.',
+    choices: [
+      volba('Napustit ji inkoustem', vysledek(1, 'Tabule byla modrá, dějepisář taky. Pětka zůstala, ale stala se z ní legenda.', { stesti: 12, prospech: -6, navyk: 'rebel' })),
+      volba('Přinést důkaz z encyklopedie', vysledek(1, 'Četl to dvakrát. Pětku přeškrtl a napsal vedle „Děkuji“. Tiskacím.', { prospech: 8, inteligence: 3, navyk: 'pilny' })),
+      volba('Nechat to být', vysledek(1, 'Pravdu máš pořád. Jen o ní ví míň lidí.', { stesti: -3, zdravi: 1, navyk: 'tvrdak' })),
+    ],
+  },
+  {
+    id: 'dt-fond', obor: true, min: 10, max: 15, title: 'Pokladník třídního fondu', text: 'Zvolili tě pokladníkem. V plechovce od sušenek je dva tisíce na výlet a klíč máš jen ty.',
+    choices: [
+      volba('Vést přesné účty', vysledek(1, 'Na konci roku sedělo všechno na korunu. Přebylo na zmrzlinu a na tvoje sebevědomí.', { stesti: 6, inteligence: 2, navyk: 'pilny' })),
+      volba('Peníze trochu zhodnotit', vysledek(2, 'Nakoupil{|a} jsi ve velkém bonbony a prodal{|a} po kusech. Výlet měl místo hradu dva hrady.', { stesti: 11, penize: 300, navyk: 'vykuk' }), vysledek(1, 'Bonbony roztály na topení. Výlet byl pěšky a kolem školy.', { stesti: -8, prospech: -2, navyk: 'vykuk' })),
+      volba('Zaplatit výlet i Pepovi, který nemá', vysledek(1, 'Nikdo se to nedozvěděl. Jen Pepa ti od té doby drží místo v autobuse.', { stesti: 9, kamarad: 6, navyk: 'dobrak' })),
+    ],
+  },
+  {
+    id: 'dt-nudle', min: 6, max: 12, title: 'Bitva v jídelně', text: 'Na zem dopadla první nudle. Kuchařka ztuhla. Celá jídelna drží lžíce a čeká, kdo udělá druhý krok.',
+    choices: [
+      volba('Vystřelit knedlík', vysledek(1, 'Trefil{|a} jsi zástupce. Bitva trvala šest minut a v kronice školy má vlastní stránku.', { stesti: 12, prospech: -4, navyk: 'rebel' })),
+      volba('Vylézt na židli a vyjednat mír', vysledek(1, 'Podmínky: dvojitý puding pro všechny. Kuchařka je přijala. Diplomat se zrodil.', { stesti: 9, inteligence: 2, navyk: 'vykuk' })),
+      volba('V klidu dojíst', vysledek(1, 'Kolem tebe létala večeře a ty jsi {míchal|míchala} polévku. Mír je stav mysli.', { zdravi: 2, stesti: 4, navyk: 'tvrdak' })),
+    ],
+  },
+  {
+    id: 'dt-tajemstvi', obor: true, min: 9, max: 16, title: 'Tajemství na jednu noc', text: '{kamarad} ti svěřil věc, o které nesmí vědět nikdo. Druhý den se tě zeptalo jedenáct lidí, co se děje.',
+    choices: [
+      volba('Mlčet jako hrob', vysledek(1, 'Nabízeli bonbony, výhrůžky i lístky na hokej. Nic. {kamarad} to ví.', { kamarad: 14, stesti: 4, navyk: 'dobrak' })),
+      volba('Prodat jim jinou verzi', vysledek(1, 'Celá škola teď věří, že {kamarad} chová doma tuleně. Pravda je v bezpečí.', { kamarad: 7, stesti: 9, navyk: 'vykuk' })),
+      volba('Říct to jen jednomu', vysledek(1, 'Ten jeden to řekl taky jen jednomu. Do oběda to věděla paní z bufetu.', { kamarad: -16, stesti: -7 })),
+    ],
+  },
+  /* ---------- Děti: jak jste si je vychovali ---------- */
+  {
+    id: 'di-lez', obor: true, min: 24, max: 80, opakovat: 9, dite: (p) => p.age >= 6 && p.age <= 11, title: 'Kdo snědl dort?', text: '{osoba} tvrdí, že dort snědl pes. Na bradě má šlehačku a psa možná ani nemáte.',
+    choices: [
+      volba('Ocenit fantazii, potrestat dort', vysledek(1, 'Příběh o psovi měl tři kapitoly. Trest měl jednu: umýt všechno nádobí.', { dite: 3, stesti: 5, diteInt: 2 })),
+      volba('Kázání o pravdě', vysledek(1, 'Přednáška trvala hodinu. {osoba} usnul[|a] a ty jsi {snědl|snědla} zbytek dortu.', { dite: -4, stesti: 2 })),
+      volba('Přiznat, že kousek chybí i kvůli tobě', vysledek(1, 'Seděli jste na zemi v kuchyni a dojedli ho lžícemi. Tohle si bude pamatovat.', { dite: 11, stesti: 8, zdravi: -1 })),
+    ],
+  },
+  {
+    id: 'di-olympiada', obor: true, min: 28, max: 80, opakovat: 10, dite: (p) => p.age >= 11 && p.age <= 16 && p.inteligence >= 55, title: 'Olympiáda', text: '{osoba} [postoupil|postoupila] do krajského kola matematické olympiády. Nespí, nejí a na zrcadle má napsané rovnice.',
+    choices: [
+      volba('Učit se spolu po nocích', vysledek(1, 'Druhé místo! Tys mezitím pochopil{|a} zlomky. Lepší pozdě.', { dite: 5, diteInt: 5, stesti: 8, inteligence: 2 })),
+      volba('Vzít [ho|ji] den předtím na pouť', vysledek(1, 'Osmé místo, vyhraný plyšák a červené tváře. Po letech si vzpomene jen na jednu z těch věcí.', { dite: 12, stesti: 11 })),
+      volba('Připomenout, že druhý je první prohraný', vysledek(1, 'Vyhrál[|a]. Diplom ti [podal|podala] beze slova a zavřel[|a] za sebou dveře.', { dite: -13, diteInt: 7, stesti: 2 })),
+    ],
+  },
+  {
+    id: 'di-parta', obor: true, min: 28, max: 80, opakovat: 9, dite: (p) => p.age >= 13 && p.age <= 17 && ((p.roky || {}).zadna > 4 || (p.roky || {}).volna > 4), title: 'Špatná parta', text: '{osoba} nosí domů kapuci, ticho a cizí skateboard. Z balkonu vidíš partu, která na lavičce vypadá jako výstava výmluv.',
+    choices: [
+      volba('Pozvat celou partu na guláš', vysledek(1, 'Snědli dva hrnce, poděkovali a jeden opravil kapající kohoutek. Hrozba má hlad jako každý jiný.', { dite: 13, stesti: 8, penize: -900 })),
+      volba('Zakázat jim vstup', vysledek(1, 'Přestali chodit před dům. {osoba} taky.', { dite: -14, stesti: -6 })),
+      volba('Nabídnout partě brigádu na zahradě', vysledek(1, 'Zryli to za odpoledne. Skateboard se vrátil majiteli a šéf party teď prodává pojištění.', { dite: 6, stesti: 6, penize: -1500 })),
+    ],
+  },
+  {
+    id: 'di-mobil', min: 28, max: 80, opakovat: 9, dite: (p) => p.age >= 10 && p.age <= 16, title: 'Zombie u večeře', text: '{osoba} jí knedlík, aniž by [zvedl|zvedla] oči od mobilu. Druhý knedlík je solnička.',
+    choices: [
+      volba('Vypnout wifi', vysledek(1, 'Za osm minut vyšel[|a] z pokoje a zeptal[|a] se, jak se jmenuješ. Hezky jste si popovídali.', { dite: 4, stesti: 6, diteInt: 2 })),
+      volba('Napsat zprávu: „Podej mi sůl“', vysledek(1, 'Přišel palec nahoru. A pak sůl. Od té doby si u večeře píšete a je to vlastně hovor.', { dite: 9, stesti: 7 })),
+      volba('Taky si vzít mobil', vysledek(1, 'Rodinná večeře měla nula slov a osmnáct obrázků koček. Dostal{|a} jsi srdíčko.', { dite: 6, stesti: 3, inteligence: -1 })),
+    ],
+  },
+  {
+    id: 'di-srdce', min: 30, max: 80, opakovat: 10, dite: (p) => p.age >= 13 && p.age <= 17, title: 'Zlomené srdce', text: '{osoba} leží na koberci a poslouchá jednu písničku dokola. Už čtvrtý den. Z pokoje voní smutek a chipsy.',
+    choices: [
+      volba('Lehnout si na koberec taky', vysledek(1, 'Po hodině se ozvalo: „Tys měl{|a} taky někdy zlomený srdce?“ Mluvili jste do rána.', { dite: 16, stesti: 7 })),
+      volba('Uvařit polévku a mlčet', vysledek(1, 'Polévka zmizela, talíř se vrátil a na něm lístek: „Dík.“', { dite: 9, stesti: 5 })),
+      volba('Říct, že těch bude', vysledek(1, 'Správná odpověď, špatný den. Dveře udělaly prásk.', { dite: -9, stesti: -3 })),
+    ],
+  },
+  {
+    id: 'di-kytara', obor: true, min: 45, max: 95, dite: (p) => p.age >= 27 && p.age <= 36 && ['vzbourenec', 'umelec'].includes(p.osobnost), title: 'Návrat s kytarou', text: 'Zvonek. Za dveřmi stojí {osoba}, kytara, igelitka a pes, který není představený. „Jen na pár dní.“',
+    choices: [
+      volba('Otevřít dveře i lednici', vysledek(1, 'Pár dní trvalo rok. O pokoji, kde vyrůstal[|a], je teď písnička. Hrají ji i v rádiu, v noci.', { dite: 22, stesti: 9, penize: -45000 })),
+      volba('Pomoct s nájmem jinde', vysledek(1, 'Našli jste garsonku nad hospodou. Akustika výborná, sousedé tolerantní a ty máš volný gauč.', { dite: 12, stesti: 6, penize: -90000 })),
+      volba('Připomenout, co jsi {říkal|říkala} před lety', vysledek(1, 'Měl{|a} jsi pravdu. Stojíš s ní na chodbě {sám|sama} a výtah jede dolů.', { dite: -20, stesti: -10 })),
+      volba('Vytáhnout ze skříně vlastní kytaru', vysledek(1, 'O tom, že hraješ taky, nikdo nevěděl. Rodinná kapela má tři akordy a jednoho psa.', { dite: 26, stesti: 15 })),
+    ],
+  },
+  {
+    id: 'di-mamanek', obor: true, min: 45, max: 95, dite: (p) => p.age >= 26 && p.age <= 40 && p.osobnost === 'mamanek', title: 'Dospělé dítě v pokojíčku', text: '{osoba} má plat, vousy na duši a pořád povlečení s raketami. Dnes se [zeptal|zeptala], co bude k večeři.',
+    choices: [
+      volba('Svíčková. Jako vždycky', vysledek(1, 'Přidal[|a] si dvakrát. Někde v dálce si povzdechla realitní kancelář.', { dite: 8, stesti: 4, penize: -12000 })),
+      volba('Podat klíče od garsonky', vysledek(1, 'První noc volal[|a] čtyřikrát. Druhou dvakrát. Třetí jsi {volal|volala} ty.', { dite: 6, stesti: 5, penize: -60000 })),
+      volba('Přestěhovat se tajně {sám|sama}', vysledek(1, 'Našel[|a] tě za tři dny podle vůně řízků.', { dite: -6, stesti: 7 })),
+    ],
+  },
+  {
+    id: 'di-rostak', obor: true, min: 38, max: 95, dite: (p) => p.age >= 19 && p.age <= 34 && p.osobnost === 'rostak', title: 'Telefonát z podniku', text: '„Dobrý den, máme tu vaše dítě a účet za rozbitý akvárium.“ {osoba} v pozadí tvrdí, že to začala ryba.',
+    choices: [
+      volba('Zaplatit a mlčet', vysledek(1, 'Domů jste jeli potichu. U závory {osoba} [řekl|řekla]: „Díky. A promiň i za to s tím kombajnem.“ Jaký kombajn?', { dite: 10, penize: -38000, stesti: -3 })),
+      volba('Ať si to odpracuje', vysledek(1, 'Tři měsíce [krmil|krmila] ryby. Teď tam dělá vedoucí a ryby [ho|ji] poslouchají.', { dite: 4, diteInt: 4, stesti: 7 })),
+      volba('Zavěsit', vysledek(1, 'Telefon zazvonil ještě dvakrát. Pak přestal a ticho bylo horší.', { dite: -18, stesti: -7 })),
+    ],
+  },
+  {
+    id: 'di-pohled', obor: true, min: 42, max: 95, dite: (p) => p.age >= 22 && p.age <= 45 && p.osobnost === 'dobrodruh', title: 'Pohled z konce světa', text: 'Přišel po třech měsících. Na obrázku lama, na zadní straně: „Mám se dobře. Neptej se na loď.“ Podpis: {osoba}.',
+    choices: [
+      volba('Sednout do letadla', vysledek(1, 'Našli jste se na tržišti mezi papriky a kozy. Loď sis {prohlédl|prohlédla}. Radši se neptej.', { dite: 20, stesti: 14, penize: -65000 })),
+      volba('Poslat balík s knedlíky', vysledek(1, 'Celnice ho otevřela a poslala poděkování. {osoba} dostal[|a] půlku a [plakal|plakala] štěstím.', { dite: 12, stesti: 7, penize: -2500 })),
+      volba('Zeptat se na tu loď', vysledek(1, 'Odpověď přišla obratem a měla čtrnáct stran. Pojišťovna by ji ráda viděla taky.', { dite: 7, stesti: 9 })),
+    ],
+  },
+  {
+    id: 'di-vdek', obor: true, min: 58, max: 105, dite: (p) => p.age >= 30 && ['vzorny', 'srdcar', 'samorost'].includes(p.osobnost), title: 'Obálka u snídaně', text: '{osoba} ti [položil|položila] na stůl obálku a [řekl|řekla]: „To jen tak. Za všechno.“ Uvnitř je letenka, klíč nebo pohlazení. Možná všechno.',
+    choices: [
+      volba('Otevřít ji hned', vysledek(1, 'Víkend v lázních a fotka, na které ti {osoba} spí na rameni. Bylo to rychlé dvacetiletí.', { dite: 10, stesti: 15, zdravi: 4 })),
+      volba('Vrátit ji, ať šetří', vysledek(1, 'Druhý den byla ve schránce. S poznámkou: „Tohle mám po tobě, tu tvrdohlavost.“', { dite: 7, stesti: 11, penize: 20000 })),
+      volba('Říct promiň za to, co nevyšlo', vysledek(1, 'Bylo toho méně, než sis {myslel|myslela}. Polovinu si {osoba} ani nepamatuje a tu druhou má [rád|ráda].', { dite: 18, stesti: 16 })),
+    ],
+  },
   /* ---------- Dětství a puberta ---------- */
   {
     id: 'dv-zub', min: 5, max: 8, title: 'Viklavý zub', text: 'Přední zub drží silou vůle. Táta nabízí nit a kliku od dveří.',
@@ -2655,7 +3740,7 @@ const EVENTS = [
     ],
   },
   {
-    id: 'dv-rande', obor: true, min: 12, max: 16, cond: (g) => Boolean(g.prvniLaska), title: 'První rande', text: 'Kino, dva lístky a jeden popcorn. {laska} sedí vedle tebe a oba se bojíte sáhnout do kelímku ve stejnou chvíli.',
+    id: 'dv-rande', obor: true, min: 12, max: 16, cond: (g) => Boolean(g.prvniLaska) && (!getPartner(g) || getPartner(g).firstName === g.prvniLaska.jmeno), title: 'První rande', text: 'Kino, dva lístky a jeden popcorn. {laska} sedí vedle tebe a oba se bojíte sáhnout do kelímku ve stejnou chvíli.',
     choices: [
       volba('Nabídnout popcorn', vysledek(1, '{laska} si «vzal|vzala» jednu kuličku a «řekl|řekla» děkuju. Film? Jaký film?', { stesti: 13, penize: -180 })),
       volba('Celou dobu vysvětlovat děj', vysledek(1, '{laska} ten film «viděl|viděla» třikrát. «Nechal|Nechala» tě mluvit a «usmíval|usmívala» se.', { stesti: 7, inteligence: 1, penize: -180 })),
@@ -2663,7 +3748,7 @@ const EVENTS = [
     ],
   },
   {
-    id: 'dv-rozchod', obor: true, min: 13, max: 17, cond: (g) => Boolean(g.prvniLaska), title: 'Konec velké lásky', text: '{laska} se bude stěhovat. Stojíte u autobusu a nikdo neví, co se v takové chvíli říká.',
+    id: 'dv-rozchod', obor: true, min: 13, max: 17, cond: (g) => Boolean(g.prvniLaska) && !getPartner(g), title: 'Konec velké lásky', text: '{laska} se bude stěhovat. Stojíte u autobusu a nikdo neví, co se v takové chvíli říká.',
     choices: [
       volba('Dát na památku propisku', vysledek(1, 'Byla to tvoje nejlepší propiska. {laska} s ní prý «psal|psala» ještě dva roky.', { stesti: -6, inteligence: 2 })),
       volba('Slíbit dopisy každý den', vysledek(1, 'Bylo jich osm. Devátý leží nedopsaný v šuplíku a začíná slovem „Víš“.', { stesti: -4 })),
@@ -2720,7 +3805,7 @@ const EVENTS = [
     ],
   },
   {
-    id: 'n-laska', navaz: 'laska', po: 16, min: 28, max: 85, cond: (g) => Boolean(g.prvniLaska), title: 'Papírek z penálu', text: 'Ve frontě na poště stojí někdo povědomý. {laska} si «přečetl|přečetla» tvoje jméno na obálce a «vytáhl|vytáhla» z peněženky složený papírek.',
+    id: 'n-laska', navaz: 'laska', po: 16, min: 28, max: 85, cond: (g) => Boolean(g.prvniLaska) && !g.people.some((p) => p.role === 'partner' && p.firstName === g.prvniLaska.jmeno), title: 'Papírek z penálu', text: 'Ve frontě na poště stojí někdo povědomý. {laska} si «přečetl|přečetla» tvoje jméno na obálce a «vytáhl|vytáhla» z peněženky složený papírek.',
     choices: [
       volba('Zakroužkovat MOŽNÁ', vysledek(1, 'Smáli jste se tak, že paní u přepážky zavřela okénko. Pak jste každý odešli za svým životem, o kus lehčí.', { stesti: 14 })),
       volba('Pozvat na kávu', vysledek(1, 'Tři hodiny, dvě kávy, jeden dort napůl. {laska} má dvě děti a pořád stejně zkoumá strop, když neví.', { stesti: 12, penize: -260 })),
@@ -5066,7 +6151,7 @@ const MILESTONES = [
   },
 ];
 
-const EVENT_INDEX = Object.fromEntries([...EVENTS, ...MILESTONES, ...INICIATIVY, ...LIDE_UDALOSTI.map((e) => ({ ...e, osoba: ['znamy'] })), ...NAJEM_UDALOSTI.map((e) => ({ ...e, misto: true })), ...STAVBA_UDALOSTI.map((e) => ({ ...e, misto: true }))].map((e) => [e.id, e]));
+const EVENT_INDEX = Object.fromEntries([...EVENTS, ...MILESTONES, ...INICIATIVY, ...LIDE_UDALOSTI.map((e) => ({ ...e, osoba: ['znamy'] })), ...NAJEM_UDALOSTI.map((e) => ({ ...e, misto: true })), ...STAVBA_UDALOSTI.map((e) => ({ ...e, misto: true })), ...SPECIALNI_UDALOSTI].map((e) => [e.id, e]));
 
 /* =====================================================================================
    2) HERNÍ LOGIKA (čisté funkce, bez Reactu)
@@ -5096,6 +6181,7 @@ const NOVA_POLE = () => ({
   znami: [], drby: [], okoli: { trida: null, pracoviste: null, adresa: null },
   stredni: [], kurzy: [], praxeVedle: {}, pasivni: [],
   chvile: [], chvileVidel: [], hlasNe: {}, hlasLoni: [],
+  nature: { body: {}, hlavni: null }, krouzky: {}, klinika: { kde: 'verejna', krev: 0, ockovan: null }, plastiky: [], adopce: null,
 });
 
 const rand = (min, max) => Math.floor(nahoda() * (max - min + 1)) + min;
@@ -5403,7 +6489,7 @@ function advanceSchool(g) {
 }
 
 function advancePeople(g) {
-  let next = { ...g, people: g.people.map((p) => (p.alive ? { ...p, age: p.age + 1, relation: clamp(p.relation + rand(-2, 1) + (p.rys && nahoda() < 0.5 ? RYSY[p.rys].vztah : 0)) } : p)) };
+  let next = { ...g, people: g.people.map((p) => (p.alive ? { ...p, age: p.age + 1, relation: clamp(p.relation + rand(maPovahu(g, 'dobrak') ? -1 : -2, 1) + (p.rys && nahoda() < 0.5 ? RYSY[p.rys].vztah : 0)) } : p)) };
   next.people.forEach((p) => {
     if (!p.alive || p.age < 62) return;
 
@@ -5418,7 +6504,8 @@ function advancePeople(g) {
 
 function advanceStats(g) {
   const s = { ...g.stats };
-  s.stesti = clamp(Math.round(s.stesti + (55 - s.stesti) * 0.14 + rand(-4, 3)));
+  s.stesti = clamp(Math.round(s.stesti + ((maPovahu(g, 'snilek') ? 62 : 55) - s.stesti) * 0.14 + rand(-4, 3)));
+  if (maPovahu(g, 'tvrdak') && nahoda() < 0.5) s.zdravi = clamp(s.zdravi + 1);
   if (g.age < 18) {
     s.zdravi = clamp(s.zdravi + rand(-3, 2) + (s.zdravi < 50 ? 2 : 0));
     s.inteligence = clamp(s.inteligence + rand(-2, 1));
@@ -5546,6 +6633,7 @@ function getEvent(id) {
   if (kind === 'pripad' && PRIPADY[key]) return caseEvent(key);
   if (kind === 'mise' && MISE[key]) return vojenskaMise(key);
   if (kind === 'kandidatura' && VOLBY[key]) return campaignEvent(key);
+  if (kind === 'plastika' && key && PLASTIKY[key.split('-')[0]]) return plastikaEvent(key);
   if (kind === 'porod') return birthEvent(key);
   if (kind === 'soud' && CRIMES[key]) return trialEvent(key);
   if (kind === 'pohovor' && JOBS[key]) return interviewEvent(key);
@@ -5606,7 +6694,7 @@ function askPromotion(g) {
   if (!isFree(g) || !canBePromoted(g) || g.yearly.povyseni) return g;
   const next = { ...g, yearly: { ...g.yearly, povyseni: true } };
   if (g.job.letNaPozici < 1) return applyEffects(addLog(next, 'prace', 'Šéf se zasmál: „Vždyť jste tu sotva od rána.“ Na povýšení si ještě chvíli počkej.'), { stesti: -2 }).g;
-  const chance = (g.kurzy.includes('retorika') ? 1.2 : 1) * ((g.job.vykon - 25) / 90) * Math.min(1, 0.5 + g.job.letNaPozici * 0.2) * (getSef(g) ? 0.75 + getSef(g).relation / 200 : 1);
+  const chance = (g.kurzy.includes('retorika') ? 1.2 : 1) * (maPovahu(g, 'pilny') ? 1.2 : 1) * ((g.job.vykon - 25) / 90) * Math.min(1, 0.5 + g.job.letNaPozici * 0.2) * (getSef(g) ? 0.75 + getSef(g).relation / 200 : 1);
   if (nahoda() < chance) return promote(next);
   return applyEffects(addLog(next, 'prace', pick(['Šéf řekl, že na povýšení „teď není ten správný kvartál“.', 'Povýšení nevyšlo. Místo něj máš novou zodpovědnost za skartovačku.'])), { stesti: -6, vykon: -4 }).g;
 }
@@ -5806,6 +6894,9 @@ function ageUp(g) {
   next = advanceOthers(next);
   next = advanceZnami(next);
   next = advanceRelations(next);
+  next = advanceVychova(next);
+  next = advanceAdopce(next);
+  next = advanceDetstvi(next);
   next = advanceStats(next);
   next = advanceAddictions(next);
   next = advanceHealth(next);
@@ -5862,7 +6953,7 @@ function ageUp(g) {
   return next;
 }
 
-const KIND_PREFIXY = [['hra:houby', 'aktivita'], ['hra:gril', 'aktivita'], ['hra:tanec', 'aktivita'], ['me-', 'mesto'], ['by-', 'majetek'], ['ro-', 'rod'], ['dedicove', 'rod'], ['hra:utek', 'zlocin'], ['hra:zamek', 'zlocin'], ['hra:vyslech', 'policie'], ['hra:ridicak', 'majetek'], ['hra:penalty', 'slava'], ['w-', 'svet'], ['g-', 'gang'], ['o-', 'rodina'], ['lide-', 'lide'], ['nj-', 'majetek'], ['sb-', 'majetek'], ['hra:urad', 'majetek'], ['z-', 'cesty'], ['d-', 'zdravi'], ['j-', 'soud'], ['spor:', 'soud'], ['opatrovnictvi', 'soud'], ['pol-', 'policie'], ['pripad:', 'policie'], ['vysetrovani:', 'policie'], ['pl-', 'politika'], ['kandidatura', 'politika'], ['kauza', 'politika'], ['a-', 'armada'], ['mise:', 'armada'], ['sl-', 'slava'], ['f-', 'firma'], ['krach', 'firma'], ['m-', 'mazlicek']];
+const KIND_PREFIXY = [['plastika:', 'zdravi'], ['kl-', 'zdravi'], ['adopce-', 'rodina'], ['ad-', 'rodina'], ['di-', 'rodina'], ['o-sl-', 'laska'], ['hra:houby', 'aktivita'], ['hra:gril', 'aktivita'], ['hra:tanec', 'aktivita'], ['me-', 'mesto'], ['by-', 'majetek'], ['ro-', 'rod'], ['dedicove', 'rod'], ['hra:utek', 'zlocin'], ['hra:zamek', 'zlocin'], ['hra:vyslech', 'policie'], ['hra:ridicak', 'majetek'], ['hra:penalty', 'slava'], ['w-', 'svet'], ['g-', 'gang'], ['o-', 'rodina'], ['lide-', 'lide'], ['nj-', 'majetek'], ['sb-', 'majetek'], ['hra:urad', 'majetek'], ['z-', 'cesty'], ['d-', 'zdravi'], ['j-', 'soud'], ['spor:', 'soud'], ['opatrovnictvi', 'soud'], ['pol-', 'policie'], ['pripad:', 'policie'], ['vysetrovani:', 'policie'], ['pl-', 'politika'], ['kandidatura', 'politika'], ['kauza', 'politika'], ['a-', 'armada'], ['mise:', 'armada'], ['sl-', 'slava'], ['f-', 'firma'], ['krach', 'firma'], ['m-', 'mazlicek']];
 
 function resolveChoice(g, choiceIndex) {
   if (!g.pending || g.pending.result) return g;
@@ -5872,7 +6963,7 @@ function resolveChoice(g, choiceIndex) {
   const text = fill(outcome.text, g);
   const kind = event.navaz ? 'ozvena' : KIND_PREFIXY.find(([prefix]) => event.id.startsWith(prefix)) ? KIND_PREFIXY.find(([prefix]) => event.id.startsWith(prefix))[1] : event.id.startsWith('pohovor:') ? 'prace' : /^(soud:|zlocin-)/.test(event.id) ? 'zlocin' : event.id.startsWith('porod:') ? 'rodina' : 'udalost';
   let next = addLog(g, kind, `${event.title}${/[?!]$/.test(event.title) ? '' : ':'} ${text}`);
-  const applied = applyEffects(next, outcome.fx);
+  const applied = applyEffects(next, typeof outcome.fx === 'function' ? outcome.fx(g) : outcome.fx);
   next = applied.g;
   next = {
     ...next,
@@ -5966,8 +7057,8 @@ function interact(g, personId, key) {
   }
   if (key === 'rande') {
     change(rand(4, 13));
-    next = applyEffects(next, { stesti: 6, penize: -1800 }).g;
-    return addLog(next, 'laska', fillPerson(pick(DATE_TEXTS), person));
+    next = applyEffects(next, { stesti: 6, penize: -cenaRande(g) }).g;
+    return addLog(next, 'laska', fillPerson(pick(g.age < 18 ? RANDE_SKOLA : DATE_TEXTS), person));
   }
   const def = INTERACTIONS[key];
   change(rand(def.vztah[0], def.vztah[1]));
@@ -6009,11 +7100,13 @@ function askOut(g, candidateId) {
   return addLog(applyEffects(rest, { stesti: -5 }).g, 'laska', fillPerson(pick(['{jmeno} si [odskočil|odskočila] a už se [nevrátil|nevrátila]. Zákusek byl aspoň dvakrát.', '{jmeno} [napsal|napsala], že si tě [představoval|představovala] vyšší. Tebe i tvoje boty.']), person));
 }
 
+const cenaRande = (g) => (g.age < 18 ? 150 : 1800);
 function partnerBlocker(g, key) {
   const p = getPartner(g);
   if (!p) return 'Nemáš partnera';
   if (g.vezeni && key !== 'rozchod') return 'Z vězení to nejde';
-  if (key === 'rande') return interactionBlocker(g, p, 'rande') || (g.money < 1800 ? 'Chybí 1 800 Kč' : '');
+  if (key === 'rande') return interactionBlocker(g, p, 'rande') || (g.money < cenaRande(g) ? `Chybí ${formatKc(cenaRande(g) - g.money)}` : '');
+  if (!(g.age >= 18 && p.age >= 18)) return 'Až vám oběma bude 18';
   if (key === 'zasnuby') return interactionBlocker(g, p, 'zasnuby');
   if (key === 'svatba') return interactionBlocker(g, p, 'svatba') || (g.money < 18000 ? `Chybí ${formatKc(18000)}` : '');
   if (key === 'dite') return interactionBlocker(g, p, 'dite') || babyBlocker(g);
@@ -6023,6 +7116,7 @@ function partnerBlocker(g, key) {
 function babyBlocker(g) {
   const p = getPartner(g);
   if (g.fronta.some((id) => id.startsWith('porod:')) || g.tehotenstvi) return 'Miminko už je na cestě';
+  if (!(g.age >= 18 && p.age >= 18)) return 'Až vám oběma bude 18';
   if (g.gender === p.gender) return 'Zkuste adopci';
   if ((g.gender === 'f' ? g.age : p.age) > 47) return 'Na miminko už je pozdě';
   return '';
@@ -6053,7 +7147,7 @@ function breakUp(g) {
   const p = getPartner(g);
   if (!isFree(g) || !p) return g;
   if (p.status === 'manzele') return { ...g, pending: { eventId: 'rozvod', result: null } };
-  return endRelationship(g, '{jmeno} a ty jste se rozešli. Vrátili jste si klíče, svetr a jednu zapomenutou cédulku.');
+  return endRelationship(g, g.age < 18 ? '{jmeno} a ty už spolu nechodíte. Vrátili jste si gumu, pravítko a jedno sluchátko.' : '{jmeno} a ty jste se rozešli. Vrátili jste si klíče, svetr a jednu zapomenutou cédulku.');
 }
 
 function divorce(g, share) {
@@ -6072,7 +7166,7 @@ function createChild(g, gender, firstName, otherId, age = 0) {
   const other = g.people.find((p) => p.id === otherId);
   const blend = (mine, theirs) => clamp(Math.round((mine + (theirs ?? rand(20, 90))) / 2 + rand(-18, 18)), 5, 100);
   const child = createPerson('child', gender, g.surnamePair, age, 80, {
-    firstName, druhyRodic: otherId || null, inteligence: blend(g.stats.inteligence, other?.inteligence), vzhled: blend(g.stats.vzhled, other?.vzhled), vzdelani: 'zadne', obor: null, jobId: null, vyzivne: false,
+    firstName, druhyRodic: otherId || null, inteligence: blend(g.stats.inteligence, other?.inteligence), vzhled: blend(g.stats.vzhled, other?.vzhled), vzdelani: 'zadne', obor: null, jobId: null, vyzivne: false, vychova: null, roky: {}, osobnost: null,
   });
   const from = other && nahoda() < 0.5 ? other.look : g.look;
   return otherId ? { ...child, look: { ...child.look, skin: from.skin, hair: from.hair, eyes: from.eyes, tvar: podoba(from).tvar, nos: podoba(from).nos, pihy: podoba(from).pihy } } : child;
@@ -6093,26 +7187,9 @@ function birthEvent(key) {
   };
 }
 
-function adoptionBlocker(g) {
-  if (g.age < 25) return 'Až od 25 let';
-  if (g.age > 55) return 'Jen do 55 let';
-  if (g.vezeni || g.flags.includes('trestany')) return 'Vyžaduje čistý trestní rejstřík';
-  if (!g.job) return 'Vyžaduje stálý příjem';
-  if (g.yearly.adopce) return 'Letos už žádost běžela';
-  if (g.money < ADOPTION_COST) return `Chybí ${formatKc(ADOPTION_COST)}`;
-  return '';
-}
 
-function adopt(g) {
-  if (!isFree(g) || adoptionBlocker(g)) return g;
-  let next = { ...g, money: g.money - ADOPTION_COST, yearly: { ...g.yearly, adopce: true } };
-  if (nahoda() > 0.55 + (spolu(g) ? 0.15 : 0)) return addLog(applyEffects(next, { stesti: -7 }).g, 'rodina', 'Adopční řízení letos nevyšlo. Úřednice řekla, ať to nevzdáváš.');
-  const gender = pick(['m', 'f']);
-  const partner = spolu(g) ? getPartner(g) : null;
-  const child = { ...createChild(g, gender, pickChildNames(g, gender)[0], null, rand(1, 7)), druhyRodic: partner ? partner.id : null, relation: 60 };
-  next = applyEffects({ ...next, people: [...next.people, child] }, { stesti: 18 }).g;
-  return addLog(next, 'rodina', fillPerson(`Rodina se rozrostla! {jmeno} (${yearsLabel(child.age)}) si do nového pokoje [přinesl|přinesla] plyšového slona.`, child));
-}
+
+
 
 // Školy a práce dětí běží na pozadí a využijí se, když hráč pokračuje za potomka
 function growChild(g, child) {
@@ -6124,7 +7201,7 @@ function growChild(g, child) {
     const maturita = c.inteligence >= 38;
     c = { ...c, vzdelani: maturita ? 'maturita' : 'vyucen', vyzivne: false };
     const fields = Object.keys(VS_PROGRAMS).filter((k) => k !== 'doktorat' && c.inteligence >= VS_PROGRAMS[k].minInt);
-    if (maturita && fields.length && nahoda() < 0.75) {
+    if (maturita && fields.length && nahoda() < (c.osobnost ? DITE_OSOBNOSTI[c.osobnost].studium : 0.75)) {
       c = { ...c, obor: pick(fields) };
       text = `{jmeno} [odmaturoval|odmaturovala] a jde studovat vysokou školu, obor ${VS_PROGRAMS[c.obor].label}.`;
     } else {
@@ -6157,7 +7234,7 @@ function advanceRelations(g) {
     next = updatePerson(next, p.id, child);
     if (text) next = addLog(next, 'rodina', text);
   });
-  g.people.filter((p) => (p.role === 'sibling' || p.role === 'friend') && p.alive && p.age === 21 && !p.job).forEach((p) => { next = updatePerson(next, p.id, randomCareer(p.gender)); });
+  g.people.filter((p) => ['sibling', 'friend', 'partner'].includes(p.role) && p.alive && p.age >= 21 && !p.job).forEach((p) => { next = updatePerson(next, p.id, randomCareer(p.gender)); });
   const partner = getPartner(next);
   if (partner) {
     const relation = clamp(partner.relation + rand(-6, 1) - (next.vezeni ? 8 : 0));
@@ -6165,7 +7242,7 @@ function advanceRelations(g) {
     if (relation < 18 && nahoda() < 0.5) {
       next = partner.status === 'manzele'
         ? { ...next, fronta: [...next.fronta, 'rozvod'] }
-        : endRelationship(next, '{jmeno} [odešel|odešla]. Na stole zůstal lístek a půlka bábovky.');
+        : endRelationship(next, next.age < 18 ? '{jmeno} se [přesadil|přesadila] do první lavice. Bez tebe. Celá třída to bere jako oficiální prohlášení.' : '{jmeno} [odešel|odešla]. Na stole zůstal lístek a půlka bábovky.');
     }
   }
   if (next.tehotenstvi) {
@@ -6379,7 +7456,7 @@ function seeDoctor(g, id) {
   if (!isFree(g) || !g.nemoci.includes(id) || doctorBlocker(g, id)) return g;
   const ill = ILLNESSES[id];
   let next = { ...g, yearly: { ...g.yearly, lekar: [...g.yearly.lekar, id] }, money: g.money - cenaLeku(g, id) };
-  if (nahoda() * 100 < ill.lecba + (maPojisteni(g, 'zdravotni') ? 14 : 0) - Math.max(0, g.age - 65) * 0.8) {
+  if (nahoda() * 100 < sanceLecby(g, id)) {
     next = { ...next, nemoci: next.nemoci.filter((n) => n !== id) };
     return addLog(applyEffects(next, { zdravi: 8, stesti: 6 }).g, 'zdravi', `${ill.label}: léčba zabrala. Lékařka ti podala ruku a jako vždy se dívala do monitoru.`);
   }
@@ -6396,7 +7473,7 @@ function advanceHealth(g) {
   let next = g;
   g.nemoci.forEach((id) => { next = applyEffects(next, { zdravi: -Math.max(1, Math.round(rand(Math.ceil(ILLNESSES[id].ubytek * 0.6), ILLNESSES[id].ubytek) * obt(g).nemoc)), stesti: -2 }).g; });
   const risk = 0.03 + Math.max(0, g.age - 35) * 0.0028 + (100 - g.stats.zdravi) * 0.0008 + (g.flags.includes('koureni') ? 0.05 : 0);
-  if (nahoda() < risk * obt(g).nemoc * svetKoef(g, 'nemoc')) {
+  if (nahoda() < risk * obt(g).nemoc * svetKoef(g, 'nemoc') * (jeOckovany(g) ? 0.5 : 1)) {
     const pool = Object.keys(ILLNESSES).filter((id) => g.age >= ILLNESSES[id].min && !g.nemoci.includes(id));
     if (pool.length) {
       const id = pickWeighted(pool.map((key) => ({ w: ILLNESSES[key].vaha, key })), g).key;
@@ -6443,7 +7520,7 @@ function trialEvent(key) {
   const crime = CRIMES[key];
   const sentence = (factor) => crime.trest.map((n) => Math.max(1, Math.round(n * factor)));
   const result = (bonus, factor, extra = {}) => [
-    vysledek((g) => Math.max(1, crime.osvobozeni + bonus - g.zlociny * 4), 'Soudkyně zavřela spis: pro nedostatek důkazů jsi {osvobozen|osvobozena}. Venku svítí slunce nějak jinak.', { stesti: 14, ...extra }),
+    vysledek((g) => Math.max(1, crime.osvobozeni + bonus + (maPovahu(g, 'vykuk') ? 10 : 0) - g.zlociny * 4), 'Soudkyně zavřela spis: pro nedostatek důkazů jsi {osvobozen|osvobozena}. Venku svítí slunce nějak jinak.', { stesti: 14, ...extra }),
     vysledek((g) => (g.policie.podminka ? 0 : Math.max(0, crime.podminka + bonus / 2 - g.zlociny * 6)), 'Podmínka. Zůstáváš na svobodě, ale rejstřík už čistý není.', { stesti: 2, flag: 'trestany', podminka: 3, ...extra }),
     vysledek(Math.max(10, 70 - bonus), '{Vinen|Vinna} v plném rozsahu. Klíče, tkaničky a volnost necháváš na vrátnici.', { stesti: -20, flag: 'trestany', vezeni: sentence(factor), ...extra }),
   ];
@@ -6537,7 +7614,7 @@ function continueAsChild(g, childId) {
       partner: g.people.filter((p) => p.role === 'partner').map((p) => `${p.firstName} ${p.lastName}`)[0] || '', deti: g.people.filter((p) => p.role === 'child').map((p) => p.firstName) }],
     rokNarozeni: rok(g) - age, politika: { ...base.politika, vlada: g.politika.vlada, preference: g.politika.preference, podpora: Math.round(g.politika.podpora / 3) },
     mazlicci: g.mazlicci.map((m) => ({ ...m, rizek: false })), firma: child.firma || (accepts && podil.veci && age >= 18 ? g.firma : null), investice: accepts && podil.veci ? g.investice : base.investice,
-    log: [{ age, items: [] }],
+    log: [{ age, items: [] }], nature: povahaPotomka(child),
   };
   if (age >= 6 && age < 15) next.school = { ...PRAZDNA_SKOLA, stage: 'zs', year: Math.min(9, age - 5), prospech: child.inteligence };
   if (age >= 15 && age < 19) next.school = { ...PRAZDNA_SKOLA, stage: 'ss', program: child.inteligence >= 60 ? 'gymnazium' : 'prumyslovka', year: Math.min(3, age - 14), prospech: child.inteligence };
@@ -6559,6 +7636,7 @@ function continueAsChild(g, childId) {
   const spoluzak = rival && next.znami.find((p) => p.druh === 'spoluzak' && p.aktivni);
   if (spoluzak) next = updatePerson(next, spoluzak.id, { lastName: rival.gender === spoluzak.gender ? rival.lastName : spoluzak.lastName, relation: 24, zasluhy: -1, pamet: [{ vek: age, nazev: 'to mezi našimi rodiči', n: -1 }] });
   next = addLog(next, 'narozeni', `${yearsLabel(age)}, ${next.generace}. generace. Od teď žiješ jako ${next.firstName} ${next.lastName}.`);
+  if (age >= 6) next = addLog(next, 'rodina', fill(`Vychovali tě ${popisVychovy(child).po}.${next.nature.hlavni ? ` Povaha: ${nazevPovahy(next, next.nature.hlavni).toLowerCase()}.` : ''}`, next));
   next = addLog(next, 'smrt', `Rozloučení s rodičem: ${fullName(g)}, ${yearsLabel(g.age)}.`);
   next = addLog(next, 'penize', accepts ? `Dědictví ${formatKc(worth)}, z toho daň ${formatKc(tax)}. Čistě dědíš ${formatKc(net)}.` : 'Po rodiči zůstaly jen dluhy, dědictví proto odmítáš.');
   if (accepts && podil.text) next = addLog(next, 'rod', podil.text);
@@ -6636,7 +7714,7 @@ const FX_SYSTEMY = {
   popularita: (g, n) => {
     if (!g.slava.obor) return { g };
     // Čím větší hvězda, tím těžší je další fanoušek
-    const r = posun(g, 'slava', 'popularita', n > 0 ? Math.max(1, n * Math.max(0.3, 1.2 - g.slava.popularita / 100)) : n, 'Popularita');
+    const r = posun(g, 'slava', 'popularita', n > 0 ? Math.max(1, n * (maPovahu(g, 'rebel') ? 1.25 : 1) * Math.max(0.3, 1.2 - g.slava.popularita / 100)) : n, 'Popularita');
     return { ...r, g: { ...r.g, slava: { ...r.g.slava, vrchol: Math.max(r.g.slava.vrchol, r.g.slava.popularita) } } };
   },
   penizeSlava: (g, n) => {
@@ -6814,7 +7892,7 @@ function volebniSance(g, typ) {
   const pref = p.preference[p.strana] || 0;
   const zaklad = { obec: 22 + p.podpora * 0.7, snemovna: p.podpora * 0.7 + pref * 0.8 - 8, senat: p.podpora * 0.85 - 12, prezident: p.podpora * 0.95 - 42 + g.slava.popularita * 0.1 }[typ] + g.slava.popularita * 0.12 + g.armada.medaile * 3 + (g.rod.povest - 45) * 0.1;
   const tema = p.tema ? TEMATA[p.tema].bonus[typ] || 0 : 0;
-  return clamp(Math.round(zaklad + tema - p.kauza * 0.25 - (g.flags.includes('trestany') ? 8 : 0)), 3, 92);
+  return clamp(Math.round(zaklad + tema + (maPovahu(g, 'vykuk') ? 8 : 0) - p.kauza * 0.25 - (g.flags.includes('trestany') ? 8 : 0)), 3, 92);
 }
 
 function kandidaturaBlocker(g, typ) {
@@ -7435,7 +8513,8 @@ function prepniPojisteni(g, key) {
   const nove = !g.pojisteni[key];
   return addLog({ ...g, pojisteni: { ...g.pojisteni, [key]: nove } }, 'penize', nove ? `${POJISTENI[key].label} sjednaná. Smlouva má 64 stran a jeden vtip na straně 40.` : `${POJISTENI[key].label} zrušená. Pan pojišťovák ti přesto popřál k svátku.`);
 }
-const cenaLeku = (g, id) => (g.age < 18 || maPojisteni(g, 'zdravotni') ? 0 : ILLNESSES[id].cena);
+const cenaLeku = (g, id) => { const l = LECBA[g.klinika.kde]; return (g.age < 18 || maPojisteni(g, 'zdravotni') ? 0 : ILLNESSES[id].cena * l.nasobek) + l.prirazka; };
+const sanceLecby = (g, id) => clamp(Math.round(ILLNESSES[id].lecba + LECBA[g.klinika.kde].bonus + (maPojisteni(g, 'zdravotni') ? 14 : 0) - Math.max(0, g.age - 65) * 0.8), 5, 98);
 const plneni = (g) => (g.dead && maPojisteni(g, 'zivotni') && g.age < 70 ? ZIVOTNI_PLNENI : 0);
 
 /* --- Spory --- */
@@ -7671,6 +8750,8 @@ Object.assign(FX_SYSTEMY, {
   },
   parta: (g, n) => (g.parta ? posun(g, 'parta', 'drzi', n, 'Soudržnost party') : { g }),
   prvniLaska: (g) => {
+    const lavice = g.znami.filter((p) => p.aktivni && p.druh === 'spoluzak' && p.gender !== g.gender && muzeChodit(g, p)).sort((a, b) => b.relation - a.relation)[0];
+    if (lavice) return { g: addLog(zacniChodit(g, lavice), 'laska', fillPerson('{jmeno} z vedlejší lavice a ty spolu chodíte. Nikomu to neříkej, ví to jen celá škola.', lavice)), zmena: { label: 'Chodíte spolu', jenText: true } };
     const gender = nahoda() < 0.88 ? tvar(g, 'f', 'm') : g.gender;
     const jmeno = pick(FIRST_NAMES[gender].filter((n) => n !== g.firstName));
     return { g: addLog({ ...g, prvniLaska: { jmeno, gender } }, 'laska', `První láska se jmenuje ${jmeno}. Nikomu to neříkej, ví to jen celá škola.`), zmena: { label: 'První láska', jenText: true } };
@@ -7870,7 +8951,7 @@ const KROKY = {
   },
 };
 const klicKroku = (krok) => [krok.t, krok.k, krok.id].filter(Boolean).join(':');
-const znamyKrok = (krok) => Boolean(krok && KROKY[krok.t]) && (krok.t !== 'akce' || Boolean(AKCE[krok.k])) && (krok.t !== 'aktivita' || Boolean(ACTIVITIES[krok.k]));
+const znamyKrok = (krok) => Boolean(krok && KROKY[krok.t]) && (krok.t !== 'krouzek' || Boolean(KROUZKY[krok.k])) && (krok.t !== 'akce' || Boolean(AKCE[krok.k])) && (krok.t !== 'aktivita' || Boolean(ACTIVITIES[krok.k]));
 const krokBlocker = (g, krok) => (g.dead ? 'Už je pozdě' : KROKY[krok.t].blok(g, krok));
 function udelejKrok(g, krok) {
   if (!isFree(g) || !znamyKrok(krok) || krokBlocker(g, krok)) return g;
@@ -7932,7 +9013,7 @@ function chybiKvalifikace(g, id) {
   if (skoly.some((k) => g.stredni.includes(k)) || kurzy.some((k) => g.kurzy.includes(k)) || obory.some((k) => g.degrees.includes(k))) return '';
   return `Chce: ${seznamNebo([...kurzy.map((k) => KURZY[k].label.toLowerCase()), ...skoly.map((k) => PROGRAMS[k].label.toLowerCase()), ...obory.map((k) => `VŠ ${VS_PROGRAMS[k].label.toLowerCase()}`)])}`;
 }
-const bonusPohovoru = (g) => jmenoBonus(g) + g.yearly.protekce + (g.kurzy.includes('anglictina') ? 5 : 0) + (g.kurzy.includes('retorika') ? 6 : 0);
+const bonusPohovoru = (g) => (maPovahu(g, 'pilny') ? 5 : 0) + jmenoBonus(g) + g.yearly.protekce + (g.kurzy.includes('anglictina') ? 5 : 0) + (g.kurzy.includes('retorika') ? 6 : 0);
 
 function kurzBlocker(g, key) {
   const k = KURZY[key];
@@ -8137,13 +9218,14 @@ const zapamatuj = (g, p, n, nazev) => updatePerson(g, p.id, { zasluhy: clamp((p.
 
 const akceZnameho = (g, p) => Object.keys(LIDE_AKCE).filter((key) => ({
   omluva: p.zasluhy < 0, laskavost: g.age >= 18, doporuceni: g.age >= 18 && Boolean(p.povolani) && p.age < RETIREMENT_AGE,
-  pritel: !jeVanek(p), rande: !jeVanek(p) && g.age >= 18 && p.age >= 18 && !p.rodina && !getPartner(g) && Math.abs(p.age - g.age) <= 15, naschval: p.aktivni, drb: g.age >= 10,
+  pritel: !jeVanek(p), rande: muzeChodit(g, p), naschval: p.aktivni, drb: g.age >= 10,
 }[key] ?? true));
 function lideBlocker(g, p, key) {
   const a = LIDE_AKCE[key];
   if (g.vezeni) return 'Z vězení to nejde';
   if (g.age < a.min) return `Až od ${a.min} let`;
   if ((g.yearly.interakce[p.id] || []).includes(key)) return 'Letos už proběhlo';
+  if (key === 'rande') return vyznaniBlocker(g, p);
   if (key === 'laskavost' && p.zasluhy < 1 && p.relation < 72) return 'Nejdřív něco udělej ty';
   if (key === 'doporuceni' && p.zasluhy < 1 && p.relation < 60) return 'Zatím tě nezná dost dobře';
   if (key === 'pritel') return p.relation < 68 ? 'Vztah aspoň 68 %' : zijici(g, 'friend').length >= MAX_KAMARADU ? 'Na víc přátel nemáš židle' : '';
@@ -8152,6 +9234,7 @@ function lideBlocker(g, p, key) {
 function podnikni(g, id, key) {
   const p = najdiZnameho(g, id);
   if (!isFree(g) || !p || !p.alive || !akceZnameho(g, p).includes(key) || lideBlocker(g, p, key)) return g;
+  if (key === 'rande') return vyznej(g, id);
   let next = { ...g, yearly: { ...g.yearly, interakce: { ...g.yearly.interakce, [id]: [...(g.yearly.interakce[id] || []), key] } } };
   const zmen = (z) => { next = updatePerson(next, id, z); };
   const vztah = (n) => clamp(p.relation + n);
@@ -8176,12 +9259,6 @@ function podnikni(g, id, key) {
   }
   if (key === 'doporuceni') { zmen({ zasluhy: Math.max(0, p.zasluhy - 1) }); next = { ...next, yearly: { ...next.yearly, protekce: next.yearly.protekce + 16 } }; zapis('{jmeno} za tebe [ztratil|ztratila] slovo. Na letošních pohovorech o tobě už budou vědět.'); }
   if (key === 'pritel') { next = { ...next, znami: next.znami.filter((x) => x.id !== id), people: [...next.people, { ...p, role: 'friend', relation: vztah(4) }] }; fx({ stesti: 8 }); zapis('{jmeno} a ty jste to vyslovili nahlas: jste přátelé. Zapili jste to malinovkou.'); }
-  if (key === 'rande') {
-    if (nahoda() * 100 < p.relation * 0.6 + g.stats.vzhled * 0.25 + p.zasluhy * 6) {
-      next = { ...next, znami: next.znami.filter((x) => x.id !== id), people: [...next.people, { ...p, role: 'partner', status: 'chodime', relation: clamp(Math.max(55, p.relation)), povaha: pick(PERSONALITIES), vzhled: rand(30, 95), inteligence: p.vlohy }] };
-      fx({ stesti: 14 }); next = addLog(next, 'laska', fillPerson('{jmeno} [řekl|řekla] ano dřív, než zazněla otázka. Jste pár.', p));
-    } else { zmen({ relation: vztah(-7) }); fx({ stesti: -5 }); next = addLog(next, 'laska', fillPerson('{jmeno} [byl|byla] tak [milý|milá]. Tak hrozně kamarádsky [milý|milá].', p)); }
-  }
   return next;
 }
 
@@ -8542,6 +9619,9 @@ Object.assign(FX_SYSTEMY, {
 /* --- Vnitřní hlas --- nápady, které umí samy přesvědčit. Krok se rovnou provede, okno se jen otevře.
    Vyšší váha znamená naléhavější nápad, duvod říká hráči, co z toho bude mít. */
 const NAPADY = {
+  adopce: { okno: 'vztahy:adopce', kdy: (g) => g.age >= 30 && g.age <= 52 && !g.adopce && !g.people.some((p) => p.role === 'child') && !adopceBlocker(g), vaha: () => 12, akce: 'Zeptat se na adopci', duvod: 'Někde čeká dítě na domov', texty: ['Pokoj na konci chodby je pořád skladiště na žehličku. Nemusí být.'] },
+  adopceVyber: { okno: 'vztahy:adopce', kdy: (g) => Boolean(g.adopce) && g.adopce.faze === 'vyber', vaha: () => 60, akce: 'Seznámit se s dětmi', duvod: 'Úřad volal, tři děti čekají', texty: ['Na stole leží tři fotky. Na jedné se někdo směje přesně jako ty.'] },
+  klinika: { okno: 'aktivity:klinika', kdy: (g) => g.age >= 35 && !g.cizina && !maHotovo(g, 'velkaProhlidka') && g.money > 60000, vaha: (g) => 6 + (100 - g.stats.zdravi) / 6, akce: 'Zajít na kliniku', duvod: 'Větší prohlídka, větší klid', texty: ['Auto na technickou vozíš každé dva roky. A sebe?'] },
   pozemek: { okno: 'majetek:pozemky', kdy: (g) => g.age >= 23 && g.money > 600000 && !g.pozemky.length && !g.cizina && !g.nemovitosti.some((n) => n.vlastni), vaha: () => 9, akce: 'Podívat se na pozemky', duvod: 'Vlastní dům jde postavit levněji než koupit', texty: ['Co kdyby ten dům měl okna přesně tam, kde je chceš mít? Nejdřív ale kus země pod něj.'] },
   stavba: { okno: 'majetek:pozemky', kdy: (g) => g.age >= 20 && !g.cizina && g.pozemky.some((p) => !stavbaBezi(p)) && g.money > 300000, vaha: () => 11, akce: 'Vrátit se ke stavbě', duvod: 'Na pozemku zatím nic neroste', texty: ['Na tvém pozemku už rok bydlí jen krtek. Možná by ocenil sousedy.'] },
   najem: { okno: 'majetek:bydleni', kdy: (g) => g.age >= 20 && !g.cizina && g.nemovitosti.some((n) => !n.pronajem && n.id !== g.domov && !g.yearly.zajemci[n.id]), vaha: () => 12, akce: 'Najít nájemníka', duvod: 'Prázdný byt jen stojí peníze', texty: ['V prázdném bytě svítí jen dioda na bojleru. Někdo by tam mohl bydlet. A platit.'] },
@@ -8856,6 +9936,218 @@ function clearSave() {
 }
 
 /* =====================================================================================
+   LOGIKA: DĚTSTVÍ, POVAHA, LÁSKA ZE ŠKOLY A VÝCHOVA
+   ===================================================================================== */
+
+const maPovahu = (g, key) => g.nature.hlavni === key;
+const nazevPovahy = (g, key) => POVAHY_HRACE[key][g.gender];
+// K čemu to zatím směřuje: nejčastější rozhodnutí z dětství
+const smerPovahy = (g) => Object.entries(g.nature.body).sort((a, b) => b[1] - a[1]).map(([key]) => key)[0] || null;
+const povahaZeStatistik = (g) => (g.stats.inteligence >= 70 ? 'pilny' : g.stats.zdravi >= 80 ? 'tvrdak' : g.stats.stesti >= 60 ? 'snilek' : 'dobrak');
+
+function advanceDetstvi(g) {
+  if (g.age < 18 || g.nature.hlavni) return g;
+  const hlavni = smerPovahy(g) || povahaZeStatistik(g);
+  const next = { ...g, nature: { ...g.nature, hlavni } };
+  return addLog(next, 'klid', fill(`Povaha se usadila. Tvoje je: ${nazevPovahy(g, hlavni).toLowerCase()}. ${POVAHY_HRACE[hlavni].popis}`, next));
+}
+FX_SYSTEMY.navyk = (g, key) => (g.nature.hlavni ? { g } : { g: { ...g, nature: { ...g.nature, body: { ...g.nature.body, [key]: (g.nature.body[key] || 0) + 1 } } }, zmena: { label: `Povaha: ${nazevPovahy(g, key).toLowerCase()}`, jenText: true } });
+
+/* --- Kroužky --- */
+function krouzekBlocker(g, key) {
+  if (g.age < 6) return 'Až od 6 let';
+  if (g.age > 17) return 'Jen do 17 let';
+  if (g.vezeni) return 'Jsi ve vězení';
+  if (maHotovo(g, `krouzek:${key}`)) return 'Letos už tam chodíš';
+  return Object.keys(KROUZKY).filter((k) => maHotovo(g, `krouzek:${k}`)).length >= KROUZKU_ZA_ROK ? 'Dva kroužky za rok stačí' : '';
+}
+function choditDoKrouzku(g, key) {
+  if (!isFree(g) || !KROUZKY[key] || krouzekBlocker(g, key)) return g;
+  const let_ = (g.krouzky[key] || 0) + 1;
+  const next = { ...oznac(g, `krouzek:${key}`), krouzky: { ...g.krouzky, [key]: let_ } };
+  if (let_ === 3) return applyEffects(addLog(next, 'aktivita', fill(KROUZKY[key].mistr[0], g)), KROUZKY[key].mistr[1]).g;
+  return applyEffects(addLog(next, 'aktivita', fill(pick(KROUZKY[key].texty), g)), KROUZKY[key].fx).g;
+}
+KROKY.krouzek = { ikona: 'aktivita', popis: (g, { k }) => `Kroužek: ${KROUZKY[k].label}`, blok: (g, { k }) => krouzekBlocker(g, k), udelej: (g, { k }) => choditDoKrouzku(g, k) };
+
+/* --- Láska ze školy --- do osmnácti se jen chodí spolu, zasnuby, svatba a děti přijdou až v dospělosti */
+const obaDospeli = (g, p) => g.age >= 18 && p.age >= 18;
+const skolniPar = (g) => { const p = getPartner(g); return Boolean(p) && !obaDospeli(g, p); };
+function muzeChodit(g, p) {
+  if (!p.alive || getPartner(g) || g.vezeni || p.rodina || jeVanek(p)) return false;
+  if (obaDospeli(g, p)) return Math.abs(p.age - g.age) <= 15;
+  return Math.min(g.age, p.age) >= 11 && Math.max(g.age, p.age) <= 17 && Math.abs(p.age - g.age) <= 2;
+}
+// Přesune člověka z přátel nebo známých do role partnera a nic z něj neztratí
+function zacniChodit(g, p) {
+  const skolni = !obaDospeli(g, p) || Boolean(p.skolni) || p.druh === 'spoluzak';
+  const partner = { ...p, role: 'partner', status: 'chodime', relation: clamp(Math.max(58, p.relation)), povaha: p.povaha || pick(PERSONALITIES), vzhled: p.vzhled || rand(30, 95), inteligence: p.vlohy || p.inteligence || rand(30, 90), skolni };
+  const next = { ...g, znami: g.znami.filter((x) => x.id !== p.id), people: [...g.people.filter((x) => x.id !== p.id), partner] };
+  return g.age < 18 && !g.prvniLaska ? { ...next, prvniLaska: { jmeno: p.firstName, gender: p.gender } } : next;
+}
+const sanceVyznani = (g, p) => clamp(Math.round(p.relation * 0.65 + g.stats.vzhled * 0.2 + g.stats.stesti * 0.1 + (p.zasluhy || 0) * 6), 5, 96);
+const vyznaniBlocker = (g, p) => (!muzeChodit(g, p) ? 'Teď to nejde' : (g.yearly.interakce[p.id] || []).includes('vyznani') ? 'Letos už zaznělo ne' : '');
+function vyznej(g, id) {
+  const p = g.people.find((x) => x.id === id && x.role === 'friend') || najdiZnameho(g, id);
+  if (!isFree(g) || !p || vyznaniBlocker(g, p)) return g;
+  const next = markInteraction(g, p, 'vyznani');
+  const mladi = !obaDospeli(g, p);
+  if (nahoda() * 100 < sanceVyznani(g, p)) {
+    return addLog(applyEffects(zacniChodit(next, p), { stesti: 14 }).g, 'laska', fillPerson(mladi
+      ? '{jmeno} [zakroužkoval|zakroužkovala] ANO a pro jistotu ho třikrát [podtrhl|podtrhla]. Od zítřka spolu chodíte.'
+      : '{jmeno} [řekl|řekla]: „No konečně.“ Prý na to [čekal|čekala] už od té doby, co jste si půjčovali gumu.', p));
+  }
+  return addLog(applyEffects(updatePerson(next, p.id, { relation: clamp(p.relation - 6) }), { stesti: -6 }).g, 'laska', fillPerson(mladi
+    ? '{jmeno} [zakroužkoval|zakroužkovala] MOŽNÁ. Ve třídě se to počítá jako ne, ale svačinu ti [nechal|nechala].'
+    : '{jmeno} [řekl|řekla], že tě má [rád|ráda] jako kamaráda. Tuhle větu by měli zakázat.', p));
+}
+
+/* --- Výchova --- */
+const VLASTNI_VYCHOVA = (g, p) => p.role === 'child' && p.alive && p.age >= 1 && p.age < 18 && !p.vyzivne;
+const nastavVychovu = (g, id, styl) => (isFree(g) && g.people.some((p) => p.id === id && VLASTNI_VYCHOVA(g, p)) ? updatePerson(g, id, { vychova: styl }) : g);
+const hlavniVychova = (p) => Object.entries(p.roky || {}).sort((a, b) => b[1] - a[1]).map(([key]) => key)[0] || 'zadna';
+const popisVychovy = (p) => VYCHOVA[hlavniVychova(p)] || BEZ_VYCHOVY;
+function vyberOsobnost(p) {
+  const los = nahoda();
+  return {
+    prisna: p.relation >= 45 && los < 0.8 ? 'vzorny' : 'vzbourenec', laskava: los < 0.72 ? 'srdcar' : 'mamanek', volna: los < 0.5 ? 'umelec' : 'dobrodruh', zadna: los < 0.5 ? 'samorost' : 'rostak',
+  }[hlavniVychova(p)];
+}
+function advanceVychova(g) {
+  let next = g;
+  zijici(g, 'child').forEach((p) => {
+    if (p.age >= 3 && p.age < 18) {
+      const styl = g.vezeni || p.vyzivne ? 'zadna' : p.vychova || 'zadna';
+      const { inteligence, vztah } = VYCHOVA[styl] || BEZ_VYCHOVY;
+      next = updatePerson(next, p.id, { roky: { ...p.roky, [styl]: ((p.roky || {})[styl] || 0) + 1 }, inteligence: clamp(p.inteligence + rand(...inteligence), 5), relation: clamp(p.relation + rand(...vztah)) });
+    }
+    if (p.age >= 18 && !p.osobnost) {
+      const osobnost = vyberOsobnost(p);
+      next = updatePerson(next, p.id, { osobnost });
+      if (p.age === 18) next = addLog(next, 'rodina', fillPerson(`{jmeno} má osmnáct a je z [něj|ní] ${DITE_OSOBNOSTI[osobnost][p.gender]}. ${DITE_OSOBNOSTI[osobnost].popis}`, p));
+    }
+  });
+  return next;
+}
+FX_SYSTEMY.diteInt = (g, n) => {
+  const p = osobaUdalosti(g);
+  return p && p.role === 'child' ? { g: updatePerson(g, p.id, { inteligence: clamp(p.inteligence + n, 5) }), zmena: { label: `Rozum: ${p.firstName}`, delta: n } } : { g };
+};
+// Kdo pokračuje za potomka, dostane povahu podle toho, jak byl vychovaný
+function povahaPotomka(child) {
+  const { povaha } = popisVychovy(child);
+  const klic = child.osobnost === 'vzbourenec' ? 'rebel' : child.osobnost === 'dobrodruh' ? 'tvrdak' : povaha;
+  return { body: { [klic]: 3 }, hlavni: child.age >= 18 ? klic : null };
+}
+
+/* =====================================================================================
+   LOGIKA: KLINIKA, PLASTIKA A ADOPCE
+   ===================================================================================== */
+
+/* --- Klinika --- */
+const vekMatky = (g) => (g.gender === 'f' ? g.age : getPartner(g).age);
+const jeOckovany = (g) => g.klinika.ockovan !== null && g.klinika.ockovan === g.age - 1;
+function ivfBlocker(g) {
+  if (g.tehotenstvi || g.fronta.some((id) => id.startsWith('porod:'))) return 'Miminko už je na cestě';
+  if (g.gender === 'm' && getPartner(g).gender === 'm') return 'Tady pomůže adopce';
+  return vekMatky(g) > 49 ? 'Na miminko už je pozdě' : '';
+}
+const vyberLecbu = (g, kde) => (isFree(g) && LECBA[kde] ? { ...g, klinika: { ...g.klinika, kde } } : g);
+
+/* --- Plastika --- */
+const cenaPlastiky = (id, kde) => Math.round((PLASTIKY[id].cena * PLASTICKE_KLINIKY[kde].cena) / 500) * 500;
+function plastikaBlocker(g, id, kde) {
+  if (g.age < Math.max(18, PLASTIKY[id].min || 0)) return `Až od ${Math.max(18, PLASTIKY[id].min || 0)} let`;
+  if (g.vezeni) return 'Jsi ve vězení';
+  if (maHotovo(g, 'plastika')) return 'Letos se musíš zahojit';
+  if (g.stats.zdravi < 30) return 'Chce to zdraví aspoň 30 %';
+  if (!PLASTIKY[id].opak && g.plastiky.some((z) => z.id === id && g.age - z.vek < 8)) return 'Tohle už máš hotové';
+  return g.money < cenaPlastiky(id, kde) ? `Chybí ${formatKc(cenaPlastiky(id, kde) - g.money)}` : '';
+}
+const rizikoPlastiky = (g, kde) => PLASTICKE_KLINIKY[kde].riziko + Math.max(0, g.plastiky.length - LIMIT_PLASTIK + 1) * 9;
+function plastikaEvent(key) {
+  const [id, kde] = key.split('-');
+  const z = PLASTIKY[id];
+  const k = PLASTICKE_KLINIKY[kde];
+  const sila = (g) => Math.max(2, Math.round((z.vzhled * k.kouzlo) / (1 + Math.max(0, g.plastiky.length - 2) * 0.35)));
+  return {
+    id: `plastika:${key}`, title: z.label, stitek: k.label, text: 'Na obličeji máš fialové šipky a na sobě plášť, který vzadu nejde zapnout. Anesteziolog se ptá na poslední přání před narkózou.',
+    choices: [
+      volba('Počítat od deseti', vysledek((g) => 100 - rizikoPlastiky(g, kde), z.dobre, (g) => ({ zakrok: { id, ok: true }, vzhled: sila(g), stesti: 7, zdravi: -z.zdravi })), vysledek((g) => rizikoPlastiky(g, kde), z.spatne, { zakrok: { id, ok: false }, vzhled: -Math.round(z.vzhled * 0.8), stesti: -11, zdravi: -z.zdravi - 3 })),
+      volba('Utéct v plášti na tramvaj', vysledek(1, 'Tramvaj číslo devět, plášť vzadu otevřený, důstojnost vepředu taky. Zálohu ti nevrátili.', { stesti: 4, zakrok: null, penize: Math.round(cenaPlastiky(id, kde) * 0.7) })),
+    ],
+  };
+}
+function zacniPlastiku(g, id, kde) {
+  if (!isFree(g) || !PLASTIKY[id] || !PLASTICKE_KLINIKY[kde] || plastikaBlocker(g, id, kde)) return g;
+  return { ...oznac(g, 'plastika'), money: g.money - cenaPlastiky(id, kde), pending: { eventId: `plastika:${id}-${kde}`, result: null } };
+}
+
+/* --- Adopce --- žádost, prověrka, čekání, výběr dítěte a první večer */
+const detiDoma = (g) => zijici(g, 'child').filter((p) => p.age < 18).length;
+function adopceBlocker(g) {
+  if (g.age < 25) return 'Až od 25 let';
+  if (g.age > 55) return 'Jen do 55 let';
+  if (g.vezeni || g.flags.includes('trestany')) return 'Vyžaduje čistý trestní rejstřík';
+  if (!g.job && !maPrijem(g)) return 'Vyžaduje stálý příjem';
+  if (g.cizina) return 'Nejdřív se vrať domů';
+  if (detiDoma(g) >= 5) return 'Doma už je plno';
+  return g.money < ADOPCE_CENA ? `Chybí ${formatKc(ADOPCE_CENA - g.money)}` : '';
+}
+const pripravenost = (g) => clamp(18 + (spolu(g) ? 12 : 0) + (g.housing === 'vlastni' ? 12 : g.housing === 'rodice' ? -8 : 4) + (g.stats.stesti >= 50 ? 6 : 0) + (g.zavislost.alkohol >= 30 ? -15 : 0) + (detiDoma(g) ? 5 : 0));
+function pozadejOAdopci(g) {
+  if (!isFree(g) || g.adopce || adopceBlocker(g)) return g;
+  const next = { ...g, money: g.money - ADOPCE_CENA, adopce: { faze: 'ceka', od: g.age, body: pripravenost(g), deti: [] }, fronta: [...g.fronta, 'adopce-kurz'], pending: { eventId: 'adopce-navsteva', result: null } };
+  return addLog(next, 'rodina', fill('Žádost o adopci je podaná. Měla devatenáct stran a dvacátou jsi {musel|musela} donést ještě jednou.', g));
+}
+function novyKandidat(g, vek) {
+  const gender = pick(['m', 'f']);
+  return { ...createChild(g, gender, pickChildNames(g, gender)[0], null, vek), druhyRodic: null, relation: clamp(74 - vek * 3 + rand(-6, 6)), adoptovane: true, pribeh: pick(PRIBEHY_DETI), sourozenec: null };
+}
+function advanceAdopce(g) {
+  if (!g.adopce) return g;
+  const a = g.adopce;
+  if (g.age > 57 || g.vezeni || g.flags.includes('trestany')) return addLog({ ...g, adopce: null }, 'rodina', 'Úřad tvoji žádost o adopci vyřadil. Dopis byl krátký a papír tlustý.');
+  // Kdo si nevybere hned, uvidí za rok jiné děti
+  if (a.faze === 'ceka' && nahoda() * 100 >= a.body) return addLog({ ...g, adopce: { ...a, body: clamp(a.body + 15) } }, 'rodina', 'Úřednice volala kvůli adopci: „Ještě chvilku.“ Pokojíček zatím hlídá plyšák.');
+  const deti = [novyKandidat(g, rand(0, 3)), novyKandidat(g, rand(3, 7)), novyKandidat(g, rand(6, 12))];
+  if (nahoda() < 0.35) {
+    const maly = novyKandidat({ ...g, people: [...g.people, ...deti] }, Math.max(0, deti[2].age - rand(2, 4)));
+    deti[2] = { ...deti[2], sourozenec: { ...maly, pribeh: '' } };
+  }
+  const next = { ...g, adopce: { ...a, faze: 'vyber', deti } };
+  return a.faze === 'ceka' ? addLog(next, 'rodina', 'Volali z úřadu. Tři děti hledají domov a ty se s nimi můžeš seznámit. Najdeš je ve Vztazích pod Adopcí.') : next;
+}
+function prijmiDite(g, id) {
+  const dite = g.adopce && g.adopce.deti.find((p) => p.id === id);
+  if (!isFree(g) || !dite) return g;
+  const partner = spolu(g) ? getPartner(g) : null;
+  const nove = [dite, dite.sourozenec].filter(Boolean).map((p) => ({ ...p, sourozenec: undefined, druhyRodic: partner ? partner.id : null }));
+  const next = { ...g, adopce: null, people: [...g.people, ...nove], pending: { eventId: 'adopce-vecer', kdo: dite.id, result: null } };
+  return addLog(zazil(next, 'adopce'), 'rodina', fillPerson(nove.length > 1 ? `Rodina se rozrostla rovnou o dva! {jmeno} a ${nove[1].firstName} si do nového pokoje přinesli jeden společný kufr.` : `Rodina se rozrostla! {jmeno} (${yearsLabel(dite.age)}) si do nového pokoje [přinesl|přinesla] plyšového slona.`, dite));
+}
+const zrusAdopci = (g) => (isFree(g) && g.adopce ? addLog({ ...g, adopce: null }, 'rodina', 'Žádost o adopci je stažená. Hvězdy na stropě zatím zůstávají.') : g);
+
+Object.assign(FX_SYSTEMY, {
+  krev: (g, n) => {
+    const krev = g.klinika.krev + n;
+    const next = zazil({ ...g, klinika: { ...g.klinika, krev } }, 'krev');
+    return { g: krev % 10 === 0 ? addLog(next, 'zdravi', `Medaile za ${krev} odběrů! Visí hned vedle diplomu z plavání.`) : next, zmena: { label: 'Odběry krve', delta: n } };
+  },
+  ockovani: (g) => ({ g: { ...g, klinika: { ...g.klinika, ockovan: g.age } }, zmena: { label: 'Očkování', jenText: true } }),
+  laserOci: (g) => ({ g: { ...g, look: { ...g.look, bryle: false } }, zmena: { label: 'Bez brýlí', jenText: true } }),
+  vylecit: (g, { nemoci: seznam }) => { const nemoci = g.nemoci.filter((id) => !seznam.includes(id)); return nemoci.length === g.nemoci.length ? { g } : { g: { ...g, nemoci }, zmena: { label: 'Nemoc je pryč', jenText: true } }; },
+  tehotnost: (g) => (getPartner(g) && !g.tehotenstvi ? { g: zazil({ ...g, tehotenstvi: { druhyRodic: getPartner(g).id } }, 'ivf'), zmena: { label: 'Miminko na cestě', jenText: true } } : { g }),
+  zakrok: (g, z) => {
+    if (!z) return { g };
+    const { id, ok } = z;
+    return { g: { ...g, look: { ...g.look, ...PLASTIKY[id].zmena(g.look) }, plastiky: [...g.plastiky, { id, ok, vek: g.age }] }, zmena: { label: ok ? 'Nová tvář' : 'Nepovedený zákrok', jenText: true, spatne: !ok } };
+  },
+  opravaPlastiky: (g) => ({ g: { ...g, plastiky: g.plastiky.map((z) => (z.ok ? z : { ...z, vyrizeno: true })) } }),
+  adopcePlus: (g, n) => (g.adopce ? { g: { ...g, adopce: { ...g.adopce, body: clamp(g.adopce.body + n) } }, zmena: { label: 'Připravenost', delta: n, percent: true } } : { g }),
+});
+
+/* =====================================================================================
    3) UI KOMPONENTY
    ===================================================================================== */
 
@@ -8921,15 +10213,21 @@ const GLOBAL_CSS = `
 const statColor = (v) => (v > 60 ? COLORS.zelena : v >= 30 ? COLORS.zluta : COLORS.cervena);
 
 const UNIFORMY = {
+  zubar: { barva: '#eef2f4', typ: 'plast' }, chirurg: { barva: '#dcebe6', typ: 'plast' }, lazenskylekar: { barva: '#eef2f4', typ: 'plast' }, porodni: { barva: '#f2e4e8', typ: 'plast' }, genetik: { barva: '#eef2f4', typ: 'plast' }, chemik: { barva: '#eef2f4', typ: 'plast' },
+  pekar: { barva: '#f1f1ee', typ: 'plast' }, cukrar: { barva: '#f1f1ee', typ: 'plast' }, michelin: { barva: '#f1f1ee', typ: 'plast' }, reznik: { barva: '#f1f1ee', typ: 'plast' },
+  zamecnik: { barva: '#31507a', typ: 'monterky' }, kominik: { barva: '#1d1f24', typ: 'monterky' }, pokryvac: { barva: '#7a4a1f', typ: 'monterky' }, kovar: { barva: '#3d4148', typ: 'monterky' }, bagrista: { barva: '#8a6a1c', typ: 'monterky' }, jerabnik: { barva: '#8a6a1c', typ: 'monterky' }, montaznik: { barva: '#31507a', typ: 'monterky' }, technikvytahu: { barva: '#31507a', typ: 'monterky' },
+  celnik: { barva: '#24485c', typ: 'uniforma' }, veznice: { barva: '#2b3a55', typ: 'uniforma' }, horskysluzba: { barva: '#a33024', typ: 'uniforma' }, kapitan: { barva: '#1b2436', typ: 'uniforma' }, pruvodci: { barva: '#2b3a55', typ: 'uniforma' }, kosmonaut: { barva: '#c9702a', typ: 'uniforma' },
+  soudni: { barva: '#24272e', typ: 'sako' }, zalobce: { barva: '#24272e', typ: 'sako' }, diplomat: { barva: '#2c3240', typ: 'sako' }, broker: { barva: '#2c3240', typ: 'sako' }, auditor: { barva: '#3a4356', typ: 'sako' }, hotelier: { barva: '#3a4356', typ: 'sako' },
   policista: { barva: '#1f3a5f', typ: 'uniforma' }, vojak: { barva: '#4d5a3a', typ: 'uniforma' }, lekar: { barva: '#eef2f4', typ: 'plast' }, kuchar: { barva: '#f1f1ee', typ: 'plast' },
   automechanik: { barva: '#31507a', typ: 'monterky' }, elektrikar: { barva: '#7a4a1f', typ: 'monterky' }, svarec: { barva: '#3d4148', typ: 'monterky' }, truhlar: { barva: '#5b4a2e', typ: 'monterky' }, zednik: { barva: '#6a6d73', typ: 'monterky' },
   hasic: { barva: '#7c2420', typ: 'uniforma' }, straznik: { barva: '#24485c', typ: 'uniforma' }, pilot: { barva: '#1b2436', typ: 'uniforma' }, strojvedouci: { barva: '#2b3a55', typ: 'uniforma' }, sestra: { barva: '#cfe6ea', typ: 'plast' }, zachranar: { barva: '#b5482f', typ: 'uniforma' }, lekarnik: { barva: '#eef2f4', typ: 'plast' }, veterinar: { barva: '#dcebdd', typ: 'plast' }, vedec: { barva: '#eef2f4', typ: 'plast' }, notar: { barva: '#24272e', typ: 'sako' },
   instalater: { barva: '#31507a', typ: 'monterky' }, manazer: { barva: '#2c3240', typ: 'sako' }, pravnik: { barva: '#24272e', typ: 'sako' }, makler: { barva: '#3a4356', typ: 'sako' },
 };
 
-function Avatar({ gender, age, look, mood = 70, dead = false, size = 64, prace = null, vezen = false }) {
+function Avatar({ gender, age: skutecnyVek, look, mood = 70, dead = false, size = 64, prace = null, vezen = false }) {
   const uid = useRef(`av${newId()}`).current;
   const p = podoba(look);
+  const age = skutecnyVek >= 40 && look.omlazeni ? Math.max(38, skutecnyVek - look.omlazeni) : skutecnyVek;
   const male = gender === 'm';
   const stage = age < 3 ? 'baby' : age < 12 ? 'child' : age < 18 ? 'teen' : age < 64 ? 'adult' : 'senior';
   const dite = stage === 'baby' || stage === 'child';
@@ -9872,10 +11170,20 @@ function PersonView({ game, person, on }) {
       <PersonLine person={person} status={personStatus(person)} />
       {person.rys && person.age >= 3 && <p className="m-0 mt-3 text-base"><strong className="font-semibold">Povaha: {rysLabel(person)}.</strong> <span className="text-zinc-300">{RYSY[person.rys].popis}{isPartner && person.povaha ? ` Navíc ${person.povaha}.` : ''}</span></p>}
       {person.role === 'child' && <InfoRow label="Inteligence">{person.inteligence} %</InfoRow>}
+      {person.adoptovane && <InfoRow label="Do rodiny">Adopcí</InfoRow>}
+      {person.osobnost && <InfoRow label="Osobnost">{DITE_OSOBNOSTI[person.osobnost][person.gender]}</InfoRow>}
+      {VLASTNI_VYCHOVA(game, person) && (
+        <div className="pt-3">
+          <p className="m-0 mb-2 text-base text-zinc-400">Výchova</p>
+          <Tabs tabs={Object.entries(VYCHOVA).map(([key, v]) => [key, v.label])} value={person.vychova} onChange={(styl) => on.vychova(person.id, styl)} />
+          <p className="m-0 text-sm text-zinc-400">{person.vychova ? VYCHOVA[person.vychova].popis : 'Zatím roste samo. Vyber styl, projeví se v dospělosti.'}</p>
+        </div>
+      )}
       {person.vyzivne && <InfoRow label="Výživné">{formatKc(5500)} měsíčně</InfoRow>}
       {canInteract(person) ? (
         <ul className="list-none m-0 mt-2 p-0">
-          {isPartner && <OfferRow title="Jít na rande" detail="1 800 Kč, vztah a štěstí" blocker={partnerBlocker(game, 'rande')} action="Vyrazit" onClick={() => on.partner('rande')} krok={{ t: 'rande' }} />}
+          {person.role === 'friend' && muzeChodit(game, person) && <OfferRow title={obaDospeli(game, person) ? 'Vyznat lásku' : 'Zeptat se, jestli spolu budete chodit'} detail={`Šance ${sanceVyznani(game, person)} %`} blocker={vyznaniBlocker(game, person)} action="Zeptat se" onClick={() => on.vyznat(person.id)} />}
+          {isPartner && <OfferRow title={game.age < 18 ? 'Jít do kina' : 'Jít na rande'} detail={`${formatKc(cenaRande(game))}, vztah a štěstí`} blocker={partnerBlocker(game, 'rande')} action="Vyrazit" onClick={() => on.partner('rande')} krok={{ t: 'rande' }} />}
           {Object.entries(INTERACTIONS).map(([key, i]) => (
             <OfferRow key={key} title={i.label} detail={key === 'darek' ? `${i.hint} (${formatKc(giftCost(game))})` : i.hint} blocker={interactionBlocker(game, person, key)} action="Udělat" onClick={() => on.interact(person.id, key)} krok={{ t: 'vztah', k: key, id: person.id }} />
           ))}
@@ -9970,7 +11278,7 @@ function AcquaintanceView({ game, person: p, on }) {
           {vzpominky.map((v, i) => <InfoRow key={i} label={<span style={{ color: v.n > 0 ? COLORS.zelena : COLORS.cervena }}>{v.nazev}</span>}>{game.age - v.vek < 1 ? 'letos' : `před ${game.age - v.vek === 1 ? 'rokem' : `${game.age - v.vek} lety`}`}</InfoRow>)}
         </div>
       )}
-      {p.alive && <div className="mt-2"><OfferList offers={akceZnameho(game, p).map((key) => ({ id: key, title: LIDE_AKCE[key].label, detail: LIDE_AKCE[key].hint, blocker: lideBlocker(game, p, key), action: 'Udělat', onClick: () => on.podnikni(p.id, key) }))} /></div>}
+      {p.alive && <div className="mt-2"><OfferList offers={akceZnameho(game, p).map((key) => ({ id: key, title: key === 'rande' && !obaDospeli(game, p) ? 'Zeptat se, jestli spolu budete chodit' : LIDE_AKCE[key].label, detail: key === 'rande' ? `Šance ${sanceVyznani(game, p)} %` : LIDE_AKCE[key].hint, blocker: lideBlocker(game, p, key), action: 'Udělat', onClick: () => on.podnikni(p.id, key) }))} /></div>}
     </div>
   );
 }
@@ -9990,7 +11298,7 @@ function RelationsSheet({ game, onClose, on, zalozka }) {
     game.drby.length > 0 && { id: 'drby', icon: Mic, label: 'Drby', stav: `${game.drby[0].jmeno} ${game.drby[0].text}` },
     game.age >= 6 && !game.vezeni && { id: 'novi', icon: UserPlus, label: 'Noví lidé', stav: game.parta ? `Parta ${game.parta.jmeno}` : 'Kamarádi, parta, rozšíření rodiny' },
   ].filter(Boolean);
-  const titul = person ? person.firstName : clovek ? clovek.firstName : kruh ? KRUHY[kruh].label : { seznamka: 'Seznamka', drby: 'Drby', novi: 'Noví lidé' }[view] || 'Vztahy';
+  const titul = person ? person.firstName : clovek ? clovek.firstName : kruh ? KRUHY[kruh].label : { seznamka: 'Seznamka', drby: 'Drby', novi: 'Noví lidé', adopce: 'Adopce' }[view] || 'Vztahy';
   const zpet = () => { setView(clovek ? odkud : null); setOdkud(null); };
   return (
     <Dialog key={view || 'koren'} title={titul} onClose={onClose} onBack={view ? zpet : null}>
@@ -9999,12 +11307,12 @@ function RelationsSheet({ game, onClose, on, zalozka }) {
         {clovek && <AcquaintanceView game={game} person={clovek} on={on} />}
         {kruh && <CircleView game={game} kruh={kruh} onOpen={(id) => { setOdkud(kruh); setView(id); }} />}
         {view === 'drby' && <GossipView game={game} />}
+        {view === 'adopce' && <AdoptionView game={game} on={on} />}
         {view === 'seznamka' && <DatingView game={game} on={on} />}
         {view === 'novi' && (
           <div>
             <AkceList game={game} skupina="pratele" onAkce={on.akce} />
             {viditelneAkce(game, 'parta').length > 0 && <div><SectionTitle>{game.parta ? `Parta ${game.parta.jmeno}` : 'Parta'}</SectionTitle>{game.parta && <Meter label="Soudržnost" value={game.parta.drzi} />}<AkceList game={game} skupina="parta" onAkce={on.akce} /></div>}
-            {game.age >= 25 && <ul className="list-none m-0 p-0"><OfferRow title="Adoptovat dítě" detail={`Řízení stojí ${formatKc(ADOPTION_COST)} a nemusí vyjít`} blocker={adoptionBlocker(game)} action="Požádat" onClick={on.adopt} /></ul>}
           </div>
         )}
         {!view && (
@@ -10018,6 +11326,7 @@ function RelationsSheet({ game, onClose, on, zalozka }) {
                 <ul className="list-none m-0 p-0">{list.map((p) => <RadkaCloveka key={p.id} p={p} status={personStatus(p)} onOpen={() => setView(p.id)} />)}</ul>
               </div>
             ))}
+            {game.age >= 25 && !game.vezeni && (game.age <= 55 || game.adopce) && <div><SectionTitle>Rozšíření rodiny</SectionTitle><Rozcestnik onOpen={setView} polozky={[{ id: 'adopce', icon: Baby, label: 'Adopce', stav: !game.adopce ? 'Dát dítěti domov' : game.adopce.faze === 'ceka' ? 'Žádost běží' : 'Vyber, koho vezmeš domů', vyrazne: Boolean(game.adopce) && game.adopce.faze === 'vyber' }]} /></div>}
             {okoli.length > 0 && <div><SectionTitle>Lidé kolem</SectionTitle><Rozcestnik polozky={okoli} onOpen={setView} /></div>}
           </div>
         )}
@@ -10394,6 +11703,100 @@ function PropertySheet({ game, onClose, on, zalozka }) {
   );
 }
 
+/* --- Klinika, plastika a adopce --- */
+function ClinicView({ game, on }) {
+  const { kde } = game.klinika;
+  return (
+    <div>
+      <Tabs tabs={Object.entries(LECBA).map(([key, l]) => [key, l.label])} value={kde} onChange={on.lecba} />
+      <p className="m-0 text-base text-zinc-400">{LECBA[kde].popis}</p>
+      <SectionTitle>{game.nemoci.length ? 'Tvoje nemoci' : 'Nic ti není'}</SectionTitle>
+      <ul className="list-none m-0 p-0">
+        {game.nemoci.map((id) => <OfferRow key={id} title={ILLNESSES[id].label} detail={`Šance na uzdravení ${sanceLecby(game, id)} %`} price={cenaLeku(game, id) ? formatKc(cenaLeku(game, id)) : 'Zdarma'} blocker={doctorBlocker(game, id)} action="Léčit" onClick={() => on.doctor(id)} />)}
+      </ul>
+      <SectionTitle>Vyšetření a zákroky</SectionTitle>
+      <AkceList game={game} skupina="klinika" onAkce={on.akce} />
+    </div>
+  );
+}
+
+function SurgeryView({ game, on }) {
+  const [kde, setKde] = useState('promena');
+  const [id, setId] = useState(null);
+  const k = PLASTICKE_KLINIKY[kde];
+  if (game.age < 18) return <p className="m-0 text-base text-zinc-400">Plastická chirurgie je až od osmnácti. Do té doby se obličej mění sám a zadarmo.</p>;
+  return (
+    <div>
+      <Tabs tabs={Object.entries(PLASTICKE_KLINIKY).map(([key, x]) => [key, { garaz: 'Garáž', promena: 'Proměna', ustav: 'Švýcaři' }[key] || x.label])} value={kde} onChange={setKde} />
+      <p className="m-0 text-base text-zinc-400">{k.label}. {k.popis} Nepovede se {rizikoPlastiky(game, kde)} ze 100.</p>
+      {id && (
+        <div className="mt-4 rounded-2xl p-4" style={{ background: COLORS.plocha2 }}>
+          <div className="flex items-center justify-center gap-4">
+            <span className="text-center text-sm text-zinc-400"><Avatar gender={game.gender} age={game.age} look={game.look} size={96} />Teď</span>
+            <ArrowRight size={20} aria-hidden="true" />
+            <span className="text-center text-sm text-zinc-400"><Avatar gender={game.gender} age={game.age} look={{ ...game.look, ...PLASTIKY[id].zmena(game.look) }} mood={90} size={96} />Potom</span>
+          </div>
+          <p className="m-0 mt-3 mb-3 text-center text-base">{PLASTIKY[id].label}, {formatKc(cenaPlastiky(id, kde))}</p>
+          <PrimaryButton disabled={Boolean(plastikaBlocker(game, id, kde))} onClick={() => on.plastika(id, kde)}>{plastikaBlocker(game, id, kde) || 'Lehnout si na stůl'}</PrimaryButton>
+        </div>
+      )}
+      <SectionTitle>Zákroky</SectionTitle>
+      <ul className="list-none m-0 p-0">
+        {Object.entries(PLASTIKY).map(([key, z]) => <OfferRow key={key} title={z.label} detail={z.hint} price={formatKc(cenaPlastiky(key, kde))} blocker={plastikaBlocker(game, key, kde)} action={id === key ? 'Vybráno' : 'Prohlédnout'} onClick={() => setId(key)} />)}
+      </ul>
+      {game.plastiky.length > 0 && (
+        <div>
+          <SectionTitle>Co už máš za sebou</SectionTitle>
+          {game.plastiky.map((z, i) => <InfoRow key={`${z.id}${i}`} label={`${PLASTIKY[z.id].label}, ${yearsLabel(z.vek)}`}>{z.ok ? 'Povedlo se' : z.vyrizeno ? 'Reklamováno' : 'Nepovedlo se'}</InfoRow>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AdoptionView({ game, on }) {
+  const a = game.adopce;
+  if (!a) {
+    return (
+      <div>
+        <p className="m-0 text-base text-zinc-300">Nejdřív žádost a návštěva z úřadu, potom kurz a čekání. Nakonec se seznámíš se třemi dětmi a rozhodneš se.</p>
+        <Meter label="Připravenost domova" value={pripravenost(game)} />
+        <p className="m-0 mt-2 mb-3 text-sm text-zinc-400">Zvedá ji partner, vlastní bydlení a dobrá nálada.</p>
+        <ul className="list-none m-0 p-0"><OfferRow title="Podat žádost" detail="Čekání trvá rok i déle" price={formatKc(ADOPCE_CENA)} blocker={adopceBlocker(game)} action="Podat" onClick={on.adopce} /></ul>
+      </div>
+    );
+  }
+  return (
+    <div>
+      {a.faze === 'ceka' ? (
+        <div>
+          <p className="m-0 text-base text-zinc-300">Žádost leží na úřadě. Každý rok je šance, že zavolají.</p>
+          <Meter label="Šance na letošek" value={a.body} />
+        </div>
+      ) : (
+        <div>
+          <p className="m-0 text-base text-zinc-300">Tyhle děti hledají domov. Když si letos nevybereš, za rok to budou jiné.</p>
+          {a.deti.map((p) => (
+            <div key={p.id} className="mt-3 rounded-2xl p-4" style={{ background: COLORS.plocha2 }}>
+              <div className="flex items-center gap-3">
+                <Avatar gender={p.gender} age={p.age} look={p.look} size={64} />
+                {p.sourozenec && <Avatar gender={p.sourozenec.gender} age={p.sourozenec.age} look={p.sourozenec.look} size={52} />}
+                <div>
+                  <p className="m-0 text-lg font-semibold">{p.firstName}{p.sourozenec ? ` a ${p.sourozenec.firstName}` : ''}</p>
+                  <p className="m-0 text-sm text-zinc-400">{p.age ? yearsLabel(p.age) : 'Miminko'}{p.sourozenec ? `, ${p.sourozenec.age ? yearsLabel(p.sourozenec.age) : 'miminko'}. Sourozenci, jen spolu` : ''}</p>
+                </div>
+              </div>
+              <p className="m-0 mt-3 mb-3 text-base">{p.age < 2 ? 'Zatím hlavně spí. Občas otevře jedno oko a zkontroluje svět.' : p.pribeh}</p>
+              <PrimaryButton onClick={() => on.prijmout(p.id)}>Vzít domů</PrimaryButton>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="mt-4"><ConfirmButton label="Stáhnout žádost" question="Opravdu stáhnout? Poplatek nevrátí." yes="Stáhnout" onConfirm={on.zrusAdopci} /></div>
+    </div>
+  );
+}
+
 function PrisonView({ game, on }) {
   const { vezeni } = game;
   return (
@@ -10416,22 +11819,29 @@ function PrisonView({ game, on }) {
 const KATEGORIE = {
   volno: { label: 'Volný čas', icon: Dumbbell, stav: () => 'Sport, knihy, kino, výlety' },
   tradice: { label: 'Tradice a loterie', icon: PartyPopper, stav: () => 'Svátky, houby, gril, los' },
-  zdravi: { label: 'Zdraví', icon: HeartPulse, stav: (g) => (g.nemoci.length ? ILLNESSES[nejhorsiNemoc(g)].label : g.yearly.lekar.includes('prohlidka') ? 'Letos po prohlídce' : 'Lékař, terapie, pojištění'), pozor: (g) => g.nemoci.length > 0 },
+  zdravi: { label: 'Zdraví', icon: HeartPulse, systemy: ['klinika', 'plastika', 'zdravi'], stav: (g) => (g.nemoci.length ? ILLNESSES[nejhorsiNemoc(g)].label : g.yearly.lekar.includes('prohlidka') ? 'Letos po prohlídce' : 'Lékař, terapie, pojištění'), pozor: (g) => g.nemoci.length > 0 },
   domov: { label: 'Rod a zvířata', icon: PawPrint, systemy: ['mazlicci', 'rod', 'stari'], stav: (g) => (g.mazlicci.length ? g.mazlicci.map((m) => m.jmeno).join(', ') : 'Mazlíčci, sídlo, závěť') },
   svet: { label: 'Cesty a město', icon: Plane, systemy: ['cesty', 'mesto'], stav: (g) => (g.cizina ? `Žiješ v zahraničí: ${mestoTed(g)}` : 'Dovolená, stěhování, cizina') },
   verejne: { label: 'Veřejný život', icon: Landmark, systemy: ['politika', 'armada', 'slava', 'sbirka'], stav: (g) => (g.politika.funkce ? nazevFunkce(g) : g.age >= 18 && volbyLetos(rok(g)).length ? 'Letos se volí' : 'Volby, armáda, sláva'), pozor: (g) => g.age >= 18 && volbyLetos(rok(g)).some((typ) => !g.politika.hlasy[typ]) },
   pravo: { label: 'Právo a podsvětí', icon: Scale, systemy: ['policie', 'soudy', 'podsveti'], stav: (g) => (g.policie.vysetrovani ? 'Vyšetřují tě' : g.spor ? 'Běží soudní spor' : g.gang ? gangTitul(g) : 'Policie, soudy, zločin'), pozor: (g) => Boolean(g.policie.vysetrovani || g.spor) },
 };
-const kategorieSystemu = (key) => (key === 'zdravi' ? 'k-zdravi' : `k-${Object.keys(KATEGORIE).find((k) => (KATEGORIE[k].systemy || []).includes(key))}`);
+const kategorieSystemu = (key) => `k-${Object.keys(KATEGORIE).find((k) => (KATEGORIE[k].systemy || []).includes(key))}`;
 const radkySystemu = (game, klice) => klice.filter((key) => !SYSTEMY[key].kdy || SYSTEMY[key].kdy(game)).map((key) => ({ id: key, icon: SYSTEMY[key].icon, label: SYSTEMY[key].label, stav: SYSTEMY[key].stav(game) }));
 
 function LeisureView({ game, on }) {
-  return [...new Set(Object.values(ACTIVITIES).map((a) => a.skupina))].map((group) => (
+  const krouzky = game.age >= 6 && game.age <= 17 && (
+    <div key="krouzky">
+      <SectionTitle>Kroužky</SectionTitle>
+      <Poznamka>Dva za rok. Po třech letech přijde odměna.</Poznamka>
+      <OfferList offers={Object.entries(KROUZKY).map(([key, k]) => ({ id: key, title: k.label, detail: k.hint, price: game.krouzky[key] ? `Chodíš ${yearsLabel(game.krouzky[key])}` : '', blocker: krouzekBlocker(game, key), action: 'Chodit', onClick: () => on.krouzek(key), krok: { t: 'krouzek', k: key } }))} />
+    </div>
+  );
+  return [krouzky, ...[...new Set(Object.values(ACTIVITIES).map((a) => a.skupina))].map((group) => (
     <div key={group}>
       <SectionTitle>{group}</SectionTitle>
       <OfferList offers={Object.entries(ACTIVITIES).filter(([, a]) => a.skupina === group).map(([key, a]) => ({ id: key, title: a.label, price: activityCost(game, key) ? formatKc(activityCost(game, key)) : 'Zdarma', blocker: activityBlocker(game, key), action: 'Vyrazit', onClick: () => on.activity(key), krok: { t: 'aktivita', k: key } }))} />
     </div>
-  ));
+  ))];
 }
 
 function TraditionView({ game, on }) {
@@ -10444,21 +11854,20 @@ function TraditionView({ game, on }) {
   );
 }
 
-function DoctorView({ game, on, onOpen }) {
+function DoctorView({ game, on }) {
   return (
     <div>
       <ul className="list-none m-0 p-0">
         {game.nemoci.map((id) => <OfferRow key={id} title={ILLNESSES[id].label} detail={`Zdraví klesá až o ${ILLNESSES[id].ubytek} % ročně`} price={cenaLeku(game, id) ? formatKc(cenaLeku(game, id)) : game.age >= 18 ? 'Hradí nadstandard' : 'Hradí rodiče a pojišťovna'} blocker={doctorBlocker(game, id)} action="Léčit" onClick={() => on.doctor(id)} />)}
         <OfferRow title="Preventivní prohlídka" detail="Hradí pojišťovna" blocker={game.yearly.lekar.includes('prohlidka') ? 'Letos už máš hotovo' : ''} action="Objednat" onClick={on.checkup} krok={{ t: 'prohlidka' }} />
       </ul>
-      <Rozcestnik polozky={[{ id: 'zdravi', icon: Brain, label: 'Hlava a pojištění', stav: SYSTEMY.zdravi.stav(game) }]} onOpen={onOpen} />
     </div>
   );
 }
 
 function ActivitiesSheet({ game, onClose, on, zalozka }) {
   const [view, setView] = useState(zalozka || null);
-  const View = { policie: PoliceView, podsveti: UnderworldView, soudy: CourtView, cesty: TravelView, zdravi: HealthView, mesto: CityView, rod: DynastyView, stari: SeniorView, politika: PoliticsView, armada: ArmyView, slava: FameView, mazlicci: PetsView, sbirka: ChallengeView }[view];
+  const View = { policie: PoliceView, podsveti: UnderworldView, soudy: CourtView, cesty: TravelView, klinika: ClinicView, plastika: SurgeryView, zdravi: HealthView, mesto: CityView, rod: DynastyView, stari: SeniorView, politika: PoliticsView, armada: ArmyView, slava: FameView, mazlicci: PetsView, sbirka: ChallengeView }[view];
   const kategorie = view && view.startsWith('k-') ? view.slice(2) : null;
   if (game.vezeni) return <Dialog title="Vězení" onClose={onClose}><div className="px-5 pb-6"><PrisonView game={game} on={on} /></div></Dialog>;
   const nazev = View ? { politika: 'Volby a politika', sbirka: 'Životní výzva', zdravi: 'Hlava a pojištění', soudy: 'Soudní spory', cesty: 'Cesty a cizina', mesto: 'Město a stěhování' }[view] || SYSTEMY[view].label : kategorie ? KATEGORIE[kategorie].label : 'Aktivity';
@@ -10469,7 +11878,7 @@ function ActivitiesSheet({ game, onClose, on, zalozka }) {
         {!view && <Rozcestnik onOpen={(key) => setView(`k-${key}`)} polozky={Object.entries(KATEGORIE).map(([id, k]) => ({ id, icon: k.icon, label: k.label, stav: k.stav(game), vyrazne: Boolean(k.pozor && k.pozor(game)) }))} />}
         {kategorie === 'volno' && <LeisureView game={game} on={on} />}
         {kategorie === 'tradice' && <TraditionView game={game} on={on} />}
-        {kategorie === 'zdravi' && <DoctorView game={game} on={on} onOpen={setView} />}
+        {kategorie === 'zdravi' && <DoctorView game={game} on={on} />}
         {kategorie && KATEGORIE[kategorie].systemy && <Rozcestnik polozky={radkySystemu(game, KATEGORIE[kategorie].systemy)} onOpen={setView} />}
       </div>
     </Dialog>
@@ -10609,6 +12018,13 @@ function OverviewSheet({ game, onClose }) {
             <ul className="list-none m-0 p-0">{SYNERGIE.filter((x) => x.kdy(game)).map((x) => <li key={x.id} className="py-3 border-b border-zinc-800"><span className="block font-semibold">{x.label}</span><span className="block mt-1 text-sm text-zinc-400">{x.text}</span></li>)}</ul>
           </div>
         )}
+        {(game.nature.hlavni || smerPovahy(game)) && (
+          <div>
+            <SectionTitle>Povaha</SectionTitle>
+            <p className="m-0 font-semibold">{game.nature.hlavni ? nazevPovahy(game, game.nature.hlavni) : `Zatím to vypadá na: ${nazevPovahy(game, smerPovahy(game)).toLowerCase()}`}</p>
+            <p className="m-0 mt-1 text-sm text-zinc-400">{fill(POVAHY_HRACE[game.nature.hlavni || smerPovahy(game)].popis, game)} {POVAHY_HRACE[game.nature.hlavni || smerPovahy(game)].vliv}.</p>
+          </div>
+        )}
         <h3 className="text-base font-semibold mt-4 mb-2">Co o tobě platí</h3>
         {game.flags.length ? (
           <ul className="list-none flex flex-wrap gap-2 m-0 p-0">
@@ -10643,7 +12059,7 @@ function AkceList({ game, skupina, onAkce }) {
   return (
     <ul className="list-none m-0 p-0">
       {viditelneAkce(game, skupina).map((key) => (
-        <OfferRow key={key} title={AKCE[key].label} detail={AKCE[key].hint} price={cenaAkce(game, key) ? formatKc(cenaAkce(game, key)) : ''} blocker={fill(akceBlocker(game, key), game)} action="Udělat" onClick={() => onAkce(key)} krok={{ t: 'akce', k: key }} />
+        <OfferRow key={key} title={AKCE[key].label} detail={typeof AKCE[key].hint === 'function' ? AKCE[key].hint(game) : AKCE[key].hint} price={cenaAkce(game, key) ? formatKc(cenaAkce(game, key)) : ''} blocker={fill(akceBlocker(game, key), game)} action="Udělat" onClick={() => onAkce(key)} krok={{ t: 'akce', k: key }} />
       ))}
     </ul>
   );
@@ -10875,7 +12291,9 @@ const SYSTEMY = {
   podsveti: { label: 'Podsvětí', icon: Skull, stav: (g) => (g.gang ? gangTitul(g) : 'Čisté ruce') },
   soudy: { label: 'Soudy', icon: Scale, stav: (g) => (g.spor ? SPORY[g.spor.typ].label : 'Žádný spor') },
   cesty: { label: 'Cesty', icon: Plane, stav: (g) => (g.cizina ? ZEME[g.cizina.zeme].mesto : `${g.procestovano.length} ${g.procestovano.length === 1 ? 'razítko' : g.procestovano.length > 1 && g.procestovano.length < 5 ? 'razítka' : 'razítek'} v pasu`) },
-  zdravi: { label: 'Hlava', icon: Brain, stav: (g) => (Math.max(g.zavislost.alkohol, g.zavislost.automaty) >= 45 ? 'Potřebuješ pomoc' : maPojisteni(g, 'zivotni') || maPojisteni(g, 'zdravotni') ? 'Pojištění platí' : 'Terapie a pojištění') },
+  klinika: { label: 'Klinika', icon: HeartPulse, stav: (g) => (g.nemoci.length ? `Léčba v zařízení: ${LECBA[g.klinika.kde].label.toLowerCase()}` : 'Vyšetření, zákroky, dárcovství') },
+  plastika: { label: 'Plastická chirurgie', icon: Sparkles, stav: (g) => (g.plastiky.length ? `${g.plastiky.length}krát pod nožem` : 'Nos, víčka, vlasy, lifting') },
+  zdravi: { label: 'Hlava a pojištění', icon: Brain, stav: (g) => (Math.max(g.zavislost.alkohol, g.zavislost.automaty) >= 45 ? 'Potřebuješ pomoc' : maPojisteni(g, 'zivotni') || maPojisteni(g, 'zdravotni') ? 'Pojištění platí' : 'Terapie a pojištění') },
   mesto: { label: 'Město', icon: MapIcon, stav: (g) => `${g.city.name}, ${mesto(g).label.toLowerCase()}` },
   rod: { label: 'Rod', icon: Castle, stav: (g) => `Pověst ${g.rod.povest} %` },
   stari: { label: 'Stáří a závěť', icon: Hourglass, kdy: (g) => g.age >= 50, stav: (g) => (vDomove(g) ? 'Bydlíš v domově' : g.zavet ? 'Závěť sepsaná' : 'Bez závěti') },
@@ -12120,9 +13538,13 @@ export default function App() {
     blizci: () => krok({ t: 'blizci' }),
     partner: (key) => (key === 'rande' ? krok({ t: 'rande' }) : act((g) => startPartnerStep(g, key))),
     breakUp: () => act(breakUp),
+    vyznat: (id) => act((g) => vyznej(g, id)),
+    vychova: (id, styl) => setGame(nastavVychovu(game, id, styl)),
     dating: (key) => setGame(openDating(game, key)),
     askOut: (id) => act((g) => askOut(g, id)),
-    adopt: () => act(adopt),
+    adopce: () => act(pozadejOAdopci),
+    prijmout: (id) => act((g) => prijmiDite(g, id)),
+    zrusAdopci: () => setGame(zrusAdopci(game)),
     podnikni: (id, key) => act((g) => podnikni(g, id, key)),
     spolecne: (id, key) => act((g) => spolecne(g, id, key)),
     akce: (k) => krok({ t: 'akce', k }),
@@ -12161,6 +13583,9 @@ export default function App() {
   };
   const activities = {
     activity: (k) => krok({ t: 'aktivita', k }),
+    krouzek: (k) => krok({ t: 'krouzek', k }),
+    lecba: (kde) => setGame(vyberLecbu(game, kde)),
+    plastika: (id, kde) => act((g) => zacniPlastiku(g, id, kde)),
     mesto: (name) => act((g) => prestehuj(g, name)),
     move: (key) => act((g) => moveTo(g, key)),
     sidlo: (id) => act((g) => zvolSidlo(g, id)),
