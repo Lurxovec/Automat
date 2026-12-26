@@ -2,6 +2,8 @@
 import { build } from 'esbuild';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { availableParallelism } from 'node:os';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 
 const source = await readFile(new URL('../src/Zivotabeh.jsx', import.meta.url), 'utf8');
 const names = [...source.matchAll(/^(?:function|const) ([A-Za-z_]+)/gm)].map((m) => m[1]);
@@ -17,10 +19,10 @@ const any = (list) => list[rnd(list.length)];
 const count = (obj, key) => { obj[key] = (obj[key] || 0) + 1; };
 
 /* --- Statická kontrola dat --- */
-const all = [...G.EVENTS, ...G.MILESTONES, ...G.INICIATIVY];
+const all = [...G.EVENTS, ...G.MILESTONES, ...G.INICIATIVY, ...G.LIDE_UDALOSTI];
 const osoba = G.createPerson ? { gender: 'f' } : null;
-for (const e of G.INICIATIVY) for (const t of [e.text, ...e.choices.flatMap((c) => [c.label, ...c.outcomes.map((o) => o.text)])]) {
-  for (const gender of ['m', 'f']) assert.ok(!/[[\]|{}]/.test(G.fillPerson(t, { ...osoba, gender, firstName: 'Jana', lastName: 'Nováková' }).replace(/\{osoba\}/g, 'Jana').replace(/\{([^{}|]*)\|([^{}]*)\}/g, '$1')), `${e.id}: ${t}`);
+for (const e of [...G.INICIATIVY, ...G.LIDE_UDALOSTI]) for (const t of [e.title, e.text, ...e.choices.flatMap((c) => [c.label, ...c.outcomes.map((o) => o.text)])]) {
+  for (const gender of ['m', 'f']) assert.ok(!/[[\]|{}]/.test(G.fillPerson(t, { ...osoba, gender, firstName: 'Jana', lastName: 'Nováková' }).replace(/\{osoba\}|\{skutek\}|\{jmenoHrace\}/g, 'Jana').replace(/\{([^{}|]*)\|([^{}]*)\}/g, '$1')), `${e.id}: ${t}`);
   assert.ok(e.rys === undefined || G.RYSY[e.rys], e.id);
 }
 for (const e of G.EVENTS) if (e.svet) assert.ok(G.SVET[e.svet], e.id);
@@ -49,6 +51,15 @@ function checkState(g) {
   assert.ok(Number.isInteger(g.money), `peníze ${g.money}`);
   for (const p of g.people) assert.ok(p.relation >= 0 && p.relation <= 100, `vztah ${p.relation}`);
   assert.ok(Number.isFinite(G.netWorth(g)), 'čisté jmění');
+  assert.ok(g.znami.length <= G.MAX_ZNAMYCH + 1 && g.drby.length <= 14, `známých ${g.znami.length}`);
+  assert.ok(g.dead || g.vezeni || G.srovnejLidi(g).znami.filter((p) => G.jeVanek(p) && p.alive).length === 1, 'Vaněk je vždycky právě jeden');
+  for (const p of g.znami) {
+    for (const v of [p.relation, p.uspech]) assert.ok(Number.isInteger(v) && v >= 0 && v <= 100, `známý ${v}`);
+    assert.ok(p.zasluhy >= -6 && p.zasluhy <= 6 && p.pamet.length <= 6 && G.RYSY[p.rys] && G.titulZnameho(p), 'známý');
+    assert.ok(!/undefined|NaN|[{}|[\]]/.test(`${p.job || ''}${p.novinka}${p.pamet.map((v) => v.nazev).join()}`), `${p.novinka} ${p.job}`);
+  }
+  if (g.job && !g.dead) { const s = G.srovnejLidi(g); assert.ok(G.getSef(s), 'práce bez šéfa'); assert.equal(G.srovnejLidi(s), s, 'srovnání lidí se neustálí'); }
+  if (g.pending && !g.pending.result) { const e = G.getEvent(g.pending.eventId); for (const t of [e.title, e.text, ...e.choices.map((c) => c.label)]) assert.ok(!/undefined|NaN|[{}|[\]]/.test(G.fill(t, g)), `${e.id}: ${G.fill(t, g)}`); }
   assert.ok(g.people.filter((p) => p.role === 'partner' && p.alive).length <= 1, 'víc partnerů');
   if (g.housing === 'vlastni') assert.ok(g.nemovitosti.some((n) => n.id === g.domov), 'bydlí v prodaném domě');
   else assert.equal(g.domov, null);
@@ -73,7 +84,7 @@ function checkState(g) {
   if (g.job) assert.ok(g.job.plat > 0 && G.jobTitle(g) && g.job.vykon >= 0 && g.job.vykon <= 100);
 }
 
-const stats = { udalosti: {}, prace: {}, vzdelani: {}, obory: {}, konec: [], jmeni65: [], ve40: [], insolvence: 0, zazito: {}, nemoci: {}, akce: {}, funkce: {}, hodnosti: {}, slava: {}, firmy: [], role: {}, ozveny: 0, vysetrovani: 0, stuhy: {}, generace: {}, priciny: {}, zeme: {}, spory: {}, svet: {}, synergie: {}, gang: {}, konecRole: {}, nove: {}, mesta: {}, povest: [], chvile: {}, napady: {}, kurzy: {}, dalkove: 0 };
+const stats = { lide: {}, udalosti: {}, prace: {}, vzdelani: {}, obory: {}, konec: [], jmeni65: [], ve40: [], insolvence: 0, zazito: {}, nemoci: {}, akce: {}, funkce: {}, hodnosti: {}, slava: {}, firmy: [], role: {}, ozveny: 0, vysetrovani: 0, stuhy: {}, generace: {}, priciny: {}, zeme: {}, spory: {}, svet: {}, synergie: {}, gang: {}, konecRole: {}, nove: {}, mesta: {}, povest: [], chvile: {}, napady: {}, kurzy: {}, dalkove: 0 };
 
 // Velké chvíle se poznávají porovnáním života před změnou a po ní
 const cistyText = (t) => assert.ok(t && !/[{}|«»[\]]|undefined|NaN|null/.test(t), t);
@@ -194,6 +205,10 @@ function systemy(step, now) {
   if (jde('sudic', 0.5)) step((s) => { const o = Object.keys(G.SPORY).filter((k) => !G.sporBlocker(s, k)); return o.length ? G.zazaluj(s, any(o)) : s; });
   if (now().spor) count(stats.spory, now().spor.typ);
   if (now().svet.udalost) count(stats.svet, now().svet.udalost);
+  for (const p of now().znami) {
+    if (p.pamet.length) count(stats.lide, 'vzpominky');
+    if (p.alive) for (const key of Object.keys(G.LIDE_AKCE)) if (chance(['naschval', 'drb', 'cas'].includes(key) ? 0.03 : 0.08)) step((s) => { const po = G.podnikni(s, p.id, key); if (po !== s) count(stats.lide, key); return po; });
+  }
   if (chance(0.05)) step((s) => G.prepniPojisteni(s, any(Object.keys(G.POJISTENI))));
   for (const x of G.SYNERGIE) if (x.kdy(now())) count(stats.synergie, x.id);
   if (now().gang) count(stats.gang, now().gang.hodnost);
@@ -253,7 +268,18 @@ for (const [jmeno, pohlavi, par] of [['Nejezchleba', 'm', 'Nejezchlebová'], ['H
 
 /* --- Simulace --- */
 const LIVES = Number(process.env.ZIVOTY || 700);
-for (let i = 0; i < LIVES; i += 1) {
+// Životy se rozdělí mezi vlákna, výsledky se sečtou a kontroluje se až celek
+const VLAKEN = isMainThread ? Math.max(1, Math.min(4, availableParallelism())) : 1;
+const secti = (a, b) => (typeof b === 'number' ? (a || 0) + b : Array.isArray(b) ? [...(a || []), ...b] : b && typeof b === 'object' ? Object.fromEntries([...new Set([...Object.keys(a || {}), ...Object.keys(b)])].map((k) => [k, k in b ? secti((a || {})[k], b[k]) : a[k]])) : b);
+if (VLAKEN > 1) {
+  const casti = await Promise.all(Array.from({ length: VLAKEN }, (_, i) => new Promise((ok, chyba) => {
+    const w = new Worker(new URL(import.meta.url), { workerData: { zivotu: Math.floor((LIVES + i) / VLAKEN) } });
+    w.on('message', (vysledky) => { w.postMessage('převzato'); ok(vysledky); }); w.on('error', chyba); w.on('exit', (kod) => kod && chyba(new Error(`vlákno skončilo s kódem ${kod}`)));
+  })));
+  for (const c of casti) { Object.assign(stats, secti(stats, c.stats)); sbirka = secti(sbirka, c.sbirka); }
+}
+const TADY = isMainThread ? (VLAKEN > 1 ? 0 : LIVES) : workerData.zivotu;
+for (let i = 0; i < TADY; i += 1) {
   let g = G.hotovaPostava(G.upravPostavu(G.createCharacter(), any([{}, { firstName: '  {x|y}[a] ' }, { firstName: '', lastName: '' }, { gender: 'f' }, { city: 'Brno' }])), any([null, ...Object.keys(G.VYZVY)]), process.env.OBTIZNOST || any(['normalni', 'normalni', 'pohoda', 'realita']));
   povaha = { zlocin: chance(0.2) ? 0.35 : 0, rodina: chance(0.75) ? 1 : 0.1, role: any(ROLE) };
   for (let rod = 1; rod <= 3; rod += 1) {
@@ -294,6 +320,8 @@ for (let i = 0; i < LIVES; i += 1) {
   g = act(g);
   }
 }
+
+if (!isMainThread) { parentPort.postMessage({ stats, sbirka }); await new Promise((ok) => parentPort.once('message', ok)); process.exit(0); }
 
 /* --- Všechno se musí dát zažít --- */
 // Ministrů je za běh málo, jejich nejvzácnější událost se proto ověřuje přímo
@@ -448,6 +476,8 @@ if (process.env.UKAZKY) console.log(JSON.stringify(stats.ukazky, null, 1));
 console.log('Kurzy a pasivní příjmy:', JSON.stringify(stats.kurzy), '| dálkově a v práci (roky):', stats.dalkove, '| práce:', JSON.stringify(stats.prace));
 assert.deepEqual([...Object.keys(G.KURZY), ...Object.keys(G.PASIVNI)].filter((k) => !stats.kurzy[k]), [], 'kurz nebo příjem, který si nikdo nepořídil');
 assert.ok(stats.dalkove > 0);
+console.log('Lidé kolem:', JSON.stringify(stats.lide));
+assert.deepEqual(Object.keys(G.LIDE_AKCE).filter((k) => !stats.lide[k]), [], 'akce s lidmi, kterou nikdo neudělal');
 console.log('Velké chvíle:', JSON.stringify(stats.chvile), '| nápady:', JSON.stringify(stats.napady));
 assert.equal(G.zachytChvile(null, G.createCharacter()).chvile[0].key, 'narozeni');
 assert.deepEqual(Object.keys(G.CHVILE).filter((k) => !stats.chvile[k] && !['kmotr', 'stovka', 'scenar'].includes(k)), [], 'chvíle, kterou nikdo nezažil');
