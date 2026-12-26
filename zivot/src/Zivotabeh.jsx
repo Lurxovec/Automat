@@ -1,8 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
-  Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Baby, Beer, BookOpen, Brain, Briefcase, Cake, Car, Castle, CalendarDays, Check, ChevronDown, ChevronRight, Clock, Clover,
-  Dices, DoorOpen, Download, Dumbbell, Flame, Flower2, Footprints, Gavel, Gift, Glasses, Globe, GraduationCap, Heart, HeartPulse, History, Home, Hourglass, Landmark, Library, Map as MapIcon, Lightbulb, ListFilter, Lock,
-  Medal, Menu, Mic, Network, PawPrint, Share2, Shield, Siren, Store, Trophy, Vibrate, Volume2, Vote, PartyPopper, Plane, Plus, RotateCcw, Save, Scale, Skull, ScrollText, Smile, Sparkles, Star, ThumbsUp, Ticket, TrendingUp, Users, Wallet, X,
+  Activity, ArrowDown, Award, ArrowLeft, ArrowRight, ArrowUp, Baby, Beer, BookOpen, Brain, Briefcase, Cake, Car, Castle, CalendarDays, Check, ChevronDown, ChevronRight, Clock, Clover, Coins,
+  Dices, DoorOpen, Download, Dumbbell, Flame, Flower2, Footprints, Gavel, Gift, Glasses, Globe, GraduationCap, Hammer, Heart, HeartPulse, History, Home, Hourglass, Landmark, Laptop, Library, Map as MapIcon, Lightbulb, ListFilter, Lock,
+  Medal, Menu, Mic, Network, PawPrint, Share2, Shield, Siren, Store, Trophy, Vibrate, Volume2, Vote, PartyPopper, Plane, Plus, RotateCcw, Scale, Search, Skull, ScrollText, Smile, Sparkles, Star, ThumbsUp, Ticket, TrendingUp, Users, Wallet, X,
 } from 'lucide-react';
 
 /* =====================================================================================
@@ -116,8 +116,16 @@ const EDUCATION_LABELS = {
 
 const PROGRAMS = {
   gymnazium: { label: 'Gymnázium', years: 4, exam: 'maturita' },
-  prumyslovka: { label: 'Střední průmyslovka', years: 4, exam: 'maturita' },
-  uciliste: { label: 'Střední odborné učiliště', years: 3, exam: 'vyucen' },
+  prumyslovka: { label: 'Průmyslovka', years: 4, exam: 'maturita' },
+  obchodka: { label: 'Obchodní akademie', years: 4, exam: 'maturita' },
+  zdravka: { label: 'Zdravotnická škola', years: 4, exam: 'maturita' },
+  umelecka: { label: 'Umělecká škola', years: 4, exam: 'maturita' },
+  uciliste: { label: 'Učiliště', years: 3, exam: 'vyucen' },
+  kuchar: { label: 'Obor kuchař a číšník', years: 3, exam: 'vyucen' },
+  elektro: { label: 'Obor elektrikář', years: 3, exam: 'vyucen' },
+  auto: { label: 'Obor automechanik', years: 3, exam: 'vyucen' },
+  stavba: { label: 'Obor truhlář a stavební řemesla', years: 3, exam: 'vyucen' },
+  krasa: { label: 'Obor kadeřnictví', years: 3, exam: 'vyucen' },
   nastavba: { label: 'Maturitní nástavba', years: 2, exam: 'maturita' },
 };
 
@@ -182,6 +190,7 @@ const SCHOOL_ACTIONS = {
 };
 
 /* --- Vysoké školy --- */
+const SKOLNE_DALKOVE = 28000;
 const VS_PROGRAMS = {
   informatika: { label: 'Informatika', years: 5, exam: 'vysoka', title: 'Ing.', minInt: 60, text: 'Fakulta informačních technologií. V testu je otázka, kolik žárovek je potřeba na výměnu programátora.' },
   prava: { label: 'Práva', years: 5, exam: 'vysoka', title: 'Mgr.', minInt: 68, text: 'Právnická fakulta. Uchazeči v oblecích si před aulou opakují paragrafy a měří se pohledem.' },
@@ -190,6 +199,16 @@ const VS_PROGRAMS = {
   stavebnictvi: { label: 'Stavební inženýrství', years: 5, exam: 'vysoka', title: 'Ing.', minInt: 55, text: 'Stavební fakulta. Deskriptivní geometrie je předmět, o kterém se starší ročníky baví jen šeptem.' },
   pedagogika: { label: 'Učitelství', years: 5, exam: 'vysoka', title: 'Mgr.', minInt: 42, text: 'Pedagogická fakulta. Přijímačky zahrnují didaktický test a zkoušku trpělivosti.' },
   filozofie: { label: 'Filozofie a žurnalistika', years: 5, exam: 'vysoka', title: 'Mgr.', minInt: 46, text: 'Filozofická fakulta. Porota se ptá, co jsi {četl|četla} naposledy, a návod k pračce se nepočítá.' },
+  psychologie: { label: 'Psychologie', years: 5, exam: 'vysoka', title: 'Mgr.', minInt: 64, text: 'Katedra psychologie. Na otázku, proč sem chceš, se komise dívá významněji než jinde.' },
+  veterina: { label: 'Veterinární lékařství', years: 6, exam: 'vysoka', title: 'MVDr.', minInt: 68, text: 'Veterinární univerzita. Na chodbě štěká buď uchazeč, nebo názorná pomůcka.' },
+  farmacie: { label: 'Farmacie', years: 5, exam: 'vysoka', title: 'Mgr.', minInt: 62, text: 'Farmaceutická fakulta. Test z chemie voní po heřmánku.' },
+  strojirenstvi: { label: 'Strojírenství', years: 5, exam: 'vysoka', title: 'Ing.', minInt: 54, text: 'Strojní fakulta. Uchazeči si mezi sebou předávají ložisko a uznale mlčí.' },
+  architektura: { label: 'Architektura', years: 6, exam: 'vysoka', title: 'Ing. arch.', minInt: 58, text: 'Fakulta architektury. Talentová zkouška: nakresli židli, na které se dá sedět.' },
+  jazyky: { label: 'Cizí jazyky', years: 5, exam: 'vysoka', title: 'Mgr.', minInt: 48, text: 'Jazyková katedra. Porota se střídá ve čtyřech jazycích a jeden z nich si možná vymyslela.' },
+  umeni: { label: 'Umění', years: 5, exam: 'vysoka', title: 'MgA.', minInt: 40, text: 'Akademie umění. Před tebou někdo hrál hodinu kámen. Vzali ho.' },
+  zemedelstvi: { label: 'Zemědělství a lesnictví', years: 5, exam: 'vysoka', title: 'Ing.', minInt: 42, text: 'Zemědělská univerzita. Poznávačka plodin začíná řepkou a končí taky řepkou.' },
+  sport: { label: 'Tělesná výchova', years: 5, exam: 'vysoka', title: 'Mgr.', minInt: 36, text: 'Fakulta sportu. Přijímačky mají šplh, bazén a jednu větu o motivaci.' },
+  doktorat: { label: 'Doktorské studium', years: 4, exam: 'vysoka', title: 'Ph.D.', minInt: 74, text: 'Školitel má kancelář plnou papírů a pod nimi prý stůl. „Téma si najděte, peníze nejsou,“ vítá tě.' },
 };
 
 const EDUCATION_RANK = { zadne: 0, zakladni: 1, vyucen: 2, maturita: 3, vysoka: 4 };
@@ -355,7 +374,7 @@ const JOBS = {
     odpovedi: [['Podívám se, co se naposledy nasadilo, a vrátím to', 95], ['Vypnu notifikace', 25], ['Zkusím to vypnout a zapnout', 60]],
   },
   ucitel: {
-    minEdu: 'vysoka', minInt: 42, obory: ['pedagogika'], plat: 46000, firma: 'ZŠ Komenského',
+    minEdu: 'vysoka', minInt: 42, obory: ['pedagogika', 'sport', 'jazyky'], plat: 46000, firma: 'ZŠ Komenského',
     zebricek: [['Učitel', 'Učitelka', 1], ['Zástupce ředitele', 'Zástupkyně ředitele', 1.3], ['Ředitel školy', 'Ředitelka školy', 1.7]],
     otazka: 'Žák tvrdí, že úkol sežral pes. Pes sedí vedle něj a kroutí hlavou.',
     odpovedi: [['Pětka pro oba', 40], ['Úkol donese zítra a pes jako svědek', 93], ['Zavolám veterináře', 50]],
@@ -396,6 +415,251 @@ const JOBS = {
     otazka: 'Pacient si nemoc našel na internetu a trvá na tom, že má tropickou horečku z Berouna.',
     odpovedi: [['V klidu ho vyšetřím a vysvětlím mu nález', 95], ['Pošlu ho do Berouna', 35], ['Najdu si to na internetu taky', 25]],
   },
+  /* --- Další brigády --- */
+  hranolky: {
+    brigada: true, minEdu: 'zadne', minInt: 0, plat: 9500, firma: 'Bistro Mastný papír',
+    zebricek: [['Brigádník u fritézy', 'Brigádnice u fritézy', 1], ['Vedoucí fritézy', 'Vedoucí fritézy', 1.3]],
+    otazka: 'Zákazník chce hranolky bez brambor. Co mu dáš?',
+    odpovedi: [['Prázdný sáček a kečup', 70], ['Nabídnu mu smažený sýr', 95], ['Dlouhý pohled', 30]],
+  },
+  tabor: {
+    brigada: true, minEdu: 'zadne', minInt: 0, plat: 10000, firma: 'Tábor Komáří louka',
+    zebricek: [['Oddílový vedoucí', 'Oddílová vedoucí', 1], ['Hlavní vedoucí tábora', 'Hlavní vedoucí tábora', 1.4]],
+    otazka: 'Ve dvě ráno klepe na stan malý Kuba, že slyšel medvěda.',
+    odpovedi: [['Jdu se podívat, je to kuchař', 95], ['Řeknu mu, ať medvěda pozdravuje', 55], ['Zavřu stan', 20]],
+  },
+  plavcik: {
+    brigada: true, minEdu: 'zadne', minInt: 0, minZdravi: 60, plat: 12000, firma: 'Koupaliště Žabinec',
+    zebricek: [['Plavčík', 'Plavčice', 1], ['Hlavní plavčík', 'Hlavní plavčice', 1.35]],
+    otazka: 'Pán v protějším rohu bazénu mává. Topí se, nebo zdraví?',
+    odpovedi: [['Skočím pro něj hned', 92], ['Zamávám zpátky', 35], ['Písknu a počkám, co udělá', 60]],
+  },
+  /* --- Obchod a služby --- */
+  obchodnik: {
+    minEdu: 'maturita', minInt: 30, flag: 'ridicak', plat: 46000, firma: 'Vysavače Bouřka',
+    zebricek: [['Obchodní zástupce', 'Obchodní zástupkyně', 1], ['Regionální obchodník', 'Regionální obchodnice', 1.45], ['Obchodní ředitel', 'Obchodní ředitelka', 2.6]],
+    otazka: 'Paní ve dveřích říká, že už dva vysavače má. Co ty?',
+    odpovedi: [['Zeptám se, jestli jsou spokojené', 90], ['Prodám jí třetí, na chalupu', 75], ['Vysypu jí na koberec hlínu', 25]],
+  },
+  recepcni: {
+    minEdu: 'maturita', minInt: 25, plat: 33000, firma: 'Hotel U Zlaté sprchy',
+    zebricek: [['Recepční', 'Recepční', 1], ['Vedoucí recepce', 'Vedoucí recepce', 1.35], ['Ředitel hotelu', 'Ředitelka hotelu', 2.4]],
+    otazka: 'Host si stěžuje, že z okna nevidí moře. Hotel stojí v Pardubicích.',
+    odpovedi: [['Nabídnu pokoj s výhledem na Labe', 94], ['Poradím mu silnější brýle', 30], ['Omluvím se za moře', 65]],
+  },
+  kadernik: {
+    minEdu: 'vyucen', minInt: 0, plat: 32000, firma: 'Salon Střih a drb', kval: { skoly: ['krasa'], kurzy: ['krasa'] },
+    zebricek: [['Kadeřník', 'Kadeřnice', 1], ['Stylista', 'Stylistka', 1.5], ['Majitel salonu', 'Majitelka salonu', 2.3]],
+    otazka: 'Zákaznice ukazuje fotku herečky. Vlasů má třetinu.',
+    odpovedi: [['Navrhnu střih, který jí vážně sedne', 94], ['Slíbím zázrak', 40], ['Ostříhám herečku', 15]],
+  },
+  /* --- Jídlo a pití --- */
+  cisnik: {
+    minEdu: 'zakladni', minInt: 0, plat: 30000, firma: 'Restaurace Na Statku',
+    zebricek: [['Číšník', 'Servírka', 1], ['Vrchní', 'Vrchní', 1.4], ['Provozní restaurace', 'Provozní restaurace', 1.9]],
+    otazka: 'Stůl dvanáct hlásí v polévce vlas. Kuchař je holohlavý.',
+    odpovedi: [['Omluvím se a přinesu novou', 95], ['Přivedu kuchaře jako důkaz', 60], ['Vlas naúčtuju', 10]],
+  },
+  barista: {
+    minEdu: 'zakladni', minInt: 10, plat: 33000, firma: 'Kavárna Druhý šálek', kval: { skoly: ['kuchar'], kurzy: ['barista'] },
+    zebricek: [['Barista', 'Baristka', 1], ['Vedoucí kavárny', 'Vedoucí kavárny', 1.4], ['Mistr pražírny', 'Mistrová pražírny', 2]],
+    otazka: 'Host si objedná „normální kafe“. Máte jich čtrnáct druhů.',
+    odpovedi: [['Zeptám se, jestli s mlékem', 94], ['Přednáška o Etiopii', 35], ['Turka do hrnku po dědovi', 72]],
+  },
+  /* --- Řemesla --- */
+  zednik: {
+    minEdu: 'zakladni', minInt: 0, minZdravi: 50, plat: 41000, firma: 'Stavby Křivánek',
+    zebricek: [['Zedník', 'Zednice', 1], ['Parťák na stavbě', 'Parťačka na stavbě', 1.35], ['Stavební mistr', 'Stavební mistrová', 1.8]],
+    otazka: 'Zeď je křivá. Majitel přijde za hodinu.',
+    odpovedi: [['Zbourám ji a postavím rovnou', 90], ['Zavěsím na ni křivý obraz', 45], ['Řeknu, že je křivý dům', 30]],
+  },
+  elektrikar: {
+    minEdu: 'vyucen', minInt: 30, plat: 48000, firma: 'Elektro Jiskra', kval: { skoly: ['elektro', 'prumyslovka'], kurzy: ['elektro'] },
+    zebricek: [['Elektrikář', 'Elektrikářka', 1], ['Revizní technik', 'Revizní technička', 1.45], ['Vedoucí montáží', 'Vedoucí montáží', 1.9]],
+    otazka: 'Ze zdi trčí tři dráty a všechny jsou hnědé. Co uděláš?',
+    odpovedi: [['Vypnu jistič a změřím je', 95], ['Olíznu prst', 5], ['Zeptám se majitele, který kope', 40]],
+  },
+  truhlar: {
+    minEdu: 'vyucen', minInt: 15, plat: 38000, firma: 'Truhlářství Suk', kval: { skoly: ['stavba'], kurzy: ['truhlar'] },
+    zebricek: [['Truhlář', 'Truhlářka', 1], ['Mistr truhlář', 'Mistrová truhlářka', 1.45], ['Restaurátor nábytku', 'Restaurátorka nábytku', 2.1]],
+    otazka: 'Skříň je o dva centimetry větší než výklenek.',
+    odpovedi: [['Zabrousím a dořežu na místě', 93], ['Zvětším výklenek kladivem', 40], ['Prodám skříň i s bytem', 20]],
+  },
+  svarec: {
+    minEdu: 'zakladni', minInt: 10, minZdravi: 45, plat: 52000, firma: 'Ocelárna Pevný spoj', kval: { kurzy: ['svarec'] },
+    zebricek: [['Svářeč', 'Svářečka', 1], ['Svářeč potrubí', 'Svářečka potrubí', 1.4], ['Svářečský inspektor', 'Svářečská inspektorka', 1.8]],
+    otazka: 'Mistr chce svár, který vydrží sto let. Co se zeptáš?',
+    odpovedi: [['Jaký materiál a jakou tloušťku', 95], ['Kdo to za sto let přijde zkontrolovat', 60], ['Jestli mám brýle vůbec potřebovat', 5]],
+  },
+  /* --- Doprava --- */
+  kamion: {
+    minEdu: 'zakladni', minInt: 10, minAge: 21, flag: 'ridicak', plat: 55000, firma: 'Transport Pomalu dál', kval: { kurzy: ['nakladak'] },
+    zebricek: [['Řidič kamionu', 'Řidička kamionu', 1], ['Mezinárodní řidič', 'Mezinárodní řidička', 1.35], ['Vedoucí dopravy', 'Vedoucí dopravy', 1.7]],
+    otazka: 'Navigace tě posílá pod most vysoký tři metry. Kamion má čtyři.',
+    odpovedi: [['Zastavím a najdu objížďku', 96], ['Vypustím trochu pneumatiky', 35], ['Rozjedu se víc', 3]],
+  },
+  strojvedouci: {
+    minEdu: 'maturita', minInt: 35, minAge: 20, minZdravi: 50, plat: 56000, firma: 'České dráhy opožděné',
+    zebricek: [['Strojvedoucí', 'Strojvedoucí', 1], ['Strojvedoucí rychlíku', 'Strojvedoucí rychlíku', 1.3], ['Vedoucí depa', 'Vedoucí depa', 1.7]],
+    otazka: 'Na trati stojí kráva a cestující mají přípoj.',
+    odpovedi: [['Zastavím, zahoukám a ohlásím to', 95], ['Vystoupím a domluvím jí', 60], ['Vyhlásím výluku', 50]],
+  },
+  palubni: {
+    minEdu: 'maturita', minInt: 30, minVzhled: 45, plat: 47000, firma: 'Aerolinky Racek', kval: { skoly: ['gymnazium', 'obchodka'], kurzy: ['anglictina'], obory: ['jazyky'] },
+    zebricek: [['Palubní průvodčí', 'Palubní průvodčí', 1], ['Vedoucí kabiny', 'Vedoucí kabiny', 1.4], ['Instruktor posádek', 'Instruktorka posádek', 1.8]],
+    otazka: 'Cestující chce otevřít okénko, protože je mu horko.',
+    odpovedi: [['Přinesu vodu a pustím větrák', 96], ['Řeknu, že se zaseklo', 70], ['Podám mu kladívko', 2]],
+  },
+  pilot: {
+    minEdu: 'maturita', minInt: 65, minAge: 21, minZdravi: 65, maxAge: 55, plat: 128000, firma: 'Aerolinky Racek', kval: { kurzy: ['pilot'] },
+    zebricek: [['Druhý pilot', 'Druhá pilotka', 1], ['Kapitán letadla', 'Kapitánka letadla', 1.7], ['Šéfpilot', 'Šéfpilotka', 2.2]],
+    otazka: 'Za okny je mlha a vedle tebe usnul kapitán.',
+    odpovedi: [['Vzbudím ho a jedeme podle přístrojů', 95], ['Usnu taky, ať je to fér', 2], ['Pustím cestujícím film o plavbě', 40]],
+  },
+  /* --- Bezpečnost a úřady --- */
+  hasic: {
+    minEdu: 'vyucen', minInt: 15, minZdravi: 70, maxAge: 45, plat: 46000, firma: 'Hasičský záchranný sbor',
+    zebricek: [['Hasič', 'Hasička', 1], ['Velitel družstva', 'Velitelka družstva', 1.4], ['Velitel stanice', 'Velitelka stanice', 2]],
+    otazka: 'Kočka je na stromě a paní pod ním pláče.',
+    odpovedi: [['Přistavím žebřík a vezmu si rukavice', 95], ['Stříknu do koruny', 15], ['Počkám, až dostane hlad', 60]],
+  },
+  straznik: {
+    minEdu: 'maturita', minInt: 20, minZdravi: 45, plat: 38000, firma: 'Městská policie',
+    zebricek: [['Strážník', 'Strážnice', 1], ['Velitel směny', 'Velitelka směny', 1.35], ['Ředitel městské policie', 'Ředitelka městské policie', 2.2]],
+    otazka: 'Auto starosty stojí na trávníku.',
+    odpovedi: [['Dostane lístek jako každý', 88], ['Posunu trávník', 40], ['Vyfotím si ho na památku', 55]],
+  },
+  /* --- Zdraví a péče --- */
+  sestra: {
+    minEdu: 'maturita', minInt: 40, plat: 45000, firma: 'Krajská nemocnice', kval: { skoly: ['zdravka'], obory: ['medicina'] },
+    zebricek: [['Zdravotní bratr', 'Zdravotní sestra', 1], ['Staniční bratr', 'Staniční sestra', 1.35], ['Hlavní bratr nemocnice', 'Hlavní sestra nemocnice', 1.9]],
+    otazka: 'Pacient tvrdí, že injekci dostal už včera. A že tedy dnes ne.',
+    odpovedi: [['Podívám se do karty a vysvětlím mu to', 95], ['Řeknu, že tahle je za odměnu', 65], ['Dám ji sobě', 5]],
+  },
+  pecovatel: {
+    minEdu: 'zakladni', minInt: 10, plat: 32000, firma: 'Domov Podzimní slunce', kval: { skoly: ['zdravka'], kurzy: ['pecovatel'] },
+    zebricek: [['Pečovatel', 'Pečovatelka', 1], ['Vedoucí směny v domově', 'Vedoucí směny v domově', 1.3], ['Ředitel domova', 'Ředitelka domova', 2]],
+    otazka: 'Pan Novotný tě potřetí za den vítá jako nového kolegu.',
+    odpovedi: [['Potřetí se mu s radostí představím', 97], ['Opravím ho', 45], ['Řeknu mu, že je tu nový on', 25]],
+  },
+  zachranar: {
+    minEdu: 'maturita', minInt: 45, minZdravi: 60, minAge: 21, plat: 52000, firma: 'Záchranná služba', kval: { skoly: ['zdravka'], obory: ['medicina'] },
+    zebricek: [['Záchranář', 'Záchranářka', 1], ['Vedoucí výjezdu', 'Vedoucí výjezdu', 1.35], ['Vedoucí stanoviště', 'Vedoucí stanoviště', 1.75]],
+    otazka: 'Volá paní, že jí nejde otevřít okurková sklenice.',
+    odpovedi: [['Poradím jí po telefonu a linku uvolním', 94], ['Vyjedeme s majákem', 30], ['Zeptám se, jestli je nakládačka při vědomí', 60]],
+  },
+  lekarnik: {
+    minEdu: 'vysoka', minInt: 58, plat: 58000, firma: 'Lékárna U Kapky', kval: { obory: ['farmacie'] },
+    zebricek: [['Lékárník', 'Lékárnice', 1], ['Vedoucí lékárník', 'Vedoucí lékárnice', 1.5], ['Majitel lékárny', 'Majitelka lékárny', 2.4]],
+    otazka: 'Pán chce něco na všechno.',
+    odpovedi: [['Zeptám se, co ho trápí nejvíc', 95], ['Doporučím dovolenou', 60], ['Prodám mu všechno', 35]],
+  },
+  psycholog: {
+    minEdu: 'vysoka', minInt: 58, plat: 54000, firma: 'Poradna Tak jak je', kval: { obory: ['psychologie'] },
+    zebricek: [['Psycholog', 'Psycholožka', 1], ['Terapeut s praxí', 'Terapeutka s praxí', 1.7], ['Vedoucí kliniky', 'Vedoucí kliniky', 2.6]],
+    otazka: 'Klient hodinu mlčí. Pak řekne, že to pomohlo.',
+    odpovedi: [['Poděkuju a objednám ho na příště', 90], ['Taky mlčím', 75], ['Naúčtuju slova, která chyběla', 15]],
+  },
+  veterinar: {
+    minEdu: 'vysoka', minInt: 62, plat: 55000, firma: 'Veterina Tlapka', kval: { obory: ['veterina'] },
+    zebricek: [['Veterinář', 'Veterinářka', 1], ['Chirurg zvířat', 'Chirurgyně zvířat', 1.6], ['Majitel kliniky', 'Majitelka kliniky', 2.8]],
+    otazka: 'Papoušek pacient ti sprostě nadává.',
+    odpovedi: [['Vyšetřím ho a zeptám se, kdo ho to učil', 94], ['Odpovím mu stejně', 50], ['Pošlu ho k logopedovi', 45]],
+  },
+  /* --- Školství a kultura --- */
+  vychovatel: {
+    minEdu: 'maturita', minInt: 25, plat: 34000, firma: 'MŠ Sluníčko',
+    zebricek: [['Učitel v mateřské škole', 'Učitelka v mateřské škole', 1], ['Vedoucí učitel MŠ', 'Vedoucí učitelka MŠ', 1.3], ['Ředitel školky', 'Ředitelka školky', 1.7]],
+    otazka: 'Pětadvacet dětí, jedna houpačka.',
+    odpovedi: [['Uděláme vláček a střídáme se', 95], ['Sednu si na ni', 40], ['Losování u notáře', 45]],
+  },
+  knihovnik: {
+    minEdu: 'maturita', minInt: 45, plat: 32000, firma: 'Městská knihovna',
+    zebricek: [['Knihovník', 'Knihovnice', 1], ['Vedoucí oddělení knih', 'Vedoucí oddělení knih', 1.3], ['Ředitel knihovny', 'Ředitelka knihovny', 1.9]],
+    otazka: 'Čtenář hledá „tu modrou knihu“.',
+    odpovedi: [['Zeptám se, o čem byla', 93], ['Podám mu první modrou', 65], ['Pšššt', 50]],
+  },
+  fotograf: {
+    minEdu: 'zakladni', minInt: 20, plat: 36000, firma: 'Ateliér Úsměv', kval: { skoly: ['umelecka'], kurzy: ['foto'], obory: ['umeni'] },
+    zebricek: [['Fotograf', 'Fotografka', 1], ['Svatební fotograf', 'Svatební fotografka', 1.6], ['Módní fotograf', 'Módní fotografka', 2.8]],
+    otazka: 'Nevěsta má na každé fotce zavřené oči.',
+    odpovedi: [['Vyfotím ještě sto dalších', 88], ['Pojmenuju to Zasněná', 78], ['Oči domaluju', 40]],
+  },
+  tlumocnik: {
+    minEdu: 'maturita', minInt: 50, plat: 47000, firma: 'Agentura Babylon', kval: { kurzy: ['anglictina'], obory: ['jazyky'] },
+    zebricek: [['Tlumočník', 'Tlumočnice', 1], ['Soudní tlumočník', 'Soudní tlumočnice', 1.5], ['Tlumočník v Bruselu', 'Tlumočnice v Bruselu', 2.9]],
+    otazka: 'Ministr řekl vtip, který nejde přeložit.',
+    odpovedi: [['Řeknu: „Ministr řekl vtip, prosím smějte se.“', 95], ['Řeknu lepší', 75], ['Přeložím ho doslova', 35]],
+  },
+  vedec: {
+    minEdu: 'vysoka', minInt: 72, plat: 58000, firma: 'Akademie věd', kval: { obory: ['doktorat'] },
+    zebricek: [['Vědecký pracovník', 'Vědecká pracovnice', 1], ['Vedoucí výzkumu', 'Vedoucí výzkumu', 1.7], ['Ředitel ústavu', 'Ředitelka ústavu', 2.6]],
+    otazka: 'Pokus vyšel přesně naopak, než mělo vyjít.',
+    odpovedi: [['Zopakuju ho a napíšu o tom', 95], ['Otočím graf', 25], ['Přejmenuju hypotézu', 45]],
+  },
+  /* --- Technika --- */
+  tester: {
+    minEdu: 'maturita', minInt: 45, plat: 48000, firma: 'Bajt & syn', kval: { skoly: ['prumyslovka'], kurzy: ['kod'], obory: ['informatika'] },
+    zebricek: [['Tester aplikací', 'Testerka aplikací', 1], ['Vedoucí testování', 'Vedoucí testování', 1.5], ['Ředitel kvality', 'Ředitelka kvality', 2.2]],
+    otazka: 'Vývojář tvrdí, že u něj na počítači to funguje.',
+    odpovedi: [['Sepíšu přesný postup, jak chybu vyvolat', 95], ['Navrhnu poslat zákazníkům jeho počítač', 80], ['Uvěřím mu', 20]],
+  },
+  sitar: {
+    minEdu: 'maturita', minInt: 50, plat: 54000, firma: 'Sítě bez děr', kval: { skoly: ['prumyslovka'], obory: ['informatika'] },
+    zebricek: [['Správce sítě', 'Správkyně sítě', 1], ['Hlavní správce sítě', 'Hlavní správkyně sítě', 1.45], ['Vedoucí infrastruktury', 'Vedoucí infrastruktury', 2.1]],
+    otazka: 'Celé patro nemá internet a paní uklízečka drží kabel.',
+    odpovedi: [['Poděkuju jí a kabel zapojím', 95], ['Svolám krizový štáb', 45], ['Vyhlásím den bez obrazovek', 50]],
+  },
+  konstrukter: {
+    minEdu: 'vysoka', minInt: 58, plat: 61000, firma: 'Strojírny Ozubené kolo', kval: { obory: ['strojirenstvi'] },
+    zebricek: [['Konstruktér', 'Konstruktérka', 1], ['Hlavní konstruktér', 'Hlavní konstruktérka', 1.6], ['Technický ředitel strojíren', 'Technická ředitelka strojíren', 2.7]],
+    otazka: 'Po složení stroje zbyly tři šrouby.',
+    odpovedi: [['Rozeberu ho a najdu, kam patří', 95], ['Schovám je do šuplíku', 25], ['Nazvu to úsporou', 45]],
+  },
+  architekt: {
+    minEdu: 'vysoka', minInt: 60, plat: 56000, firma: 'Ateliér Pravý úhel', kval: { obory: ['architektura'] },
+    zebricek: [['Architekt', 'Architektka', 1], ['Hlavní architekt', 'Hlavní architektka', 1.8], ['Majitel ateliéru', 'Majitelka ateliéru', 3.2]],
+    otazka: 'Klient chce moderní minimalismus. A věžičku.',
+    odpovedi: [['Navrhnu dům a věžičku pro ptáky', 93], ['Dvě věžičky', 50], ['Minimalistickou věžičku', 80]],
+  },
+  kyber: {
+    minEdu: 'maturita', minInt: 78, plat: 92000, firma: 'Štít & Heslo', kval: { kurzy: ['kod'], obory: ['informatika'] },
+    zebricek: [['Specialista na kyberbezpečnost', 'Specialistka na kyberbezpečnost', 1], ['Etický hacker', 'Etická hackerka', 1.5], ['Šéf bezpečnosti', 'Šéfka bezpečnosti', 2.3]],
+    otazka: 'Ředitel má heslo „heslo“. Jak mu to řekneš?',
+    odpovedi: [['Pomůžu mu nastavit nové a druhý faktor', 95], ['Změním mu ho na „heslo1“', 20], ['Napíšu mu to z jeho e-mailu', 60]],
+  },
+  /* --- Peníze a právo --- */
+  poradce: {
+    minEdu: 'maturita', minInt: 30, plat: 39000, firma: 'Pojišťovna Klidný spánek', kval: { skoly: ['obchodka', 'gymnazium'], kurzy: ['ucto', 'retorika'], obory: ['ekonomie'] },
+    zebricek: [['Finanční poradce', 'Finanční poradkyně', 1], ['Senior poradce', 'Senior poradkyně', 1.6], ['Ředitel poboček', 'Ředitelka poboček', 2.7]],
+    otazka: 'Bývalý spolužák se tě ptá, jestli mu voláš jen kvůli pojistce.',
+    odpovedi: [['Přiznám to a pozvu ho na pivo', 90], ['„Ne. Taky kvůli hypotéce.“', 65], ['Zavěsím', 20]],
+  },
+  notar: {
+    minEdu: 'vysoka', minInt: 74, minAge: 30, plat: 96000, firma: 'Notářství Razítko', kval: { obory: ['prava'] },
+    zebricek: [['Notářský kandidát', 'Notářská kandidátka', 1], ['Notář', 'Notářka', 1.8], ['Prezident notářské komory', 'Prezidentka notářské komory', 2.8]],
+    otazka: 'Klient chce odkázat dům kocourovi.',
+    odpovedi: [['Vysvětlím, jak zajistit péči o kocoura', 95], ['Požádám kocoura o podpis', 45], ['Zeptám se, jestli kocour nemá dluhy', 65]],
+  },
+  /* --- Příroda --- */
+  lesnik: {
+    minEdu: 'vyucen', minInt: 20, minZdravi: 45, plat: 38000, firma: 'Lesy a paseky',
+    zebricek: [['Lesník', 'Lesnice', 1], ['Hajný', 'Hajná', 1.3], ['Polesný', 'Polesná', 1.8]],
+    otazka: 'Houbař se ptá, kde rostou hřiby.',
+    odpovedi: [['Ukážu mu cestu, tajné místo ne', 95], ['Pošlu ho do vedlejšího kraje', 60], ['„Jaké hřiby?“', 75]],
+  },
+  zahradnik: {
+    minEdu: 'zakladni', minInt: 0, plat: 31000, firma: 'Zahradnictví Muškát',
+    zebricek: [['Zahradník', 'Zahradnice', 1], ['Vedoucí zahradnictví', 'Vedoucí zahradnictví', 1.4], ['Zahradní architekt', 'Zahradní architektka', 2.2]],
+    otazka: 'Zákaznici uschl kaktus. Prý ho zalévala.',
+    odpovedi: [['Poradím jí umělý', 60], ['Vysvětlím zálivku a dám slevu na nový', 95], ['Držím minutu ticha', 50]],
+  },
+  agronom: {
+    minEdu: 'vysoka', minInt: 45, plat: 52000, firma: 'Farma Pod Kopcem', kval: { obory: ['zemedelstvi'] },
+    zebricek: [['Agronom', 'Agronomka', 1], ['Hlavní agronom', 'Hlavní agronomka', 1.5], ['Ředitel farmy', 'Ředitelka farmy', 2.5]],
+    otazka: 'Dva měsíce nepršelo. Soused tančí na poli.',
+    odpovedi: [['Přehodnotím osevní plán a zavlažování', 94], ['Přidám se', 60], ['Nabídnu sousedovi hudbu', 50]],
+  },
 };
 
 const WORK_ACTIONS = {
@@ -420,6 +684,73 @@ const WORK_ACTIONS = {
       { w: 1, text: 'Šéf tě našel spát ve skladu na kartonech. Prý si máte promluvit.', fx: { vykon: -26, stesti: -3 } },
     ],
   },
+};
+
+/* --- Obory práce --- každé povolání patří právě do jednoho */
+const SEKTORY = {
+  brigady: { label: 'Brigády', popis: 'Od patnácti let, jdou i při škole', icon: Clock, jobs: ['kino', 'kuryr', 'hranolky', 'tabor', 'plavcik'] },
+  sluzby: { label: 'Obchod a služby', popis: 'Prodej, hotely, krása, reality', icon: Store, jobs: ['pokladni', 'skladnik', 'obchodnik', 'recepcni', 'kadernik', 'makler', 'pruvodce', 'laznar'] },
+  gastro: { label: 'Jídlo a pití', popis: 'Kuchyně, kavárny, vinné sklepy', icon: Beer, jobs: ['kuchar', 'cisnik', 'barista', 'vinar'] },
+  remesla: { label: 'Řemesla a průmysl', popis: 'Zlaté ručičky, zlaté hodinovky', icon: Hammer, jobs: ['automechanik', 'instalater', 'elektrikar', 'truhlar', 'zednik', 'svarec', 'havir'] },
+  doprava: { label: 'Doprava', popis: 'Po kolejích, po silnici i vzduchem', icon: Car, jobs: ['tramvajak', 'kamion', 'strojvedouci', 'palubni', 'pilot'] },
+  bezpecnost: { label: 'Úřady a bezpečnost', popis: 'Razítka, uniformy, sirény', icon: Shield, jobs: ['urednik', 'straznik', 'policista', 'vojak', 'hasic', 'detektiv'] },
+  pece: { label: 'Zdraví a péče', popis: 'Lidé, zvířata i duše', icon: HeartPulse, jobs: ['pecovatel', 'sestra', 'zachranar', 'lekarnik', 'psycholog', 'veterinar', 'lekar'] },
+  kultura: { label: 'Školství a kultura', popis: 'Děti, knihy, média a věda', icon: Library, jobs: ['vychovatel', 'ucitel', 'knihovnik', 'novinar', 'fotograf', 'tlumocnik', 'grafik', 'trener', 'vedec'] },
+  technika: { label: 'Technika a počítače', popis: 'Kód, stroje, stavby', icon: Laptop, jobs: ['tester', 'sitar', 'programator', 'kyber', 'konstrukter', 'stavar', 'architekt'] },
+  finance: { label: 'Peníze a právo', popis: 'Tabulky, paragrafy, obleky', icon: Scale, jobs: ['ucetni', 'poradce', 'analytik', 'manazer', 'pravnik', 'notar'] },
+  priroda: { label: 'Příroda', popis: 'Čerstvý vzduch v ceně', icon: Flower2, jobs: ['zahradnik', 'lesnik', 'traktorista', 'agronom'] },
+};
+
+/* --- Kurzy a rekvalifikace --- jeden za rok, jdou i při práci */
+const KURZY = {
+  barista: { label: 'Kurz baristy', text: 'Mléčná pěna do tvaru srdce. Zatím spíš ledviny.', cena: 6000, min: 16, k: 'Otevře práci v kavárně', fx: { stesti: 3 } },
+  krasa: { label: 'Kadeřnický kurz', text: 'Cvičná hlava přežila všechno kromě trvalé.', cena: 24000, min: 17, k: 'Otevře práci v salonu', fx: { vzhled: 3 } },
+  pecovatel: { label: 'Kurz pečovatelství', text: 'Naučil{|a} ses zvedat lidi. Doslova i jinak.', cena: 9000, min: 17, k: 'Otevře práci v sociální péči', fx: { stesti: 3 } },
+  foto: { label: 'Kurz fotografie', text: 'Z tisíce fotek byly tři dobré. Prý je to výborný poměr.', cena: 12000, min: 15, k: 'Otevře práci ve fotoateliéru', fx: { stesti: 4 } },
+  anglictina: { label: 'Zkouška z angličtiny', text: 'Už nevoláš na cizince česky a nahlas. Rozumějí ti i potichu.', cena: 15000, min: 14, minInt: 35, k: 'Lepší pohovory, tlumočení, létání', fx: { inteligence: 3 } },
+  retorika: { label: 'Kurz rétoriky', text: 'Mluvíš s rukama v bok a lidi u toho přikyvují.', cena: 14000, min: 18, k: 'Lepší pohovory a větší šance na povýšení', fx: { stesti: 3 } },
+  ucto: { label: 'Kurz účetnictví', text: 'Má dáti, dal. A kdo nedal, ten zaplatí penále.', cena: 13000, min: 18, minInt: 35, k: 'Otevře finanční poradenství', fx: { inteligence: 2 } },
+  truhlar: { label: 'Truhlářský kurz', text: 'Prkénko, stolička a obdiv k lidem, co mají deset prstů.', cena: 22000, min: 17, k: 'Otevře truhlářství', fx: { stesti: 4 } },
+  elektro: { label: 'Elektrikářské zkoušky', text: 'Zkoušející řekl „nesahat“ a ty jsi {nesáhl|nesáhla}. Prospěl{|a} jsi.', cena: 18000, min: 18, minInt: 30, k: 'Otevře práci elektrikáře', fx: { inteligence: 2 } },
+  svarec: { label: 'Svářečský průkaz', text: 'První svár vypadal jako bábovka. Ten poslední drží most.', cena: 26000, min: 18, k: 'Otevře dobře placené svařování', fx: { zdravi: -1, stesti: 3 } },
+  nakladak: { label: 'Řidičák na kamion', text: 'Zacouval{|a} jsi s návěsem napoprvé. Komisař si to natočil.', cena: 48000, min: 21, ridicak: true, k: 'Otevře dálkovou dopravu', fx: { stesti: 5 } },
+  kod: { label: 'Kurz programování', text: 'Tři měsíce hledání jedné závorky. Teď ji najdeš za minutu.', cena: 39000, min: 15, minInt: 50, k: 'Otevře testování a kyberbezpečnost', fx: { inteligence: 4 } },
+  pilot: { label: 'Pilotní výcvik', text: 'První samostatný let. Přistání bylo tvrdé, ale na letišti.', cena: 690000, min: 18, minInt: 60, minZdravi: 65, k: 'Otevře nejlépe placenou kabinu', fx: { stesti: 12 } },
+};
+
+/* --- Přivýdělky --- krátké výdělky vedle školy i práce, praxe zvedá sazbu */
+const PRIVYDELKU_ZA_ROK = 3;
+const PRIVYDELKY = {
+  limonada: { label: 'Prodávat limonádu', hint: 'Stánek před domem', min: 7, max: 14, castka: [200, 900], texty: ['Limonáda byla vlažná a kyselá. Vaněk si dal pět kelímků, aby neurazil.', 'Horký den, dlouhá fronta a cukr až na loktech.'] },
+  letaky: { label: 'Roznášet letáky', hint: 'Čerstvý vzduch a zlí psi', min: 11, max: 80, castka: [1500, 4000], texty: ['Letáky skončily ve schránkách a jeden v psovi.', 'Tři sta schodů denně. Lýtka děkují, kolena ne.'] },
+  venceni: { label: 'Venčit cizí psy', hint: 'Pět vodítek, dvě ruce', min: 10, max: 85, castka: [2000, 6000], stesti: 3, texty: ['Psi venčili tebe. Zaplatili ale tobě.', 'Jezevčík, doga a mops. Tempo určoval mops.'] },
+  hlidani: { label: 'Hlídat děti', hint: 'Klid, ticho a pastelky na zdi', min: 14, max: 80, castka: [4000, 11000], texty: ['Děti usnuly v deset, ty v deset pět.', 'Hráli jste na schovávanou. Jedno dítě vyhrálo až do příchodu rodičů.'] },
+  doucovani: { label: 'Doučovat', hint: 'Platí se za trpělivost', min: 15, max: 85, minInt: 60, castka: [7000, 19000], texty: ['Žák dostal dvojku a jeho máma ti upekla dort.', 'Zlomky pochopil. Desetinná čárka si počká na příští rok.'] },
+  bazarek: { label: 'Prodávat věci na netu', hint: 'Sklep plný pokladů', min: 15, max: 90, castka: [2000, 15000], texty: ['„Je to ještě aktuální?“ napsalo čtyřicet lidí. Přijel jeden.', 'Za dědovo rádio se strhla dražba dvou pánů s knírem.'], smula: ['Kupec přijel, dvě hodiny si prohlížel a odjel s obědem.', { stesti: -3 }] },
+  kompars: { label: 'Dělat kompars ve filmu', hint: 'Stát v pozadí a tvářit se středověce', min: 15, max: 90, castka: [2500, 7000], stesti: 4, texty: ['Šest hodin jsi {hrál|hrála} mrtvého. Režisér chválil klid.', 'Jsi vidět dvě vteřiny. Máma si film pustila jedenáctkrát.'] },
+  fusky: { label: 'Fušky po sousedech', hint: 'Police, kapající kohoutky, ploty', min: 18, max: 70, castka: [12000, 38000], kdy: (g) => g.education === 'vyucen' || g.kurzy.some((k) => ['elektro', 'truhlar', 'svarec'].includes(k)), proc: 'Chce výuční list nebo řemeslný kurz', texty: ['Opravil{|a} jsi kohoutek a s ním i sousedské vztahy.', 'Plot stojí rovně. Rovněji než zbytek ulice.'], smula: ['Kohoutek už nekape. Teď teče.', { penize: -4000, stesti: -4 }] },
+  rozvoz: { label: 'Rozvážet jídlo autem', hint: 'Vlastní auto, cizí pizza', min: 18, max: 72, castka: [14000, 34000], kdy: (g) => g.auta.length > 0 && g.flags.includes('ridicak'), proc: 'Chce řidičák a vlastní auto', texty: ['Auto voní po salámu a ty jsi {poznal|poznala} každý zvonek ve městě.', 'Dýška tekla. Nejvíc v dešti.'], fx: { autoStav: -5 } },
+  preklady: { label: 'Překládat po večerech', hint: 'Návody k pračkám i romány', min: 18, max: 90, castka: [15000, 42000], kdy: (g) => g.kurzy.includes('anglictina') || g.degrees.includes('jazyky'), proc: 'Chce zkoušku z angličtiny nebo jazyky', texty: ['Přeložil{|a} jsi návod k sekačce tak, že u něj jedna čtenářka plakala.', 'Milostný román měl čtyři sta stran a jedno sloveso.'] },
+  weby: { label: 'Dělat weby na zakázku', hint: 'Klient chce jen „něco jednoduchého“', min: 15, max: 75, castka: [18000, 60000], kdy: (g) => g.kurzy.includes('kod') || g.degrees.includes('informatika') || g.stredni.includes('prumyslovka'), proc: 'Chce průmyslovku, informatiku nebo kurz programování', texty: ['Web je hotový a klient chce změnit jen barvu, text, obrázky a strukturu.', 'Stránky pekárny běží. A voní, tvrdí pekař.'], smula: ['Klient zmizel, web zůstal, faktura taky.', { stesti: -5 }] },
+  svatby: { label: 'Fotit svatby', hint: 'Sobota co sobota', min: 18, max: 75, castka: [16000, 48000], kdy: (g) => g.kurzy.includes('foto') || g.stredni.includes('umelecka') || g.degrees.includes('umeni'), proc: 'Chce kurz fotografie nebo uměleckou školu', texty: ['Nejlepší fotka zachytila tchyni ve chvíli, kdy padal dort.', 'Osm svateb, sedm pláčů, jeden útěk. Všechno ostré.'] },
+  ucto: { label: 'Dělat lidem daně', hint: 'Březen trvá tři měsíce', min: 18, max: 85, castka: [14000, 40000], kdy: (g) => g.kurzy.includes('ucto') || g.stredni.includes('obchodka') || g.degrees.includes('ekonomie'), proc: 'Chce kurz účetnictví, obchodku nebo ekonomii', texty: ['Přinesli ti účtenky v krabici od bot. A boty.', 'Úřad neměl jedinou připomínku. Zarámoval{|a} sis to.'] },
+  modeling: { label: 'Fotit reklamy', hint: 'Úsměv na jogurtu', min: 16, max: 70, minVzhled: 65, castka: [12000, 55000], texty: ['Tvoje tvář je na jogurtu. Teta si jich koupila třicet.', 'Šest hodin úsměvu. Druhý den bolely tváře, výplata to spravila.'] },
+  vykup: { label: 'Kupovat a prodávat starožitnosti', hint: 'Riskuješ 20 000 Kč', min: 20, max: 85, naklad: 20000, castka: [24000, 78000], texty: ['Ošklivá váza měla vespod značku. Sběratel nedýchal.', 'Hodiny z půdy jdou pozadu o sto let. Přesně proto stály tolik.'], smula: ['Barokní andělíček měl na zádech cenovku z hobbymarketu.', { stesti: -6 }], riziko: 0.42 },
+  plazma: { label: 'Darovat plazmu', hint: 'Jehla, křeslo, sušenka', min: 18, max: 60, minZdravi: 60, castka: [9000, 16000], texty: ['Sestřička tě pochválila za žíly. Kompliment jako každý jiný.', 'Za rok jsi {pomohl|pomohla} cizím lidem a {snědl|snědla} dvacet sušenek.'], fx: { zdravi: -2, stesti: 2 } },
+  kviz: { label: 'Jít do televizního kvízu', hint: 'Hlava proti časomíře', min: 18, max: 90, minInt: 60, castka: [10000, 160000], texty: ['Rozhodla otázka na druh ledňáčka. Děda by měl radost.', 'Celá ulice se dívala a odpovídala před tebou. Špatně.'], smula: ['První otázka, první chyba. Hlavní město Austrálie teď už nezapomeneš.', { stesti: -5 }], riziko: 0.5 },
+  mikulas: { label: 'Dělat Mikuláše', hint: 'Vousy, berla, tři byty za večer', min: 18, max: 95, castka: [4000, 12000], stesti: 5, texty: ['Jedno dítě tě poznalo podle bot. Koupil{|a} sis jeho mlčení čokoládou.', 'Čert měl úspěch, anděl rýmu a ty plnou kapsu.'] },
+};
+
+/* --- Pasivní příjmy --- jednou pořídíš, každý rok něco kápne. pokles = o kolik procent ročně výnos slábne */
+const PASIVNI = {
+  kniha: { label: 'Napsat knihu', jmeno: 'Kniha', text: 'Rok práce, roky honorářů. Zájem čtenářů pomalu slábne.', cena: 15000, vynos: 46000, pokles: 16, min: 18, minInt: 62, hotovo: 'Kniha je v knihkupectví. Zatím vzadu u dveří, ale je.' },
+  aplikace: { label: 'Vyrobit aplikaci', jmeno: 'Aplikace', text: 'Připomíná lidem, kde nechali klíče.', cena: 30000, vynos: 78000, pokles: 22, min: 16, minInt: 60, kdy: (g) => g.kurzy.includes('kod') || g.degrees.includes('informatika') || g.stredni.includes('prumyslovka'), proc: 'Chce průmyslovku, informatiku nebo kurz programování', hotovo: 'Aplikace má první stovku stažení. Devadesát je máma.' },
+  fotobanka: { label: 'Fotky do fotobanky', text: 'Lidé, kteří se smějí salátu.', cena: 12000, vynos: 17000, pokles: 9, min: 16, hotovo: 'Tvoje fotka salátu visí v čekárně zubaře v Oslu.' },
+  automat: { label: 'Nápojový automat', text: 'Stojí na nádraží a polyká mince.', cena: 95000, vynos: 21000, pokles: 0, min: 18, prodej: 0.5, hotovo: 'Automat stojí na nádraží. První zákazník do něj kopl.' },
+  garaz: { label: 'Garáž k pronájmu', text: 'Nájemník v ní má vše kromě auta.', cena: 420000, vynos: 30000, pokles: 0, min: 18, prodej: 0.95, hotovo: 'Garáž má nájemníka. Večer v ní někdo hraje na trubku.' },
+  solary: { label: 'Soláry na střeše', text: 'Slunce posílá faktury opačným směrem.', cena: 260000, vynos: 31000, pokles: 1, min: 18, kdy: (g) => g.nemovitosti.some((n) => ['dum', 'vila', 'chalupa'].includes(n.typ)), proc: 'Chce vlastní dům', hotovo: 'Soláry se lesknou a Vaněk se od rána dívá na střechu.' },
+  vcely: { label: 'Včelí úly', text: 'Med, vosk a občas žihadlo.', cena: 38000, vynos: 15000, pokles: 0, min: 18, prodej: 0.4, kdy: (g) => maZahradu(g), proc: 'Chce zahradu', hotovo: 'Padesát tisíc nových zaměstnanců a ani jeden nechce dovolenou.' },
+  apartman: { label: 'Podíl v horském apartmánu', text: 'Čtyřicet spolumajitelů, jedna sauna.', cena: 980000, vynos: 66000, pokles: 0, min: 21, prodej: 0.95, hotovo: 'Vlastníš pětinu balkonu s výhledem na sjezdovku.' },
 };
 
 /* --- Bydlení (nájmy za měsíc, ve velkých městech se násobí) --- */
@@ -893,6 +1224,10 @@ const FIRMY = {
   agentura: { label: 'Bezpečnostní agentura', jmeno: 'Agentura Štít', vklad: 400000, trh: 7, vykon: 640000, mzda: 410000, fix: 280000, praxe: 'vojak', praxeText: 'Vyžaduje službu v armádě' },
   hospoda: { label: 'Hospoda', jmeno: 'Hospoda U Tří volů', vklad: 600000, trh: 6, vykon: 640000, mzda: 400000, fix: 420000, hygiena: true },
   pekarna: { label: 'Pekárna', jmeno: 'Pekárna Kvásek', vklad: 850000, trh: 7, vykon: 650000, mzda: 400000, fix: 560000, hygiena: true },
+  kavarna: { label: 'Kavárna', jmeno: 'Kavárna Mezi řečí', vklad: 420000, trh: 4, vykon: 635000, mzda: 390000, fix: 330000, hygiena: true },
+  doprava: { label: 'Autodoprava', jmeno: 'Autodoprava Pomalu, ale jistě', vklad: 720000, trh: 6, vykon: 690000, mzda: 450000, fix: 460000 },
+  penzion: { label: 'Penzion', jmeno: 'Penzion U Medvěda', vklad: 2400000, trh: 8, vykon: 700000, mzda: 390000, fix: 780000, hygiena: true },
+  studio: { label: 'Herní studio', jmeno: 'Studio Poslední level', vklad: 950000, trh: 8, vykon: 860000, mzda: 610000, fix: 420000 },
 };
 const CENIK = {
   levne: { label: 'Levně', nasobek: 0.88, povest: 5 }, bezne: { label: 'Běžně', nasobek: 1, povest: 0 }, draze: { label: 'Draze', nasobek: 1.14, povest: -6 },
@@ -1000,6 +1335,10 @@ const USPECHY = [
   { id: 'povest', label: 'Dobré jméno', text: 'Dosáhni pověsti rodu 85 %.', test: (g) => g.rod.povest >= 85 },
   { id: 'scenar', label: 'Podle scénáře', text: 'Splň libovolný scénář.', test: (g) => g.scenarStav === 'splneno' },
   { id: 'petGeneraci', label: 'Dynastie', text: 'Hraj za pátou generaci.', test: (g) => g.generace >= 5 },
+  { id: 'kurzy', label: 'Věčně na kurzu', text: 'Dokonči pět kurzů v jednom životě.', test: (g) => g.kurzy.length >= 5 },
+  { id: 'doktorat', label: 'Písmena i za jménem', text: 'Dokonči doktorské studium.', test: (g) => g.degrees.includes('doktorat') },
+  { id: 'pasivni', label: 'Vydělává i ve spánku', text: 'Měj čtyři pasivní příjmy najednou.', test: (g) => g.pasivni.length >= 4 },
+  { id: 'vedle', label: 'Sobota je taky den', text: 'Zvládni třicet přivýdělků v jednom životě.', test: (g) => Object.values(g.praxeVedle).reduce((a, b) => a + b, 0) >= 30 },
 ];
 
 /* --- Akce rozšířených systémů ---
@@ -1522,13 +1861,13 @@ const SYNERGIE = [
 const PRUVODCE = [
   { id: 'start', text: 'Ťukni na + 1 ROK a život se rozběhne. Během roku můžeš dělat, co chceš, čas se nehne.', kdy: () => true },
   { id: 'vztahy', text: 'Ve Vztazích se vyplatí každý rok strávit čas s rodinou. Lepší vztah znamená i vyšší kapesné.', kdy: (g) => g.age >= 4 },
-  { id: 'skola', text: 'Začala škola. V záložce Škola / Práce si každý rok vyber, jak k ní přistoupíš.', kdy: (g) => g.age >= 6 },
+  { id: 'skola', text: 'Začala škola. Ve Škole a práci si každý rok vyber, jak k ní přistoupíš.', kdy: (g) => g.age >= 6 },
   { id: 'aktivity', text: 'Aktivity jsou zdarma nebo za pár korun a zlepšují zdraví, hlavu i náladu.', kdy: (g) => g.age >= 9 },
   { id: 'nemoc', text: 'Nemoc sama nezmizí a každý rok ubírá zdraví. Lékaře najdeš v Aktivitách.', kdy: (g) => g.nemoci.length > 0 },
   { id: 'dospelost', text: 'Je ti osmnáct. Čeká tě práce, volby, bydlení, firma i armáda. Všechno najdeš dole v liště.', kdy: (g) => g.age >= 18 },
-  { id: 'penize', text: 'V Majetku pod Financemi vidíš, za co peníze mizí. Rezervu ulož do Investic.', kdy: (g) => g.age >= 22 },
-  { id: 'rychle', text: 'Hvězdičkou u akce si ji přidáš do rychlé lišty nad statistikami. Tlačítko Jako loni zopakuje celý minulý rok.', kdy: (g) => g.age >= 10 },
-  { id: 'zavet', text: 'V Aktivitách přibyla dlaždice Stáří a závěť. Se závětí se dědicové hádají o něco míň.', kdy: (g) => g.age >= 50 },
+  { id: 'penize', text: 'V Majetku pod Účtem vidíš, za co peníze mizí. Přidej kurz, přivýdělek nebo pasivní příjem.', kdy: (g) => g.age >= 22 },
+  { id: 'rychle', text: 'Tlačítko Jako loni zopakuje celý minulý rok. Vlastní zkratky k němu zapneš v Menu.', kdy: (g) => g.age >= 10 },
+  { id: 'zavet', text: 'V Aktivitách pod Rodem přibylo Stáří a závěť. Se závětí se dědicové hádají o něco míň.', kdy: (g) => g.age >= 50 },
   { id: 'deti', text: 'Po smrti můžeš pokračovat za potomka, i s dědictvím. Rodina se vyplatí.', kdy: (g) => g.age >= 27 },
 ];
 
@@ -4052,11 +4391,28 @@ const MILESTONES = [
       volba('Gymnázium (4 roky, maturita)',
         vysledek((g) => Math.max(3, g.school.prospech * 1.5 - 40), 'Přijali tě na gymnázium! Od září tě čeká latina a existenciální krize.', { stesti: 8, nastup: 'gymnazium' }),
         vysledek((g) => Math.max(3, 90 - g.school.prospech), 'Na gympl to o pár bodů nevyšlo. Přijali tě na průmyslovku, kde měli ještě volno.', { stesti: -6, nastup: 'prumyslovka' })),
-      volba('Průmyslovka (4 roky, maturita)',
-        vysledek((g) => Math.max(5, g.school.prospech * 1.5), 'Přijali tě na průmyslovku! Pravítko, šuplera a sny o vlastních robotech.', { stesti: 6, nastup: 'prumyslovka' }),
-        vysledek((g) => Math.max(1, 45 - g.school.prospech), 'Průmyslovka měla plno. Skončil{|a} jsi na učilišti, a možná to bude ještě výhra.', { stesti: -4, nastup: 'uciliste' })),
-      volba('Učiliště (3 roky, výuční list)', vysledek(1, 'Nastupuješ na učiliště. Zlaté české ručičky mají pořád zlaté české ceny.', { stesti: 5, nastup: 'uciliste' })),
+      volba('Odborná škola (4 roky, maturita)', vysledek(1, 'Odborná škola to bude. Zbývá vybrat obor, u kterého v patnácti tušíš, co budeš chtít v padesáti.', { stesti: 5, nastup: 'prumyslovka', dalsi: 'vyber-obor' })),
+      volba('Učiliště (3 roky, výuční list)', vysledek(1, 'Řemeslo má zlaté dno a prázdné kalendáře nemá nikdo. Teď ještě které.', { stesti: 5, nastup: 'uciliste', dalsi: 'vyber-remeslo' })),
       volba('Už žádná škola', vysledek(1, 'Školní docházku máš splněnou a dál studovat nehodláš. Rodiče počítají do deseti.', { stesti: 4, otec: -10, matka: -10, nastup: null })),
+    ],
+  },
+  {
+    id: 'vyber-obor', title: 'Který obor?', text: 'Čtyři obory, čtyři dny otevřených dveří. Všude slíbili moderní učebny a všude voní jídelna.',
+    choices: [
+      volba('Průmyslovka', vysledek(1, 'Pravítko, multimetr a sny o vlastních robotech. Otevře techniku, sítě i elektro.', { stesti: 4, obor: 'prumyslovka' })),
+      volba('Obchodní akademie', vysledek(1, 'Účetnictví, psaní všemi deseti a učitelka, která nosí kostým i na túru. Otevře finance.', { stesti: 4, obor: 'obchodka' })),
+      volba('Zdravotnická škola', vysledek(1, 'První den tě obvázali tak důkladně, že jsi {nestihl|nestihla} autobus. Otevře nemocnici i sanitku.', { stesti: 4, obor: 'zdravka' })),
+      volba('Umělecká škola', vysledek(1, 'Třída má dvanáct lidí a čtrnáct stylů oblékání. Otevře focení a zakázky.', { stesti: 6, obor: 'umelecka' })),
+    ],
+  },
+  {
+    id: 'vyber-remeslo', title: 'Které řemeslo?', text: 'Mistři stojí v řadě a každý tvrdí, že bez jeho řemesla by se svět zastavil. Všichni mají pravdu.',
+    choices: [
+      volba('Kuchař a číšník', vysledek(1, 'První svíčková byla spíš polévka. Druhá už měla knedlík.', { stesti: 4, obor: 'kuchar' })),
+      volba('Elektrikář', vysledek(1, 'Mistr má jedno pravidlo: nejdřív vypnout. Druhé pravidlo už nikdo nepotřebuje.', { stesti: 4, obor: 'elektro' })),
+      volba('Automechanik', vysledek(1, 'Montérky, olej a auto, které bylo starší než učitel.', { stesti: 4, obor: 'auto' })),
+      volba('Truhlář a stavební řemesla', vysledek(1, 'První stolička se kývala. Tvrdíš, že je houpací.', { stesti: 4, obor: 'stavba' })),
+      volba('Kadeřnictví', vysledek(1, 'Cvičná hlava Libuše má za sebou těžké ráno.', { stesti: 4, obor: 'krasa' })),
     ],
   },
   {
@@ -4247,6 +4603,7 @@ const NOVA_POLE = () => ({
   gang: null, cizina: null, procestovano: [], spor: null,
   parta: null, prvniLaska: null, rodneMesto: null, doplnky: [], zahrada: { uroven: 0 }, zavet: null, rod: { povest: 45, sidlo: null, vlastnosti: [] },
   loni: [], opakovani: [], triumf: null, prehmat: null, scenar: null, scenarStav: null,
+  stredni: [], kurzy: [], praxeVedle: {}, pasivni: [],
   chvile: [], chvileVidel: [], hlasNe: {}, hlasLoni: [],
 });
 
@@ -4457,18 +4814,21 @@ function applyEffects(g, rawFx) {
   }
   if (fx.prace && !JOBS[fx.prace].brigada) next.kariera = fx.prace;
   if (fx.odebrat) next.flags = next.flags.filter((f) => f !== fx.odebrat);
-  if ((fx.nastup || fx.nastupVs) && pracuje(next)) next = endJob(next, 'Kvůli dennímu studiu opouštíš zaměstnání.');
-  if (fx.nastupVs) next.school = { ...PRAZDNA_SKOLA, stage: 'vs', program: fx.nastupVs, prospech: clamp(next.stats.inteligence - 8) };
+  if ((fx.nastup || (fx.nastupVs && !fx.dalkove)) && pracuje(next)) next = endJob(next, 'Kvůli dennímu studiu opouštíš zaměstnání.');
+  if (fx.nastupVs) next.school = { ...PRAZDNA_SKOLA, stage: 'vs', program: fx.nastupVs, prospech: clamp(next.stats.inteligence - (fx.dalkove ? 12 : 8)), dalkove: Boolean(fx.dalkove) };
   if (fx.flag && !next.flags.includes(fx.flag)) next.flags = [...next.flags, fx.flag];
   if (fx.flag === 'pes' && !next.mazlicci.some((m) => m.rizek)) next.mazlicci = [...next.mazlicci, { id: newId(), druh: 'pes', jmeno: 'Řízek', vek: 1, vztah: 75, zdravi: 95, rizek: true }];
   if (fx.odebrat === 'pes') next.mazlicci = next.mazlicci.filter((m) => !m.rizek);
   if (fx.nastup) {
     next.school = { stage: 'ss', program: fx.nastup, year: 1, prospech: clamp(next.school.prospech || next.stats.inteligence), approach: null, attempts: 0 };
   }
+  if (fx.obor && next.school.stage === 'ss') next.school = { ...next.school, program: fx.obor };
+  if (fx.dalsi) next.fronta = [...next.fronta, fx.dalsi];
   if (fx.nastup === null) next.school = { ...PRAZDNA_SKOLA };
   if (fx.slozenaZkouska) {
     const { exam } = getProgram(next.school.program);
     if (EDUCATION_RANK[exam] > EDUCATION_RANK[next.education]) next.education = exam;
+    if (next.school.stage === 'ss' && !next.stredni.includes(next.school.program)) next.stredni = [...next.stredni, next.school.program];
     if (next.school.stage === 'vs') next.degrees = [...next.degrees, next.school.program];
     next.school = { ...PRAZDNA_SKOLA };
   }
@@ -4593,7 +4953,7 @@ function advanceStats(g) {
 const maRodice = (g) => g.people.some((p) => (p.role === 'father' || p.role === 'mother') && p.alive);
 const getProgram = (key) => PROGRAMS[key] || VS_PROGRAMS[key];
 const schoolActions = (g) => (g.school.stage === 'vs' ? STUDY_ACTIONS_VS : SCHOOL_ACTIONS);
-const studentDenni = (g) => g.school.stage !== 'zadna';
+const studentDenni = (g) => g.school.stage !== 'zadna' && !g.school.dalkove;
 const bydliSam = (g) => g.housing !== 'rodice';
 
 function jobTitle(g, job = g.job) {
@@ -4601,8 +4961,9 @@ function jobTitle(g, job = g.job) {
   return step[g.gender === 'm' ? 0 : 1];
 }
 
-const academicTitle = (g) => (g.degrees.length ? VS_PROGRAMS[g.degrees[g.degrees.length - 1]].title : '');
-const fullName = (g) => `${academicTitle(g)} ${g.firstName} ${g.lastName}`.trim();
+const academicTitle = (g) => { const obory = g.degrees.filter((d) => d !== 'doktorat'); return obory.length ? VS_PROGRAMS[obory[obory.length - 1]].title : ''; };
+const zaJmenem = (g) => (g.degrees.includes('doktorat') ? ', Ph.D.' : '');
+const fullName = (g) => `${academicTitle(g)} ${g.firstName} ${g.lastName}${zaJmenem(g)}`.trim();
 
 // Roční čistá mzda a odvody z hrubé měsíční mzdy
 function yearlyPay(jobId, grossMonthly) {
@@ -4633,6 +4994,7 @@ function jobBlocker(g, id) {
   if (g.age < minAge) return `Až od ${minAge} let`;
   if (!job.brigada && studentDenni(g)) return 'Při denním studiu to nejde';
   if (EDUCATION_RANK[g.education] < EDUCATION_RANK[job.minEdu]) return `Chybí vzdělání: ${EDUCATION_LABELS[job.minEdu].toLowerCase()}`;
+  if (chybiKvalifikace(g, id)) return chybiKvalifikace(g, id);
   if (job.obory && !job.obory.some((o) => g.degrees.includes(o)) && !(job.obejit && g.stats.inteligence >= job.obejit)) {
     return `Chybí obor ${VS_PROGRAMS[job.obory[0]].label}${job.obejit ? ` nebo inteligence ${job.obejit} %` : ''}`;
   }
@@ -4648,7 +5010,7 @@ function jobBlocker(g, id) {
 function interviewEvent(id) {
   const job = JOBS[id];
   if (job.plat >= 50000) {
-    const sance = (g) => clamp(58 + jmenoBonus(g) + (g.stats.inteligence - job.minInt) / 4 + (g.procestovano.length >= 3 || g.zazil.includes('cizina') ? 8 : 0), 12, 94);
+    const sance = (g) => clamp(58 + bonusPohovoru(g) + (g.stats.inteligence - job.minInt) / 4 + (g.procestovano.length >= 3 || g.zazil.includes('cizina') ? 8 : 0), 12, 94);
     const vyhra = [`Vzali tě! ${job.firma} má novou posilu a ty nástupní plat ${formatKc(job.plat)} hrubého.`, { stesti: 9, prace: id }];
     const prohra = ['Personalistka zavřela desky a řekla: „My se vám ozveme.“ Telefon mlčí dodnes.', { stesti: -5, odmitnuto: id }];
     return {
@@ -4659,16 +5021,17 @@ function interviewEvent(id) {
   return {
     id: `pohovor:${id}`, title: 'Pohovor', stitek: `${job.firma}`, text: `Hlásíš se na pozici „{${job.zebricek[0][0]}|${job.zebricek[0][1]}}“. Personalistka se nakloní přes stůl: ${job.otazka}`,
     choices: job.odpovedi.map(([label, chance]) => volba(label,
-      vysledek((g) => clamp(chance + jmenoBonus(g) + (g.stats.inteligence - job.minInt) / 5 - 5 + (g.procestovano.length >= 3 || g.zazil.includes('cizina') ? 8 : 0), 5, 97), `Vzali tě! ${job.firma} má novou posilu a ty nástupní plat ${formatKc(job.plat)} hrubého.`, { stesti: 8, prace: id }),
-      vysledek((g) => 100 - clamp(chance + jmenoBonus(g) + (g.stats.inteligence - job.minInt) / 5 - 5 + (g.procestovano.length >= 3 || g.zazil.includes('cizina') ? 8 : 0), 5, 97), 'Personalistka si něco zapsala, usmála se a řekla: „My se vám ozveme.“ Neozvali se.', { stesti: -5, odmitnuto: id }))),
+      vysledek((g) => clamp(chance + bonusPohovoru(g) + (g.stats.inteligence - job.minInt) / 5 - 5 + (g.procestovano.length >= 3 || g.zazil.includes('cizina') ? 8 : 0), 5, 97), `Vzali tě! ${job.firma} má novou posilu a ty nástupní plat ${formatKc(job.plat)} hrubého.`, { stesti: 8, prace: id }),
+      vysledek((g) => 100 - clamp(chance + bonusPohovoru(g) + (g.stats.inteligence - job.minInt) / 5 - 5 + (g.procestovano.length >= 3 || g.zazil.includes('cizina') ? 8 : 0), 5, 97), 'Personalistka si něco zapsala, usmála se a řekla: „My se vám ozveme.“ Neozvali se.', { stesti: -5, odmitnuto: id }))),
   };
 }
 
 function admissionEvent(key) {
-  const prog = VS_PROGRAMS[key];
+  const [obor, forma] = key.split('-');
+  const prog = VS_PROGRAMS[obor];
   const chance = (bonus) => (g) => clamp(50 + (g.stats.inteligence - prog.minInt) * 2.2 + bonus, 4, 97);
   const outcomes = (bonus, luck) => [
-    vysledek(chance(bonus), `Přijali tě! Obor ${prog.label}, začínáš v září.${luck}`, { stesti: 11, nastupVs: key }),
+    vysledek(chance(bonus), `Přijali tě! Obor ${prog.label}${forma ? ' při práci' : ''}, začínáš v září.${luck}`, { stesti: 11, nastupVs: obor, dalkove: forma === 'dalkove' }),
     vysledek((g) => 100 - chance(bonus)(g), 'Nepřijali tě. Chyběly body, kterých měli jiní víc. Za rok to jde zkusit znovu.', { stesti: -9 }),
   ];
   return {
@@ -4692,7 +5055,7 @@ function getEvent(id) {
   if (kind === 'porod') return birthEvent(key);
   if (kind === 'soud' && CRIMES[key]) return trialEvent(key);
   if (kind === 'pohovor' && JOBS[key]) return interviewEvent(key);
-  if (kind === 'prijimacky' && VS_PROGRAMS[key]) return admissionEvent(key);
+  if (kind === 'prijimacky' && VS_PROGRAMS[key.split('-')[0]]) return admissionEvent(key);
   return EVENT_INDEX[id];
 }
 
@@ -4709,14 +5072,15 @@ function vsBlocker(g, key) {
   if (g.school.stage !== 'zadna') return 'Už studuješ';
   if (g.cizina) return 'Nejdřív se vrať domů';
   if (g.degrees.includes(key)) return 'Vystudováno';
+  if (key === 'doktorat' && !g.degrees.length) return 'Nejdřív dokonči jinou vysokou';
   if (g.age > 60) return 'Přijímají do 60 let';
   if (g.yearly.prijimacky) return 'Letos už jsi přijímačky zkusil{|a}';
   return '';
 }
 
-function applyToUniversity(g, key) {
+function applyToUniversity(g, key, dalkove = false) {
   if (!isFree(g) || vsBlocker(g, key)) return g;
-  return { ...g, yearly: { ...g.yearly, prijimacky: true }, pending: { eventId: `prijimacky:${key}`, result: null } };
+  return { ...g, yearly: { ...g.yearly, prijimacky: true }, pending: { eventId: `prijimacky:${key}${dalkove ? '-dalkove' : ''}`, result: null } };
 }
 
 const canExtend = (g) => !g.vezeni && g.education === 'vyucen' && g.school.stage === 'zadna' && g.age < 60;
@@ -4748,7 +5112,7 @@ function askPromotion(g) {
   if (!isFree(g) || !canBePromoted(g) || g.yearly.povyseni) return g;
   const next = { ...g, yearly: { ...g.yearly, povyseni: true } };
   if (g.job.letNaPozici < 1) return applyEffects(addLog(next, 'prace', 'Šéf se zasmál: „Vždyť jste tu sotva od rána.“ Na povýšení si ještě chvíli počkej.'), { stesti: -2 }).g;
-  const chance = ((g.job.vykon - 25) / 90) * Math.min(1, 0.5 + g.job.letNaPozici * 0.2);
+  const chance = (g.kurzy.includes('retorika') ? 1.2 : 1) * ((g.job.vykon - 25) / 90) * Math.min(1, 0.5 + g.job.letNaPozici * 0.2);
   if (nahoda() < chance) return promote(next);
   return applyEffects(addLog(next, 'prace', pick(['Šéf řekl, že na povýšení „teď není ten správný kvartál“.', 'Povýšení nevyšlo. Místo něj máš novou zodpovědnost za skartovačku.'])), { stesti: -6, vykon: -4 }).g;
 }
@@ -4797,7 +5161,7 @@ function computeBudget(g) {
   const prijmy = [];
   const vydaje = [];
   const parents = g.people.filter((p) => (p.role === 'father' || p.role === 'mother') && p.alive);
-  const student = g.school.stage !== 'zadna';
+  const student = studentDenni(g);
   const round = (n) => Math.round(n / 10) * 10;
 
   if (g.age >= 6 && (g.age <= 18 || (student && g.age <= 26))) {
@@ -4824,6 +5188,8 @@ function computeBudget(g) {
   if (rentaZFirmy(g)) vedle.push(['Renta z rodinné firmy', rentaZFirmy(g)]);
   if (g.age > 18 && g.zahrada.uroven >= 40) vedle.push(['Úroda ze zahrady', 9000]);
   vedle.forEach(([label, n]) => { prijmy.push([label, n]); net += n; });
+  if (g.pasivni.length) prijmy.push(['Pasivní příjmy', pasivniRocne(g)]);
+  if (g.school.dalkove) vydaje.push(['Školné', SKOLNE_DALKOVE]);
   if (g.firma && g.firma.zisk < 0) vydaje.push(['Ztráta firmy', -g.firma.zisk]);
   if (g.age > 18 && g.politika.vlada && !g.vezeni) {
     const { text, castka } = STRANY[g.politika.vlada].vlada;
@@ -4942,7 +5308,7 @@ function ageUp(g) {
   next = advanceHealth(next);
   next = advanceBusiness(next);
   next = advanceInvestments(next);
-  next = advanceFinance(next);
+  next = advancePasivni(advanceFinance(next));
   next = advanceLoans(next);
   next = advanceAssets(next);
   next = advanceWork(next);
@@ -5244,17 +5610,17 @@ function growChild(g, child) {
   if (c.age === 19) {
     const maturita = c.inteligence >= 38;
     c = { ...c, vzdelani: maturita ? 'maturita' : 'vyucen', vyzivne: false };
-    const fields = Object.keys(VS_PROGRAMS).filter((k) => c.inteligence >= VS_PROGRAMS[k].minInt);
+    const fields = Object.keys(VS_PROGRAMS).filter((k) => k !== 'doktorat' && c.inteligence >= VS_PROGRAMS[k].minInt);
     if (maturita && fields.length && nahoda() < 0.75) {
       c = { ...c, obor: pick(fields) };
       text = `{jmeno} [odmaturoval|odmaturovala] a jde studovat vysokou školu, obor ${VS_PROGRAMS[c.obor].label}.`;
     } else {
-      c = { ...c, jobId: pick(maturita ? ['urednik', 'ucetni', 'policista', 'makler', 'grafik', 'pokladni'] : ['kuchar', 'automechanik', 'instalater', 'skladnik']) };
+      c = { ...c, jobId: pick(maturita ? ['urednik', 'ucetni', 'policista', 'makler', 'grafik', 'pokladni', 'recepcni', 'strojvedouci', 'vychovatel', 'knihovnik', 'sestra', 'straznik'] : ['kuchar', 'automechanik', 'instalater', 'skladnik', 'cisnik', 'truhlar', 'kadernik', 'elektrikar', 'hasic', 'lesnik']) };
       text = `{jmeno} má po škole a nastupuje do práce: ${JOBS[c.jobId].zebricek[0][c.gender === 'm' ? 0 : 1].toLowerCase()}.`;
     }
   }
   if (c.obor && !c.jobId && c.age >= 25) {
-    const match = Object.keys(JOBS).filter((id) => (JOBS[id].obory || []).includes(c.obor));
+    const match = Object.keys(JOBS).filter((id) => JOBS[id].minEdu === 'vysoka' && oboryPrace(id).includes(c.obor));
     c = { ...c, vzdelani: 'vysoka', jobId: match[0] || 'manazer' };
     text = `{jmeno} má diplom a první opravdovou práci: ${JOBS[c.jobId].zebricek[0][c.gender === 'm' ? 0 : 1].toLowerCase()}.`;
   }
@@ -5303,7 +5669,7 @@ const propertyValue = (n) => Math.round((n.hodnota * (0.7 + (0.3 * n.stav) / 100
 const equity = (n) => propertyValue(n) - (n.hypoteka ? n.hypoteka.zbyva : 0);
 
 function netWorth(g) {
-  return g.money + g.auta.reduce((sum, c) => sum + carValue(c), 0) + g.nemovitosti.reduce((sum, n) => sum + equity(n), 0) + vsechnyInvestice(g) + hodnotaFirmy(g.firma);
+  return g.money + g.auta.reduce((sum, c) => sum + carValue(c), 0) + g.nemovitosti.reduce((sum, n) => sum + equity(n), 0) + vsechnyInvestice(g) + hodnotaFirmy(g.firma) + g.pasivni.reduce((sum, p) => sum + cenaPasivni(p), 0);
 }
 
 function makeCarOffers() {
@@ -5656,6 +6022,7 @@ function continueAsChild(g, childId) {
     auta: accepts && podil.veci ? g.auta : [], nemovitosti: accepts && podil.veci ? g.nemovitosti : [], domov: null,
     rod: { povest: clamp(Math.round(g.rod.povest * 0.9 + (g.zlociny >= 4 ? -6 : 4))), sidlo: accepts && podil.veci ? g.rod.sidlo : null, vlastnosti: [...g.rod.vlastnosti, ...(novaVlastnost(g) ? [novaVlastnost(g).id] : [])].slice(-3) },
     education: age < 15 ? 'zadne' : child.vzdelani === 'zadne' ? 'zakladni' : child.vzdelani, degrees: child.vzdelani === 'vysoka' && child.obor ? [child.obor] : [],
+    stredni: age < 19 ? [] : [child.jobId && JOBS[child.jobId].kval && (JOBS[child.jobId].kval.skoly || [])[0] ? JOBS[child.jobId].kval.skoly[0] : child.vzdelani === 'vyucen' ? 'uciliste' : 'gymnazium'], pasivni: accepts && podil.veci ? g.pasivni : [],
     flags: age >= 19 && nahoda() < 0.7 ? ['ridicak'] : [], generace: g.generace + 1,
     predci: [...g.predci, { jmeno: fullName(g), vek: g.age, stuha: getRibbon(g).label, jmeni: worth, look: g.look, gender: g.gender, narozen: g.rokNarozeni,
       partner: g.people.filter((p) => p.role === 'partner').map((p) => `${p.firstName} ${p.lastName}`)[0] || '', deti: g.people.filter((p) => p.role === 'child').map((p) => p.firstName) }],
@@ -5816,6 +6183,7 @@ function doAkce(g, key) {
   if (!isFree(g) || !AKCE[key] || akceBlocker(g, key)) return g;
   const a = AKCE[key];
   const outcome = pickWeighted(a.outcomes, g);
+  if (a.skupina === 'privydelek') return doPrivydelek(g, key);
   const next = oznac({ ...g, money: g.money - cenaAkce(g, key) }, key);
   return otevriFrontu(applyEffects(addLog(next, a.ikona, fill(outcome.text, g)), outcome.fx).g);
 }
@@ -6019,7 +6387,7 @@ function advancePolitics(g) {
   else if (['ministr', 'premier'].includes(p.funkce) && p.vlada !== p.strana) next = addLog({ ...next, politika: { ...p, funkce: 'poslanec' } }, 'politika', 'Tvoje strana končí ve vládě. Z ministerského křesla se stěhuješ zpátky do poslanecké lavice.');
   else if (p.funkce && p.kauza >= 30 && nahoda() < p.kauza / 220) next = doFronty(next, 'kauza');
   const letos = volbyLetos(rok(g)).filter((typ) => g.age >= VOLBY[typ].min || (g.age >= 18 && typ !== 'senat'));
-  if (letos.length && g.age >= 18 && !g.vezeni) next = addLog(next, 'politika', `Letos se volí: ${letos.map((typ) => VOLBY[typ].label.toLowerCase()).join(', ')}. Volební místnost najdeš v Aktivitách.`);
+  if (letos.length && g.age >= 18 && !g.vezeni) next = addLog(next, 'politika', `Letos se volí: ${letos.map((typ) => VOLBY[typ].label.toLowerCase()).join(', ')}. Volební místnost najdeš v Aktivitách pod Veřejným životem.`);
   return next;
 }
 
@@ -6530,7 +6898,7 @@ function advanceAddictions(g) {
   if (g.vezeni) return next;
   if (alkohol >= 45) {
     next = applyEffects(next, { zdravi: alkohol >= 75 ? -5 : -3, vykon: -8, partner: -5 }).g;
-    if (alkohol >= 60) next = addLog(next, 'zdravi', 'Skleničky už nikdo nepočítá, jen ráno. Pomoc najdeš v Aktivitách, část Hlava a závislosti.');
+    if (alkohol >= 60) next = addLog(next, 'zdravi', 'Skleničky už nikdo nepočítá, jen ráno. Pomoc najdeš v Aktivitách pod Zdravím.');
   }
   if (automaty >= 45 && g.age >= 18) {
     const ztrata = Math.round(Math.min(Math.max(g.money * 0.12, 15000), 900000) / 1000) * 1000;
@@ -6617,7 +6985,7 @@ function prestehovaniBlocker(g, name) {
   if (g.cizina) return 'Nejdřív se vrať domů';
   if (g.yearly.stehovani) return 'Letos už ses {stěhoval|stěhovala}';
   if (['zastupitel', 'starosta'].includes(g.politika.funkce)) return 'Nejdřív dokonči mandát v obci';
-  if (studentDenni(g)) return 'Nejdřív dokonči školu';
+  if (g.school.stage !== 'zadna') return 'Nejdřív dokonči školu';
   const cena = PRESTEHOVANI + kauceVeMeste(name);
   return g.money < cena ? `Chybí ${formatKc(cena - g.money)}` : '';
 }
@@ -7037,6 +7405,96 @@ function scenarovaPostava(id, tyden = null) {
   return tyden ? seSeminkem(`scenar-${id}-${tyden}`, pripravit) : pripravit();
 }
 
+/* --- Kvalifikace, kurzy, přivýdělky a pasivní příjmy --- */
+const seznamNebo = (seznam) => (seznam.length < 2 ? seznam.join('') : `${seznam.slice(0, -1).join(', ')} nebo ${seznam[seznam.length - 1]}`);
+const oboryPrace = (id) => [...(JOBS[id].obory || []), ...((JOBS[id].kval && JOBS[id].kval.obory) || [])];
+// K některým povoláním vede víc cest: střední škola, kurz nebo obor na vysoké
+function chybiKvalifikace(g, id) {
+  const { kval } = JOBS[id];
+  if (!kval) return '';
+  const { skoly = [], kurzy = [], obory = [] } = kval;
+  if (skoly.some((k) => g.stredni.includes(k)) || kurzy.some((k) => g.kurzy.includes(k)) || obory.some((k) => g.degrees.includes(k))) return '';
+  return `Chce: ${seznamNebo([...kurzy.map((k) => KURZY[k].label.toLowerCase()), ...skoly.map((k) => PROGRAMS[k].label.toLowerCase()), ...obory.map((k) => `VŠ ${VS_PROGRAMS[k].label.toLowerCase()}`)])}`;
+}
+const bonusPohovoru = (g) => jmenoBonus(g) + (g.kurzy.includes('anglictina') ? 5 : 0) + (g.kurzy.includes('retorika') ? 6 : 0);
+
+function kurzBlocker(g, key) {
+  const k = KURZY[key];
+  if (g.kurzy.includes(key)) return 'Hotovo';
+  if (g.vezeni) return 'Jsi ve vězení';
+  if (g.age < k.min) return `Až od ${k.min} let`;
+  if (g.age > 75) return 'Přijímají do 75 let';
+  if (g.yearly.kurz) return 'Jeden kurz za rok stačí';
+  if (k.ridicak && !g.flags.includes('ridicak')) return 'Chybí řidičák';
+  if (k.minInt && g.stats.inteligence < k.minInt) return `Chybí inteligence ${k.minInt} %`;
+  if (k.minZdravi && g.stats.zdravi < k.minZdravi) return `Chybí zdraví ${k.minZdravi} %`;
+  return g.money < k.cena ? `Chybí ${formatKc(k.cena - g.money)}` : '';
+}
+function udelejKurz(g, key) {
+  if (!isFree(g) || kurzBlocker(g, key)) return g;
+  const k = KURZY[key];
+  const next = { ...g, money: g.money - k.cena, kurzy: [...g.kurzy, key], yearly: { ...g.yearly, kurz: true } };
+  return applyEffects(addLog(next, 'skola', fill(`${k.label}: ${k.text}`, g)), k.fx).g;
+}
+
+const klicPrivydelku = (key) => `v-${key}`;
+const praxePrivydelku = (g, key) => 1 + Math.min(10, g.praxeVedle[key] || 0) * 0.08;
+const castkaPrivydelku = (g, key) => PRIVYDELKY[key].castka.map((n) => Math.round((n * praxePrivydelku(g, key)) / 100) * 100);
+const privydelkuLetos = (g) => g.yearly.hotovo.filter((k) => k.startsWith('v-')).length;
+function privydelekBlocker(g, key) {
+  const p = PRIVYDELKY[key];
+  if (p.kdy && !p.kdy(g)) return p.proc;
+  if (g.age > p.max) return `Jen do ${p.max} let`;
+  if (p.minInt && g.stats.inteligence < p.minInt) return `Chybí inteligence ${p.minInt} %`;
+  if (p.minVzhled && g.stats.vzhled < p.minVzhled) return `Chybí vzhled ${p.minVzhled} %`;
+  if (p.minZdravi && g.stats.zdravi < p.minZdravi) return `Chybí zdraví ${p.minZdravi} %`;
+  return privydelkuLetos(g) >= PRIVYDELKU_ZA_ROK ? 'Letos už máš dost práce' : '';
+}
+function doPrivydelek(g, akce) {
+  const key = akce.slice(2);
+  const p = PRIVYDELKY[key];
+  const smula = Boolean(p.smula) && nahoda() < (p.riziko || 0.16);
+  const start = { ...oznac(g, akce), money: g.money - (p.naklad || 0), praxeVedle: { ...g.praxeVedle, [key]: (g.praxeVedle[key] || 0) + 1 } };
+  if (smula) return otevriFrontu(applyEffects(addLog(start, 'penize', fill(p.smula[0], g)), p.smula[1]).g);
+  const [od, do_] = castkaPrivydelku(g, key);
+  const castka = Math.round(rand(od, do_) / 100) * 100;
+  const next = addLog({ ...start, money: start.money + castka }, 'penize', fill(`${pick(p.texty)} Výdělek ${formatKc(castka)}.`, g));
+  return otevriFrontu(applyEffects(next, { stesti: p.stesti || -1, ...p.fx }).g);
+}
+// Přivýdělek je obyčejná akce, takže umí i rychlou lištu a zopakování loňského roku
+Object.entries(PRIVYDELKY).forEach(([key, p]) => {
+  AKCE[klicPrivydelku(key)] = { skupina: 'privydelek', ikona: 'penize', label: p.label, hint: p.hint, min: p.min, cena: p.naklad || 0, blok: (g) => privydelekBlocker(g, key), outcomes: [{ w: 1, text: p.texty[0], fx: {} }] };
+});
+
+const jmenoPasivni = (key) => PASIVNI[key].jmeno || PASIVNI[key].label;
+const vynosPasivni = (p) => Math.round((PASIVNI[p.key].vynos * (1 - PASIVNI[p.key].pokles / 100) ** p.roky) / 100) * 100;
+const pasivniRocne = (g) => g.pasivni.reduce((sum, p) => sum + vynosPasivni(p), 0);
+const cenaPasivni = (p) => Math.round((PASIVNI[p.key].cena * (PASIVNI[p.key].prodej || 0)) / 1000) * 1000;
+function pasivniBlocker(g, key) {
+  const p = PASIVNI[key];
+  if (g.pasivni.some((x) => x.key === key)) return 'Už vydělává';
+  if (g.vezeni) return 'Jsi ve vězení';
+  if (g.age < p.min) return `Až od ${p.min} let`;
+  if (p.kdy && !p.kdy(g)) return p.proc;
+  if (p.minInt && g.stats.inteligence < p.minInt) return `Chybí inteligence ${p.minInt} %`;
+  return g.money < p.cena ? `Chybí ${formatKc(p.cena - g.money)}` : '';
+}
+function poridPasivni(g, key) {
+  if (!isFree(g) || pasivniBlocker(g, key)) return g;
+  const next = { ...g, money: g.money - PASIVNI[key].cena, pasivni: [...g.pasivni, { key, roky: 0 }] };
+  return applyEffects(addLog(next, 'majetek', fill(PASIVNI[key].hotovo, g)), { stesti: 6 }).g;
+}
+function zrusPasivni(g, key) {
+  const p = g.pasivni.find((x) => x.key === key);
+  if (!isFree(g) || !p) return g;
+  return addLog({ ...g, money: g.money + cenaPasivni(p), pasivni: g.pasivni.filter((x) => x !== p) }, 'majetek', `${jmenoPasivni(key)}: prodáno za ${formatKc(cenaPasivni(p))}.`);
+}
+function advancePasivni(g) {
+  const zije = g.pasivni.map((p) => ({ ...p, roky: p.roky + 1 })).filter((p) => vynosPasivni(p) >= 2000 && (p.key !== 'vcely' || maZahradu(g)) && (p.key !== 'solary' || PASIVNI.solary.kdy(g)));
+  const konec = g.pasivni.filter((p) => !zije.some((x) => x.key === p.key));
+  return konec.reduce((next, p) => addLog(next, 'penize', `${jmenoPasivni(p.key)}: letos naposledy něco káplo, příště už nic.`), { ...g, pasivni: zije });
+}
+
 /* =====================================================================================
    VELKÉ CHVÍLE A VNITŘNÍ HLAS
    ===================================================================================== */
@@ -7044,6 +7502,9 @@ function scenarovaPostava(id, tyden = null) {
 /* --- Vnitřní hlas --- nápady, které umí samy přesvědčit. Krok se rovnou provede, okno se jen otevře.
    Vyšší váha znamená naléhavější nápad, duvod říká hráči, co z toho bude mít. */
 const NAPADY = {
+  kurz: { okno: 'skola:kurzy', kdy: (g) => g.age >= 18 && g.age < 58 && g.kurzy.length < 5 && Object.keys(KURZY).some((k) => !kurzBlocker(g, k)), vaha: (g) => 10 + (g.job ? 0 : 12), akce: 'Vybrat si kurz', duvod: 'Nová kvalifikace, nová místa', texty: ['Tři měsíce uběhnou tak jako tak. Můžeš je mít na papíře s razítkem.', 'Jednou se tě někdo zeptá, co umíš. Bylo by hezké se nadechnout a vyjmenovat to.'] },
+  vedle: { okno: 'skola:vedle', kdy: (g) => g.age >= 12 && g.age < 75 && privydelkuLetos(g) === 0 && Object.keys(PRIVYDELKY).some((k) => !akceBlocker(g, klicPrivydelku(k))), vaha: (g) => 9 + (g.money < 50000 ? 12 : 0), akce: 'Přivydělat si', duvod: 'Peníze navíc ještě letos', texty: ['Ve sklepě stojí věci, za které někdo jiný zaplatí. Zatím jen zabírají místo na další.', 'Jedna sobota. A na účtu to bude vypadat, jako by jich bylo pět.'] },
+  pasivni: { okno: 'majetek:prijmy', kdy: (g) => g.age >= 22 && g.pasivni.length < 3 && g.money >= 140000, vaha: () => 11, akce: 'Zařídit pasivní příjem', duvod: 'Vydělává, i když spíš', texty: ['Někde na nádraží právě teď někdo hází minci do automatu. Mohl být tvůj.', 'Spíš osm hodin denně. Peníze by mohly mít opačnou směnu.'] },
   lekar: { krok: { t: 'lekar' }, vaha: () => 90, akce: 'Jít k lékaři', duvod: 'Zdraví přestane klesat', texty: ['Tělo posílá upomínku. Druhá už bývá doporučeně.', 'Paní v čekárně má dneska čokoládu. A ty máš proč jít.'] },
   prohlidka: { krok: { t: 'prohlidka' }, kdy: (g) => g.age >= 25 && !g.nemoci.length, vaha: (g) => 8 + (100 - g.stats.zdravi) / 3, akce: 'Zajít na prohlídku', duvod: 'Zdarma, odhalí potíže včas', texty: ['Deset minut u doktora, nebo deset let hádání. Co je pohodlnější?', 'Je to zadarmo. A zadarmo se v téhle zemi neodmítá.'] },
   blizci: { krok: { t: 'blizci' }, vaha: (g) => 14 + (100 - (naNavstevu(g).reduce((sum, p) => sum + p.relation, 0) / Math.max(1, naNavstevu(g).length))) / 4, akce: 'Obejít blízké', duvod: 'Lepší vztahy s celou rodinou', texty: ['Mají uvařeno. Neřeknou ti to, ale kouknou se z okna pokaždé, když projede auto.', 'Jednou si řekneš, že bylo dost času. Teď ho zrovna je.', 'Stačí zazvonit. Zbytek obstará bábovka.'] },
@@ -7051,8 +7512,8 @@ const NAPADY = {
   studovat: { krok: { t: 'skola', k: 'studovat' }, vaha: (g) => 18 + (100 - g.school.prospech) / 3, akce: 'Letos se učit', duvod: 'Lepší prospěch a inteligence', texty: ['Polovina třídy se učí tajně. Ta druhá se pak diví.', 'Jen jedna kapitola. Uvidíš, že u ní nezůstane.'] },
   makat: { krok: { t: 'prace', k: 'makat' }, vaha: () => 17, akce: 'Zabrat v práci', duvod: 'Výkon rozhoduje o povýšení', texty: ['Tvoje jméno už na poradě padlo dvakrát. Potřetí se zapisuje.', 'Židle o patro výš se zrovna lakuje. Schne přesně rok.'] },
   povyseni: { okno: 'skola:prace', kdy: (g) => canBePromoted(g) && !g.yearly.povyseni && g.job.vykon >= 65 && g.job.letNaPozici >= 2, vaha: () => 30, akce: 'Říct si o povýšení', duvod: 'Výkon mluví za tebe', texty: ['Kdo si neřekne, tomu poděkují. Kdo si řekne, tomu přidají.', 'Šéf má dnes dobrou náladu. Vyhrála Sparta a káva nepřetekla.'] },
-  prace: { okno: 'skola:prace', kdy: (g) => !g.job && g.age >= 18 && g.age < RETIREMENT_AGE && !studentDenni(g) && !g.firma && !plnaFunkce(g), vaha: () => 34, akce: 'Podívat se na nabídky', duvod: 'Pravidelný příjem', texty: ['Jen se podíváš. Podívat se ještě nikdy nikoho nezaměstnalo. Skoro.', 'Někde právě visí inzerát, který popisuje tebe. I s tou slabostí pro koláče.'] },
-  brigada: { okno: 'skola:prace', kdy: (g) => !g.job && g.age >= 15 && g.age < 18, vaha: () => 12, akce: 'Najít si brigádu', duvod: 'Vlastní peníze', texty: ['První vlastní výplata voní jinak než kapesné. Trochu po hranolkách.'] },
+  prace: { okno: 'skola:nabidky', kdy: (g) => !g.job && g.age >= 18 && g.age < RETIREMENT_AGE && !studentDenni(g) && !g.firma && !plnaFunkce(g), vaha: () => 34, akce: 'Podívat se na nabídky', duvod: 'Pravidelný příjem', texty: ['Jen se podíváš. Podívat se ještě nikdy nikoho nezaměstnalo. Skoro.', 'Někde právě visí inzerát, který popisuje tebe. I s tou slabostí pro koláče.'] },
+  brigada: { okno: 'skola:nabidky', kdy: (g) => !g.job && g.age >= 15 && g.age < 18, vaha: () => 12, akce: 'Najít si brigádu', duvod: 'Vlastní peníze', texty: ['První vlastní výplata voní jinak než kapesné. Trochu po hranolkách.'] },
   vysoka: { okno: 'skola:skola', kdy: (g) => g.education === 'maturita' && !studentDenni(g) && g.age <= 26, vaha: () => 30, akce: 'Vybrat vysokou', duvod: 'Lépe placená povolání', texty: ['Představ si zvonek s titulem. A teď ten samý zvonek bez něj. Vidíš?', 'Spolužáci přihlášku podali včera. Dnes je pořád ještě včas.'] },
   bydleni: { okno: 'majetek:bydleni', kdy: (g) => g.age >= 21 && g.age < 60 && g.housing === 'rodice' && g.money >= 25000, vaha: () => 22, akce: 'Najít vlastní bydlení', duvod: 'Vlastní klid, vlastní lednička', texty: ['Mamka ti pořád skládá ponožky. Oba víte, že je to na hraně.', 'Za vlastními dveřmi se tancuje jinak.'] },
   koupit: { okno: 'majetek:bydleni', kdy: (g) => g.age >= 25 && !g.nemovitosti.length && !g.cizina && g.money >= 600000, vaha: () => 20, akce: 'Prohlédnout nemovitosti', duvod: 'Nájem se nevrací, dům ano', texty: ['Každý měsíc kupuješ byt. Jen ne sobě.', 'Zítra bude dražší. To jediné realitky nikdy nepřehánějí.'] },
@@ -7126,7 +7587,7 @@ const CHVILE = {
   vyucen: { ikona: 'prace', castice: 'konfety', barva: 'zluta', napady: ['prace', 'ridicak', 'bydleni'], kdy: (a, b) => a.education !== 'vyucen' && b.education === 'vyucen', udaje: () => ({ nad: 'Střední škola dokončena', titul: 'Máš výuční list!', text: 'Ruce umí to, co si ostatní hledají ve videích. Mistr ti podal ruku a tentokrát bez šmíru.', fakta: ['Střední s výučním listem'] }) },
   maturita: { ikona: 'skola', scena: 'cepice', castice: 'konfety', barva: 'zluta', napady: ['vysoka', 'prace', 'ridicak'], kdy: (a, b) => a.education !== 'maturita' && b.education === 'maturita', udaje: () => ({ nad: 'Střední škola dokončena', titul: 'Máš maturitu!', text: 'Komise si oddechla, ty taky. Čtyři roky se vešly do dvaceti minut a jednoho propoceného saka.', fakta: ['Střední s maturitou'] }) },
   vsStart: { ikona: 'skola', castice: 'jiskry', barva: 'modra', napady: ['studovat', 'seznamka', 'blizci'], kdy: (a, b) => a.school.stage !== 'vs' && b.school.stage === 'vs', udaje: (g) => ({ nad: 'Přijetí na vysokou', titul: 'Vzali tě na fakultu!', text: 'Na seznamu přijatých je tvoje jméno. Zkontroloval{|a} jsi ho čtyřikrát a pořád tam je.', fakta: [VS_PROGRAMS[g.school.program].label, yearsLabel(VS_PROGRAMS[g.school.program].years)] }) },
-  vysoka: { ikona: 'skola', scena: 'cepice', castice: 'konfety', barva: 'zluta', napady: ['prace', 'povyseni', 'bydleni', 'koupit'], kdy: (a, b) => b.degrees.length > a.degrees.length, udaje: (g) => ({ nad: 'Vysoká škola dokončena', titul: `${academicTitle(g)} ${g.lastName}`, text: 'Aula, latina a boty, které tlačí. Babička pláče a zvonek u dveří čeká na nový štítek.', fakta: [VS_PROGRAMS[g.degrees[g.degrees.length - 1]].label] }) },
+  vysoka: { ikona: 'skola', scena: 'cepice', castice: 'konfety', barva: 'zluta', napady: ['prace', 'povyseni', 'bydleni', 'koupit'], kdy: (a, b) => b.degrees.length > a.degrees.length, udaje: (g) => ({ nad: 'Vysoká škola dokončena', titul: `${academicTitle(g)} ${g.lastName}${zaJmenem(g)}`, text: 'Aula, latina a boty, které tlačí. Babička pláče a zvonek u dveří čeká na nový štítek.', fakta: [VS_PROGRAMS[g.degrees[g.degrees.length - 1]].label] }) },
   brigada: { jednou: true, ikona: 'penize', castice: 'mince', barva: 'zelena', napady: ['studovat', 'sporeni'], kdy: (a, b) => Boolean(b.job) && Boolean(JOBS[b.job.id].brigada) && !a.job, udaje: (g) => ({ nad: 'První brigáda', titul: 'Vlastní peníze!', text: 'Zástěra je o dvě čísla větší a šéf ti říká jménem někoho jiného. Výplata je ale na tvoje.', fakta: [jobTitle(g), `${formatKc(g.job.plat)} hrubého`] }) },
   prace: { ikona: 'prace', castice: 'konfety', barva: 'zelena', napady: ['makat', 'bydleni', 'sporeni', 'ridicak'], kdy: (a, b) => Boolean(b.job) && !JOBS[b.job.id].brigada && (!a.job || a.job.id !== b.job.id), udaje: (g, a) => ({ nad: a.kariera ? 'Nová práce' : 'První opravdová práce', titul: 'Vzali tě!', text: a.kariera ? 'Nová vizitka, nový hrnek a nové heslo do počítače. To staré si za týden stejně splete celé oddělení.' : 'Podepsáno. Máš vlastní židli, vlastní hrnek a poprvé v životě i dovolenou, o kterou musíš žádat.', fakta: [jobTitle(g), JOBS[g.job.id].firma, `${formatKc(g.job.plat)} hrubého`].filter(Boolean) }) },
   povyseni: { ikona: 'prace', castice: 'jiskry', barva: 'zluta', napady: ['koupit', 'sporeni', 'cesta', 'blizci'], kdy: (a, b) => Boolean(a.job && b.job) && a.job.id === b.job.id && b.job.level > a.job.level, udaje: (g, a) => ({ nad: 'Povýšení', titul: g.job.level === JOBS[g.job.id].zebricek.length - 1 ? 'Výš už to nejde' : 'O patro výš', text: g.job.level === JOBS[g.job.id].zebricek.length - 1 ? 'Dveře s tvým jménem, křeslo, které se houpe, a kávovar, u kterého nikdo nestojí frontu.' : 'Nové jméno na dveřích a stejný výtah. Kolegové gratulují a jeden z nich i upřímně.', fakta: [jobTitle(g), `Plat z ${formatKc(a.job.plat)} na ${formatKc(g.job.plat)}`] }) },
@@ -7354,11 +7815,14 @@ const GLOBAL_CSS = `
   .zb-app button:focus-visible, .zb-app main:focus-visible { outline: 2px solid ${COLORS.text}; outline-offset: 2px; }
   .zb-app main:focus-visible { outline-offset: -2px; }
   .zb-app [tabindex="-1"]:focus { outline: none; }
+  .zb-app .overflow-hidden { overflow: clip; }
   .zb-app h1, .zb-app h2 { letter-spacing: -.02em; text-wrap: balance; }
   .zb-app * { scrollbar-width: thin; scrollbar-color: ${COLORS.linka} transparent; }
   .zb-app li:last-child, .zb-app .zb-row:last-child { border-bottom-color: transparent; }
   @media (max-width: 389px) { .zb-stat { gap: 4px; font-size: 13px; } .zb-stat svg { display: none; } }
   @keyframes zb-up { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes zb-okno { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+  .zb-okno { animation: zb-okno .26s cubic-bezier(.2, .9, .3, 1.1); }
   @keyframes zb-fade { from { opacity: 0; } to { opacity: 1; } }
   .zb-up { animation: zb-up .3s cubic-bezier(.2, .8, .2, 1); }
   .zb-fade { animation: zb-fade .2s ease-out; }
@@ -7396,7 +7860,7 @@ const GLOBAL_CSS = `
   .zb-mrize { animation: zb-mrize .3s ease-in .45s backwards; }
   .zb-odznak { animation: zb-skok .5s cubic-bezier(.2, .8, .2, 1) .55s backwards; }
   .zb-vybuch, .zb-stoupa, .zb-pada { position: absolute; opacity: 0; }
-  .zb-vybuch { top: 190px; animation: zb-vybuch linear; animation-timing-function: cubic-bezier(.15, .7, .5, 1); }
+  .zb-vybuch { top: 34%; animation: zb-vybuch linear; animation-timing-function: cubic-bezier(.15, .7, .5, 1); }
   .zb-stoupa { bottom: -80px; animation: zb-stoupa linear infinite; }
   .zb-pada { top: -40px; animation: zb-pada linear infinite; }
   .zb-hlas { animation: zb-up .5s cubic-bezier(.2, .8, .2, 1) .5s backwards; }
@@ -7408,7 +7872,9 @@ const statColor = (v) => (v > 60 ? COLORS.zelena : v >= 30 ? COLORS.zluta : COLO
 
 const UNIFORMY = {
   policista: { barva: '#1f3a5f', typ: 'uniforma' }, vojak: { barva: '#4d5a3a', typ: 'uniforma' }, lekar: { barva: '#eef2f4', typ: 'plast' }, kuchar: { barva: '#f1f1ee', typ: 'plast' },
-  automechanik: { barva: '#31507a', typ: 'monterky' }, instalater: { barva: '#31507a', typ: 'monterky' }, manazer: { barva: '#2c3240', typ: 'sako' }, pravnik: { barva: '#24272e', typ: 'sako' }, makler: { barva: '#3a4356', typ: 'sako' },
+  automechanik: { barva: '#31507a', typ: 'monterky' }, elektrikar: { barva: '#7a4a1f', typ: 'monterky' }, svarec: { barva: '#3d4148', typ: 'monterky' }, truhlar: { barva: '#5b4a2e', typ: 'monterky' }, zednik: { barva: '#6a6d73', typ: 'monterky' },
+  hasic: { barva: '#7c2420', typ: 'uniforma' }, straznik: { barva: '#24485c', typ: 'uniforma' }, pilot: { barva: '#1b2436', typ: 'uniforma' }, strojvedouci: { barva: '#2b3a55', typ: 'uniforma' }, sestra: { barva: '#cfe6ea', typ: 'plast' }, zachranar: { barva: '#b5482f', typ: 'uniforma' }, lekarnik: { barva: '#eef2f4', typ: 'plast' }, veterinar: { barva: '#dcebdd', typ: 'plast' }, vedec: { barva: '#eef2f4', typ: 'plast' }, notar: { barva: '#24272e', typ: 'sako' },
+  instalater: { barva: '#31507a', typ: 'monterky' }, manazer: { barva: '#2c3240', typ: 'sako' }, pravnik: { barva: '#24272e', typ: 'sako' }, makler: { barva: '#3a4356', typ: 'sako' },
 };
 
 function Avatar({ gender, age, look, mood = 70, dead = false, size = 64, prace = null, vezen = false }) {
@@ -7748,7 +8214,7 @@ function NapadButton({ napad, onClick, zpozdeni = 0 }) {
   const n = NAPADY[napad.key];
   return (
     <button type="button" onClick={onClick} className="zb-press zb-radek w-full flex items-center gap-3 text-left rounded-2xl px-4 py-3" style={{ background: COLORS.plocha2, animationDelay: `${zpozdeni}ms` }}>
-      <span className="flex-1 min-w-0"><span className="block text-base leading-snug text-zinc-300">„{napad.text}“</span><span className="block mt-2 font-semibold">{n.akce}</span><span className="block text-sm text-zinc-400">{n.duvod}{napad.cena ? `, ${formatKc(napad.cena)}` : ''}</span></span>
+      <span className="flex-1 min-w-0"><span className="block font-semibold">{n.akce}</span><span className="block mt-1 text-sm leading-snug text-zinc-400">„{napad.text}“{napad.cena ? ` ${formatKc(napad.cena)}` : ''}</span></span>
       <ChevronRight size={20} aria-hidden="true" style={{ color: COLORS.tlumeny, flex: 'none' }} />
     </button>
   );
@@ -7761,31 +8227,24 @@ function VelkaChvile({ game, hlas, nastaveni, onClose, onNapad }) {
   useOkno(ref, onClose);
   const { castice, barva, tise, napady } = vzhledChvile(chvile.key);
   const barvy = BARVY_CHVILE[barva];
-  const volne = hlas && isFree(game) && game.chvile.length === 1 ? vyberNapady(game, 2, napady).filter((n) => !tise || napady.includes(n.key)).slice(0, tise ? 1 : 2) : [];
+  const napad = hlas && window.innerHeight >= 700 && isFree(game) && game.chvile.length === 1 ? vyberNapady(game, 1, napady).find((n) => !tise || napady.includes(n.key)) : null;
   useEffect(() => { prehraj(tise ? 'ticho' : 'fanfara', nastaveni); }, []);
   return (
-    <div ref={ref} role="dialog" aria-modal="true" aria-label={chvile.nad} tabIndex={-1} className="zb-fade absolute inset-0 z-20 overflow-y-auto overflow-x-hidden flex flex-col" style={{ background: COLORS.pozadi }}>
-      {castice && <Castice druh={castice} barvy={barvy} />}
-      <div className="relative flex flex-col px-6" style={{ minHeight: '100%', paddingTop: 76, flex: 'none' }}>
-        <div className="flex-1 flex flex-col justify-center">
-          <ScenaChvile game={game} chvile={chvile} />
-          <p className="zb-radek m-0 mt-7 text-center text-base font-medium" style={{ color: barvy[0], animationDelay: '220ms' }}>{chvile.nad}</p>
-          <h2 className="m-0 mt-1 text-center font-semibold leading-none" style={{ fontSize: chvile.titul.length > 22 ? 34 : 42, letterSpacing: '-.03em' }}>
-            {chvile.titul.split(' ').map((slovo, i) => <React.Fragment key={i}>{i > 0 && ' '}<span className="zb-slovo inline-block" style={{ animationDelay: `${300 + i * 110}ms` }}>{slovo}</span></React.Fragment>)}
-          </h2>
-          <p className="zb-radek m-0 mt-4 mx-auto text-center text-lg leading-snug text-zinc-300" style={{ maxWidth: 360, textWrap: 'pretty', animationDelay: '620ms' }}>{chvile.text}</p>
-          {chvile.fakta.length > 0 && <ul className="list-none m-0 mt-5 p-0 flex flex-wrap justify-center gap-2">{chvile.fakta.map((f, i) => <li key={f} className="zb-skok rounded-full px-4 py-2 text-sm font-medium" style={{ background: COLORS.plocha, border: `1px solid ${COLORS.linka}`, animationDelay: `${780 + i * 120}ms` }}>{f}</li>)}</ul>}
+    <div className="zb-fade absolute inset-0 z-20 flex items-center justify-center p-3 overflow-hidden" style={{ background: 'rgba(0, 0, 0, .78)' }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={chvile.nad} tabIndex={-1} className="zb-okno relative w-full rounded-3xl overflow-y-auto overflow-x-hidden px-5" style={{ background: COLORS.plocha, maxHeight: '96%', paddingTop: 52, boxShadow: '0 24px 70px rgba(0, 0, 0, .6)' }}>
+        <ScenaChvile game={game} chvile={chvile} />
+        <p className="zb-radek m-0 mt-6 text-center text-base font-medium" style={{ color: barvy[0], animationDelay: '180ms' }}>{chvile.nad}</p>
+        <h2 className="m-0 mt-1 text-center font-semibold leading-none" style={{ fontSize: chvile.titul.length > 18 ? 28 : 36, letterSpacing: '-.03em' }}>
+          {chvile.titul.split(' ').map((slovo, i) => <React.Fragment key={i}>{i > 0 && ' '}<span className="zb-slovo inline-block" style={{ animationDelay: `${240 + i * 90}ms` }}>{slovo}</span></React.Fragment>)}
+        </h2>
+        <p className="zb-radek m-0 mt-3 mx-auto text-center text-base leading-snug text-zinc-300" style={{ maxWidth: 340, textWrap: 'pretty', animationDelay: '460ms' }}>{chvile.text}</p>
+        {chvile.fakta.length > 0 && <p className="zb-radek m-0 mt-3 text-center text-base font-semibold" style={{ animationDelay: '560ms' }}>{chvile.fakta.join(', ')}</p>}
+        <div className="mt-5">
+          {napad && <NapadButton napad={napad} zpozdeni={760} onClick={() => onNapad(napad.key)} />}
         </div>
-        <div className="mt-7" style={{ minHeight: 1 }}>
-          {volne.length > 0 && (
-            <div>
-              <p className="zb-radek m-0 mb-2 flex items-center gap-2 text-sm text-zinc-400" style={{ animationDelay: '1000ms' }}><Brain size={16} aria-hidden="true" />Vnitřní hlas šeptá</p>
-              <div className="flex flex-col gap-2">{volne.map((n, i) => <NapadButton key={n.key} napad={n} zpozdeni={1100 + i * 140} onClick={() => onNapad(n.key)} />)}</div>
-            </div>
-          )}
-        </div>
-        <div className="sticky bottom-0 pt-3 pb-6" style={{ background: `linear-gradient(transparent, ${COLORS.pozadi} 14px)` }}><PrimaryButton onClick={onClose}>{game.chvile.length > 1 ? 'A to není všechno' : 'Pokračovat'}</PrimaryButton></div>
+        <div className="sticky bottom-0 -mx-5 px-5 pt-2 pb-5" style={{ background: COLORS.plocha }}><PrimaryButton onClick={onClose}>{game.chvile.length > 1 ? 'A to není všechno' : 'Pokračovat'}</PrimaryButton></div>
       </div>
+      {castice && <Castice druh={castice} barvy={barvy} />}
     </div>
   );
 }
@@ -7811,7 +8270,7 @@ function Header({ game, onMenu }) {
   const role = game.politika.funkce && plnaFunkce(game) ? nazevFunkce(game) : game.vezeni ? `Ve vězení, zbývá ${yearsLabel(game.vezeni.zbyva)}` : game.job ? jobTitle(game) : game.pension > 0 ? tvar(game, 'Důchodce', 'Důchodkyně')
     : game.school.stage === 'vs' ? tvar(game, 'Student VŠ', 'Studentka VŠ') : game.school.stage === 'ss' ? tvar(game, 'Středoškolák', 'Středoškolačka') : game.school.stage === 'zs' ? tvar(game, 'Školák', 'Školačka') : game.age < 6 ? 'Předškolní věk' : game.firma ? tvar(game, 'Podnikatel', 'Podnikatelka') : game.slava.obor ? SLAVA[game.slava.obor][game.gender] : 'Bez práce';
   return (
-    <header className="px-5 pt-4 pb-4" style={{ flex: 'none', borderBottom: `1px solid ${COLORS.linka}` }}>
+    <header className="px-5 pt-4 pb-3" style={{ flex: 'none' }}>
       <div className="flex items-center gap-3">
         <span key={game.age} className="zb-poskok block" style={{ flex: 'none' }}><Avatar gender={game.gender} age={game.age} look={game.look} mood={game.stats.stesti} dead={Boolean(game.dead)} size={56} prace={game.job ? game.job.id : null} vezen={Boolean(game.vezeni)} /></span>
         <div className="flex-1 min-w-0">
@@ -7822,10 +8281,10 @@ function Header({ game, onMenu }) {
           <Menu size={20} />
         </button>
       </div>
-      <div className="flex items-end justify-between gap-4 mt-4">
-        <p className="m-0 min-w-0"><span className="block text-sm text-zinc-400">Na účtu</span><span className="block text-2xl font-semibold leading-tight" style={{ color: game.money < 0 ? COLORS.cervena : game.money > 0 ? COLORS.zelena : COLORS.text, letterSpacing: '-.02em' }}>{formatKc(penize)}</span></p>
-        <p className="m-0 text-right" style={{ flex: 'none' }}><span className="block text-sm text-zinc-400">Rok {rok(game)}</span><span className="block text-2xl font-semibold leading-tight" style={{ letterSpacing: '-.02em' }}><span key={game.age} className="zb-cislo">{yearsLabel(game.age)}</span></span></p>
-      </div>
+      <p className="m-0 mt-3 flex items-baseline justify-between gap-4 text-2xl font-semibold leading-tight" style={{ letterSpacing: '-.02em' }}>
+        <span key={game.age} className="zb-cislo">{yearsLabel(game.age)}</span>
+        <span aria-label={`Na účtu ${formatKc(game.money)}`} style={{ color: game.money < 0 ? COLORS.cervena : COLORS.text }}>{formatKc(penize)}</span>
+      </p>
     </header>
   );
 }
@@ -7837,9 +8296,24 @@ const LOG_ICONS = {
   rod: Castle, mesto: MapIcon, svet: Globe, gang: Skull, cesty: Plane, soud: Scale,
 };
 
-function Journal({ log, filtr, onFiltr, children }) {
+// Co je v roce důležité a co se schová pod „Další zprávy“
+const VAHA_ZAPISU = { smrt: 9, narozeni: 9, laska: 8, udalost: 7, ozvena: 7, prace: 6, skola: 5, zlocin: 6, soud: 6, firma: 4, rodina: 4, zdravi: 4, majetek: 4, rod: 3, slava: 4, armada: 4, policie: 4, gang: 4, mazlicek: 3, cesty: 3, mesto: 3, aktivita: 2, loterie: 2, penize: 1, klid: 1, politika: 0, svet: 0 };
+function rozdelZapisy(items, letos, funkce) {
+  const vaha = (item) => (item.kind === 'politika' && funkce ? 5 : VAHA_ZAPISU[item.kind] ?? 3);
+  if (letos) {
+    const hlavni = items.filter((item) => vaha(item) > 0);
+    return hlavni.length ? [hlavni, items.filter((item) => vaha(item) === 0)] : [items, []];
+  }
+  if (items.length <= 3) return [items, []];
+  const vybrane = new Set([...items].sort((a, b) => vaha(b) - vaha(a)).slice(0, 2));
+  return [items.filter((item) => vybrane.has(item)), items.filter((item) => !vybrane.has(item))];
+}
+const dalsiZpravy = (n) => (n === 1 ? 'Ještě 1 zpráva' : n < 5 ? `Ještě ${n} zprávy` : `Ještě ${n} zpráv`);
+
+function Journal({ log, filtr, onFiltr, funkce, children }) {
   const ref = useRef(null);
   const first = useRef(true);
+  const [otevrene, setOtevrene] = useState([]);
   const klic = children ? children.key : null;
   const count = log.reduce((n, block) => n + 1 + block.items.length, 0);
   const { kinds } = FILTRY[filtr || 'vse'];
@@ -7849,16 +8323,16 @@ function Journal({ log, filtr, onFiltr, children }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollTo({ top: el.scrollHeight, behavior: first.current || reduced ? 'auto' : 'smooth' });
+    el.scrollTo({ top: el.scrollHeight, behavior: first.current || mensiPohyb() ? 'auto' : 'smooth' });
     first.current = false;
   }, [count, filtr, klic]);
 
   return (
-    <div className="relative flex-1 min-h-0 flex flex-col">
+    <div className="relative flex-1 min-h-0 flex flex-col" style={{ borderTop: `1px solid ${COLORS.linka}`, borderBottom: `1px solid ${COLORS.linka}` }}>
       <PrechodRoku vek={posledni} />
       {filtr && (
         <div className="zb-lista flex gap-2 overflow-x-auto px-5 py-2" role="group" aria-label="Filtr deníku" style={{ flex: 'none', borderBottom: `1px solid ${COLORS.linka}` }}>
+          <button type="button" aria-label="Zavřít filtr deníku" onClick={() => onFiltr(null)} className="zb-press flex items-center justify-center rounded-full" style={{ width: 44, minHeight: 44, flex: 'none', background: COLORS.plocha }}><X size={18} aria-hidden="true" /></button>
           {Object.entries(FILTRY).map(([key, f]) => <button key={key} type="button" aria-pressed={filtr === key} onClick={() => onFiltr(key)} className="zb-press rounded-full px-4 text-sm font-medium whitespace-nowrap" style={{ minHeight: 44, flex: 'none', background: filtr === key ? COLORS.text : COLORS.plocha, color: filtr === key ? COLORS.pozadi : COLORS.starsi }}>{f.label}</button>)}
         </div>
       )}
@@ -7866,20 +8340,16 @@ function Journal({ log, filtr, onFiltr, children }) {
         {bloky.length === 0 && <p className="m-0 text-base text-zinc-400">V téhle kapitole zatím nic není.</p>}
         {bloky.map((block) => {
           const current = block.age === posledni;
+          const [hlavni, dalsi] = filtr || otevrene.includes(block.age) ? [block.items, []] : rozdelZapisy(block.items, current, funkce);
           return (
-            <section key={block.age} className="grid gap-x-3 pb-6" style={{ gridTemplateColumns: '44px minmax(0, 1fr)' }}>
-              <h2 className="m-0 font-semibold leading-none" style={{ color: current ? COLORS.text : COLORS.tlumeny }}><span className="block font-normal mb-1" style={{ fontSize: 13, letterSpacing: 0, color: COLORS.tlumeny }}>Věk </span><span className="text-2xl leading-none">{block.age}</span></h2>
-              <ul className="list-none m-0 p-0">
-                {block.items.map((item, i) => {
-                  const Icon = LOG_ICONS[item.kind] || Cake;
-                  return (
-                    <li key={i} className={`flex gap-3 pb-2 text-base leading-snug ${current ? 'zb-radek' : ''}`} style={{ color: current ? COLORS.text : COLORS.starsi, animationDelay: `${Math.min(i, 8) * 70}ms` }}>
-                      <Icon size={16} aria-hidden="true" style={{ color: COLORS.tlumeny, flex: 'none', marginTop: 3 }} />
-                      <span className="min-w-0 break-words">{item.text}</span>
-                    </li>
-                  );
-                })}
-              </ul>
+            <section key={block.age} className="grid gap-x-3 pb-6" style={{ gridTemplateColumns: '40px minmax(0, 1fr)' }}>
+              <h2 className="m-0 text-xl font-semibold" style={{ lineHeight: '22px', color: current ? COLORS.text : COLORS.tlumeny }}><span className="sr-only">Věk </span>{block.age}</h2>
+              <div>
+                <ul className="list-none m-0 p-0">
+                  {hlavni.map((item, i) => <li key={`${i}-${item.text}`} className={`pb-3 text-base leading-snug break-words ${current ? 'zb-radek' : ''}`} style={{ color: current ? COLORS.text : COLORS.starsi, animationDelay: `${Math.min(i, 8) * 60}ms` }}>{item.text}</li>)}
+                </ul>
+                {dalsi.length > 0 && <button type="button" onClick={() => setOtevrene([...otevrene, block.age])} className="zb-press flex items-center gap-1 text-sm" style={{ minHeight: 32, color: COLORS.tlumeny }}>{dalsiZpravy(dalsi.length)}<ChevronDown size={15} aria-hidden="true" /></button>}
+              </div>
             </section>
           );
         })}
@@ -7906,33 +8376,30 @@ function StatsPanel({ stats }) {
     previous.current = stats;
   }, [stats]);
   return (
-    <section aria-label="Statistiky" className="grid grid-cols-2 gap-x-6 gap-y-3 px-5 pt-4 pb-4" style={{ flex: 'none', borderTop: `1px solid ${COLORS.linka}` }}>
-      {STATS.map(({ key, label, icon: Icon }) => (
+    <section aria-label="Statistiky" className="grid grid-cols-4 gap-3 px-5 pt-3 pb-4" style={{ flex: 'none' }}>
+      {STATS.map(({ key, label }) => (
         <div key={key} className="min-w-0">
-          <div className="zb-stat flex items-center gap-2 text-sm mb-2 leading-none whitespace-nowrap">
-            <Icon size={15} aria-hidden="true" style={{ color: COLORS.tlumeny, flex: 'none' }} /><span className="flex-1 text-zinc-300">{label}</span>
-            {delta[key] ? <span key={stats[key]} className="zb-cislo font-medium" style={{ color: delta[key] > 0 ? COLORS.zelena : COLORS.cervena, fontSize: 13 }}>{delta[key] > 0 ? '+' : '−'}{Math.abs(delta[key])}</span> : null}
-            <span className="font-semibold">{Math.round(stats[key])} %</span>
-          </div>
-          <Bar value={stats[key]} label={label} />
+          <p className="m-0 mb-2 flex items-baseline gap-1 leading-none"><span className="text-base font-semibold">{Math.round(stats[key])}</span>{delta[key] ? <span key={stats[key]} className="zb-cislo text-sm font-medium" style={{ color: delta[key] > 0 ? COLORS.zelena : COLORS.cervena }}>{delta[key] > 0 ? '+' : '−'}{Math.abs(delta[key])}</span> : null}</p>
+          <Bar value={stats[key]} label={label} height={4} />
+          <p className="m-0 mt-2 leading-none whitespace-nowrap" style={{ fontSize: 12.5, color: COLORS.starsi }}>{label}</p>
         </div>
       ))}
     </section>
   );
 }
 
-function NavButton({ icon: Icon, label, onClick }) {
+function NavButton({ icon: Icon, label, popis = label, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="zb-press flex flex-col items-center justify-center gap-1 font-medium text-zinc-300 min-w-0" style={{ height: 64, fontSize: 13, lineHeight: 1.1 }}>
+    <button type="button" onClick={onClick} aria-label={popis} className="zb-press flex flex-col items-center justify-center gap-1 font-medium text-zinc-300 min-w-0" style={{ height: 64, fontSize: 13, lineHeight: 1.1 }}>
       <Icon size={21} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>
     </button>
   );
 }
 
-function BottomNav({ onOpen, onAge, disabled, vek }) {
+function BottomNav({ skola, onOpen, onAge, disabled, vek }) {
   return (
     <nav aria-label="Hlavní ovládání" className="grid items-center mx-3 mb-3 px-1 rounded-3xl" style={{ gridTemplateColumns: '1fr 1fr 80px 1fr 1fr', background: COLORS.plocha, flex: 'none' }}>
-      <NavButton icon={GraduationCap} label="Škola / Práce" onClick={() => onOpen('skola')} />
+      <NavButton icon={GraduationCap} label={skola ? 'Škola' : 'Práce'} popis="Škola a práce" onClick={() => onOpen('skola')} />
       <NavButton icon={Home} label="Majetek" onClick={() => onOpen('majetek')} />
       <div className="relative flex justify-center">
         <span key={vek} aria-hidden="true" className="zb-kruh absolute rounded-full" style={{ width: 68, height: 68, top: -8, background: COLORS.text, pointerEvents: 'none' }} />
@@ -7973,16 +8440,18 @@ function useOkno(ref, onClose) {
   }, []);
 }
 
-function Dialog({ title, onClose, children, bottom = false }) {
+function Dialog({ title, onClose, onBack = null, children }) {
   const ref = useRef(null);
-  useOkno(ref, onClose);
+  useOkno(ref, onBack || onClose);
+  const kulate = { background: COLORS.plocha2, flex: 'none' };
   return (
-    <div className={`zb-fade absolute inset-0 z-20 flex justify-center ${bottom ? 'items-end' : 'items-center p-4'}`} style={{ background: 'rgba(0, 0, 0, .66)' }} onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={`zb-up w-full overflow-hidden flex flex-col ${bottom ? 'rounded-t-3xl' : 'rounded-3xl'}`} style={{ background: COLORS.plocha, maxHeight: bottom ? '88%' : '100%' }}>
+    <div className="zb-fade absolute inset-0 z-20 flex items-center justify-center p-3" style={{ background: 'rgba(0, 0, 0, .72)' }} onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className="zb-okno w-full overflow-hidden flex flex-col rounded-3xl" style={{ background: COLORS.plocha, maxHeight: '92%', boxShadow: '0 24px 70px rgba(0, 0, 0, .6)' }}>
         {onClose && (
-          <div className="flex items-center justify-between pl-5 pr-3 pt-4 pb-2" style={{ flex: 'none' }}>
-            <h2 className="text-2xl font-semibold m-0">{title}</h2>
-            <button type="button" onClick={onClose} aria-label="Zavřít" className="zb-press w-11 h-11 flex items-center justify-center rounded-full" style={{ background: COLORS.plocha2 }}><X size={20} /></button>
+          <div className="flex items-center gap-3 px-4 pt-4 pb-2" style={{ flex: 'none' }}>
+            {onBack && <button type="button" onClick={onBack} aria-label="Zpět" className="zb-press w-11 h-11 flex items-center justify-center rounded-full" style={kulate}><ArrowLeft size={20} /></button>}
+            <h2 className={`flex-1 min-w-0 text-2xl font-semibold m-0 leading-tight ${onBack ? '' : 'pl-1'}`}>{title}</h2>
+            <button type="button" onClick={onClose} aria-label="Zavřít" className="zb-press w-11 h-11 flex items-center justify-center rounded-full" style={kulate}><X size={20} /></button>
           </div>
         )}
         <div className="overflow-y-auto min-h-0">{children}</div>
@@ -8018,10 +8487,10 @@ function EventModal({ game, onChoose, onClose }) {
   const smula = result && result.changes.reduce((sum, c) => sum + (c.jenText ? 0 : Math.sign(c.delta) * (c.spatne ? -1 : 1)), 0) < 0;
   if (hraje && !result) {
     const Hra = HRY_UI[event.hra];
-    return <Dialog title={event.title} key="hra" bottom><div className="px-5 pt-6 pb-5"><h2 className="m-0 mb-4 text-2xl font-semibold">{HRY[event.hra].label}</h2><Hra game={game} onDone={(vyhra) => { setHraje(false); onChoose(vyhra ? 0 : 1); }} /></div></Dialog>;
+    return <Dialog title={event.title} key="hra"><div className="px-5 pt-6 pb-5"><h2 className="m-0 mb-4 text-2xl font-semibold">{HRY[event.hra].label}</h2><Hra game={game} onDone={(vyhra) => { setHraje(false); onChoose(vyhra ? 0 : 1); }} /></div></Dialog>;
   }
   return (
-    <Dialog title={event.title} key={result ? 'vysledek' : 'volba'} bottom>
+    <Dialog title={event.title} key={result ? 'vysledek' : 'volba'}>
       <div className="px-5 pt-7 pb-5">
         {osoba && <div className="flex items-center gap-3 mb-4"><Avatar gender={osoba.gender} age={osoba.age} look={osoba.look} mood={osoba.relation} size={56} /><p className="m-0"><span className="block font-semibold">{osoba.firstName} {osoba.lastName}</span><span className="block text-sm text-zinc-400">{personStatus(osoba)}, {rysLabel(osoba)}</span></p></div>}
         <p className="m-0 mb-2 text-sm text-zinc-400">{result ? result.choice : event.navaz ? `Ozvěna z doby, kdy ti bylo ${game.stopy[event.navaz]}` : event.stitek || `Věk ${game.age}`}</p>
@@ -8067,24 +8536,7 @@ function InfoRow({ label, children }) {
   );
 }
 
-
-function ActionList({ actions, onAction, druh }) {
-  return (
-    <div className="flex flex-col gap-2">
-      {Object.entries(actions).map(([key, a]) => (
-        <div key={key} className="flex items-center rounded-2xl pr-1" style={{ background: COLORS.plocha2 }}>
-          <button type="button" onClick={() => onAction(key)} className="zb-press flex flex-1 min-w-0 items-center gap-4 text-left rounded-2xl pl-4 pr-2 py-3">
-            <a.icon size={24} aria-hidden="true" style={{ color: COLORS.tlumeny, flex: 'none' }} />
-            <span className="min-w-0"><span className="block font-semibold">{a.label}</span><span className="block text-sm text-zinc-400">{a.hint}</span></span>
-          </button>
-          {druh && <Hvezda krok={{ t: druh, k: key }} label={a.label} />}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-const Oblibene = createContext({ oblibene: [], prepni: () => {} });
+const Oblibene = createContext({ oblibene: [], hvezdy: false, prepni: () => {} });
 
 // Řádek nabídky (práce, obor, bydlení). Nedostupná položka rovnou říká proč.
 function OfferRow({ title, detail, price, blocker, action, onClick, krok }) {
@@ -8103,8 +8555,8 @@ function OfferRow({ title, detail, price, blocker, action, onClick, krok }) {
 }
 
 // Dostupné nabídky nahoře, zamčené schované pod jedním tlačítkem
-function OfferList({ offers }) {
-  const [showLocked, setShowLocked] = useState(false);
+function OfferList({ offers, otevrene = false }) {
+  const [showLocked, setShowLocked] = useState(otevrene);
   const open = offers.filter((o) => !o.blocker);
   const locked = offers.filter((o) => o.blocker);
   return (
@@ -8137,41 +8589,80 @@ function ConfirmButton({ label, question, yes, onConfirm }) {
 }
 
 const childrenLabel = (n) => (n === 0 ? 'bez dětí' : n === 1 ? '1 dítě' : n < 5 ? `${n} děti` : `${n} dětí`);
-const educationText = (g) => (g.degrees.length ? `${EDUCATION_LABELS[g.education]} (${g.degrees.map((d) => VS_PROGRAMS[d].label).join(', ')})` : EDUCATION_LABELS[g.education]);
+const educationText = (g) => (g.degrees.length ? `${EDUCATION_LABELS[g.education]} (${g.degrees.map((d) => VS_PROGRAMS[d].label).join(', ')})` : `${EDUCATION_LABELS[g.education]}${g.stredni.length && EDUCATION_RANK[g.education] >= 2 ? ` (${g.stredni.map((k) => PROGRAMS[k].label).join(', ')})` : ''}`);
+
+function SectionTitle({ children }) {
+  return <h3 className="text-lg font-semibold mt-6 mb-1">{children}</h3>;
+}
+
+// Rozcestník: jedna řádka na jednu věc, podrobnosti až po ťuknutí
+function Rozcestnik({ polozky, onOpen }) {
+  return (
+    <ul className="list-none m-0 p-0">
+      {polozky.map(({ id, icon: Icon, label, stav, vyrazne }) => (
+        <li key={id} className="zb-row border-b border-zinc-800">
+          <button type="button" onClick={() => onOpen(id)} className="zb-press flex items-center gap-4 w-full text-left py-3" style={{ minHeight: 64 }}>
+            <Icon size={22} strokeWidth={1.8} aria-hidden="true" style={{ flex: 'none', color: vyrazne ? COLORS.zluta : COLORS.starsi }} />
+            <span className="flex-1 min-w-0"><span className="block font-semibold leading-tight">{label}</span>{stav && <span className="block mt-1 text-sm leading-snug" style={{ color: vyrazne ? COLORS.zluta : COLORS.starsi }}>{stav}</span>}</span>
+            <ChevronRight size={18} aria-hidden="true" style={{ color: COLORS.tlumeny, flex: 'none' }} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const Poznamka = ({ children }) => <p className="m-0 mt-1 mb-2 text-base text-zinc-400">{children}</p>;
+
+// Přístup k letošní škole nebo práci, tři tlačítka vedle sebe
+function LetosniPlan({ nadpis, actions, vybrano, onAction, druh }) {
+  return (
+    <section className="mb-3">
+      <h3 className="m-0 mb-2 text-sm font-normal text-zinc-400">{nadpis}</h3>
+      <div className="grid grid-cols-3 gap-2">
+        {Object.entries(actions).map(([key, a]) => {
+          const ja = vybrano === key;
+          return (
+            <div key={key} className="relative flex">
+              <button type="button" onClick={() => onAction(key)} disabled={Boolean(vybrano)} aria-pressed={ja} title={a.hint} aria-label={`${a.label}. ${a.hint}`} className="zb-press flex-1 min-w-0 flex flex-col items-center gap-2 rounded-2xl px-2 py-4 text-sm font-medium leading-tight text-center" style={{ background: ja ? COLORS.text : COLORS.plocha2, color: ja ? COLORS.pozadi : COLORS.text, opacity: vybrano && !ja ? 0.4 : 1 }}>
+                <a.icon size={22} strokeWidth={1.8} aria-hidden="true" />{a.label}
+              </button>
+              {!vybrano && <span className="absolute right-0 top-0"><Hvezda krok={{ t: druh, k: key }} label={a.label} /></span>}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 function SchoolTab({ game, on }) {
   const { school } = game;
+  const [dalkove, setDalkove] = useState(pracuje(game));
   const inSchool = school.stage !== 'zadna';
-  const actions = schoolActions(game);
-  const chosen = school.approach && actions[school.approach];
   const showVs = !inSchool && EDUCATION_RANK[game.education] >= EDUCATION_RANK.maturita;
   return (
     <div>
-      <InfoRow label="Nejvyšší vzdělání">{educationText(game)}</InfoRow>
+      <InfoRow label="Vzdělání">{educationText(game)}</InfoRow>
       {inSchool && (
         <div>
-          <InfoRow label="Škola">{school.stage === 'zs' ? 'Základní škola' : getProgram(school.program).label}</InfoRow>
+          <InfoRow label="Škola">{school.stage === 'zs' ? 'Základní škola' : getProgram(school.program).label}{school.dalkove ? ', dálkově' : ''}</InfoRow>
           <InfoRow label={school.stage === 'zs' ? 'Třída' : 'Ročník'}>{school.year === 0 ? 'nastupuješ v září' : `${school.year}. ${school.stage === 'zs' ? 'třída' : 'ročník'}`}</InfoRow>
-          <div className="py-3">
-            <div className="flex justify-between text-base mb-1"><span className="text-zinc-400">Prospěch</span><span className="font-medium">průměr {formatGrade(school.prospech)}</span></div>
-            <Bar value={school.prospech} label="Prospěch" />
-          </div>
-          <h3 className="text-base font-semibold mt-2 mb-2">Jak letos přistoupíš ke škole?</h3>
-          {chosen
-            ? <p className="m-0 rounded-2xl bg-zinc-800 p-4 text-base">Pro tento rok už máš vybráno: <strong>{chosen.label.toLowerCase()}</strong>. Další volba přijde s novým školním rokem.</p>
-            : <ActionList actions={actions} onAction={on.school} druh="skola" />}
+          <InfoRow label="Průměr">{formatGrade(school.prospech)}</InfoRow>
           {school.stage !== 'zs' && <ConfirmButton label="Ukončit školu" question="Opravdu ukončit školu bez závěrečné zkoušky?" yes="Ukončit" onConfirm={on.dropOut} />}
         </div>
       )}
-      {!inSchool && game.age < 6 && <p className="text-base">Do školy nastoupíš v šesti letech. Zatím si užívej, že nejtěžší úkol dne je oběd.</p>}
+      {!inSchool && game.age < 6 && <Poznamka>Do školy nastoupíš v šesti letech. Zatím si užívej, že nejtěžší úkol dne je oběd.</Poznamka>}
       {canReturnToSchool(game) && <div className="mt-4"><PrimaryButton onClick={on.returnToSchool}><GraduationCap size={20} aria-hidden="true" />Podat přihlášku na střední</PrimaryButton></div>}
       {canExtend(game) && <div className="mt-4"><PrimaryButton onClick={on.extend}><GraduationCap size={20} aria-hidden="true" />Nástavba s maturitou (2 roky)</PrimaryButton></div>}
-      {!inSchool && pracuje(game) && (canExtend(game) || canReturnToSchool(game) || showVs) && <p className="m-0 mt-3 text-sm text-zinc-400">Studium je denní. Nástupem do školy skončíš v práci, brigáda ti zůstane.</p>}
+      {!inSchool && pracuje(game) && (canExtend(game) || canReturnToSchool(game)) && <Poznamka>Nástupem na denní studium skončíš v práci, brigáda ti zůstane.</Poznamka>}
       {showVs && (
         <div>
-          <h3 className="text-base font-semibold mt-4 mb-0">Vysoké školy</h3>
+          <SectionTitle>Vysoká škola</SectionTitle>
+          <div className="mt-2"><Tabs tabs={[['denne', 'Denně'], ['dalkove', 'Při práci']]} value={dalkove ? 'dalkove' : 'denne'} onChange={(k) => setDalkove(k === 'dalkove')} /></div>
+          <Poznamka>{dalkove ? `Práce ti zůstane. Školné ${formatKc(SKOLNE_DALKOVE)} ročně.` : pracuje(game) ? 'Nástupem skončíš v práci.' : 'Bez školného, s kolejí a slevou na vlak.'}</Poznamka>
           <OfferList offers={Object.entries(VS_PROGRAMS).map(([key, p]) => ({
-            id: key, title: p.label, detail: `${yearsLabel(p.years)}, titul ${p.title}, doporučená inteligence ${p.minInt} %`, blocker: fill(vsBlocker(game, key), game), action: 'Přihláška', onClick: () => on.university(key),
+            id: key, title: p.label, detail: `${yearsLabel(p.years)}, titul ${p.title}, inteligence kolem ${p.minInt} %`, blocker: fill(vsBlocker(game, key), game), action: 'Přihláška', onClick: () => on.university(key, dalkove),
           }))} />
         </div>
       )}
@@ -8179,65 +8670,127 @@ function SchoolTab({ game, on }) {
   );
 }
 
-function WorkTab({ game, on }) {
+function CoursesTab({ game, on }) {
+  const poradi = Object.keys(KURZY).filter((k) => !game.kurzy.includes(k)).sort((a, b) => KURZY[a].cena - KURZY[b].cena);
+  return (
+    <div>
+      <Poznamka>Jeden kurz za rok. Jde to i při práci a každý něco otevře.</Poznamka>
+      {game.kurzy.length > 0 && <InfoRow label="Máš hotovo">{game.kurzy.map((k) => KURZY[k].label).join(', ')}</InfoRow>}
+      <OfferList offers={poradi.map((key) => ({ id: key, title: KURZY[key].label, detail: KURZY[key].k, price: formatKc(KURZY[key].cena), blocker: kurzBlocker(game, key), action: 'Zapsat se', onClick: () => on.kurz(key) }))} />
+    </div>
+  );
+}
+
+function SideJobsTab({ game, on }) {
+  const zbyva = Math.max(0, PRIVYDELKU_ZA_ROK - privydelkuLetos(game));
+  return (
+    <div>
+      <Poznamka>{zbyva ? `Letos stihneš ještě ${zbyva}. Čím víc praxe, tím lepší sazba.` : 'Letos máš odpracováno. Za rok to půjde znovu.'}</Poznamka>
+      <OfferList offers={viditelneAkce(game, 'privydelek').filter((k) => game.age <= PRIVYDELKY[k.slice(2)].max).map((akce) => {
+        const [od, do_] = castkaPrivydelku(game, akce.slice(2));
+        return { id: akce, title: AKCE[akce].label, detail: AKCE[akce].hint, price: `${od.toLocaleString('cs-CZ')} až ${formatKc(do_)}`, blocker: akceBlocker(game, akce), action: 'Jít na to', onClick: () => on.akce(akce), krok: { t: 'akce', k: akce } };
+      })} />
+    </div>
+  );
+}
+
+function PassiveTab({ game, on }) {
+  return (
+    <div>
+      <Poznamka>Jednou zařídíš a každý rok něco kápne samo.</Poznamka>
+      {game.pasivni.length > 0 && <InfoRow label="Ročně přinesou"><span style={{ color: COLORS.zelena }}>+{formatKc(pasivniRocne(game))}</span></InfoRow>}
+      {game.pasivni.map((p) => (
+        <div key={p.key} className="flex items-center gap-3 py-3 border-b border-zinc-800">
+          <div className="flex-1 min-w-0"><p className="m-0 font-semibold">{jmenoPasivni(p.key)}</p><p className="m-0 mt-1 text-sm text-zinc-400">{formatKc(vynosPasivni(p))} ročně</p></div>
+          {cenaPasivni(p) > 0 && <SmallButton onClick={() => on.zrusPasivni(p.key)} label={`Prodat: ${jmenoPasivni(p.key)}`}>Prodat za {formatKc(cenaPasivni(p))}</SmallButton>}
+        </div>
+      ))}
+      <SectionTitle>Co jde zařídit</SectionTitle>
+      <OfferList offers={Object.keys(PASIVNI).filter((k) => !game.pasivni.some((p) => p.key === k)).map((key) => ({ id: key, title: PASIVNI[key].label, detail: `${PASIVNI[key].text} První rok ${formatKc(PASIVNI[key].vynos)}.`, price: formatKc(PASIVNI[key].cena), blocker: pasivniBlocker(game, key), action: 'Pořídit', onClick: () => on.poridPasivni(key) }))} />
+    </div>
+  );
+}
+
+function MyJobTab({ game, on }) {
   const { job } = game;
-  const offers = Object.keys(JOBS).filter((id) => !job || job.id !== id).map((id) => ({ id, blocker: jobBlocker(game, id) })).sort((a, b) => JOBS[b.id].plat - JOBS[a.id].plat);
   return (
     <div>
       {game.pension > 0 && <InfoRow label="Důchod">{formatKc(game.pension)} měsíčně</InfoRow>}
       {job && (
         <div>
-          <InfoRow label="Pozice">{jobTitle(game)}</InfoRow>
-          <InfoRow label="Zaměstnavatel">{JOBS[job.id].firma}</InfoRow>
-          <InfoRow label="Hrubá mzda">{formatKc(hrubaMzda(game))} měsíčně</InfoRow>
+          <p className="m-0 text-2xl font-semibold leading-tight">{jobTitle(game)}</p>
+          <p className="m-0 mt-1 mb-2 text-base text-zinc-400">{JOBS[job.id].firma}, {job.roky ? yearsLabel(job.roky) : 'první rok'}</p>
           <InfoRow label="Čistá mzda">{formatKc(monthlyNet(game))} měsíčně</InfoRow>
-          <InfoRow label="Odpracováno">{job.roky ? yearsLabel(job.roky) : 'méně než rok'}</InfoRow>
-          <div className="py-3">
-            <div className="flex justify-between text-base mb-1"><span className="text-zinc-400">Pracovní výkon</span><span className="font-medium">{Math.round(job.vykon)} %</span></div>
-            <Bar value={job.vykon} label="Pracovní výkon" />
-          </div>
-          <h3 className="text-base font-semibold mt-2 mb-2">Jak letos přistoupíš k práci?</h3>
-          {job.approach
-            ? <p className="m-0 rounded-2xl bg-zinc-800 p-4 text-base">Pro tento rok už máš vybráno: <strong>{WORK_ACTIONS[job.approach].label.toLowerCase()}</strong>.</p>
-            : <ActionList actions={WORK_ACTIONS} onAction={on.work} druh="prace" />}
+          <InfoRow label="Hrubá mzda">{formatKc(hrubaMzda(game))}</InfoRow>
+          <Meter label="Pracovní výkon" value={job.vykon} />
+          {job.level < JOBS[job.id].zebricek.length - 1 && <InfoRow label="Další stupeň">{jobTitle(game, { ...job, level: job.level + 1 })}</InfoRow>}
           {povyseniBrzda(game) && <p className="m-0 mt-3 text-sm" style={{ color: COLORS.zluta }}>{povyseniBrzda(game)}</p>}
           {canBePromoted(game) && (
-            <div className="mt-3">
-              {game.yearly.povyseni
-                ? <p className="m-0 text-sm text-zinc-400">O povýšení už letos padlo slovo. Zkus to zase za rok.</p>
-                : <PrimaryButton tone="vedlejsi" onClick={on.promotion}><TrendingUp size={20} aria-hidden="true" />Říct si o povýšení</PrimaryButton>}
+            <div className="mt-4">
+              {game.yearly.povyseni ? <Poznamka>O povýšení už letos padlo slovo. Zkus to zase za rok.</Poznamka> : <PrimaryButton onClick={on.promotion}><TrendingUp size={20} aria-hidden="true" />Říct si o povýšení</PrimaryButton>}
             </div>
           )}
           <ConfirmButton label="Dát výpověď" question="Opravdu odejít z práce?" yes="Odejít" onConfirm={on.quit} />
-        </div>
-      )}
-      {game.age < 15 && <p className="text-base">Na první brigádu můžeš od patnácti let.</p>}
-      {game.age >= 15 && game.age < RETIREMENT_AGE && (
-        <div>
-          <h3 className="text-base font-semibold mt-4 mb-0">{job ? 'Jiné nabídky práce' : 'Nabídky práce'}</h3>
-          <OfferList offers={offers.map(({ id, blocker }) => ({
-            id, blocker, title: JOBS[id].zebricek[0][game.gender === 'm' ? 0 : 1], detail: `${JOBS[id].firma}${JOBS[id].brigada ? ', jde i při škole' : ''}`, price: `${formatKc(JOBS[id].plat)} hrubého`, action: 'Pohovor', onClick: () => on.interview(id),
-          }))} />
         </div>
       )}
     </div>
   );
 }
 
-function SchoolSheet({ game, onClose, on, zalozka }) {
-  const [tab, setTab] = useState(zalozka || (game.school.stage === 'zadna' && game.age >= 15 && (game.job || game.age > 19) ? 'prace' : 'skola'));
+const nabidkaPrace = (game, id, on) => ({
+  id, blocker: jobBlocker(game, id), title: JOBS[id].zebricek[0][game.gender === 'm' ? 0 : 1], detail: JOBS[id].firma, price: `${formatKc(JOBS[id].plat)} hrubého`, action: 'Pohovor', onClick: () => on.interview(id),
+});
+const volnaMista = (game, sektor) => SEKTORY[sektor].jobs.filter((id) => !jobBlocker(game, id));
+const mista = (n) => (n === 0 ? 'Zatím nic pro tebe' : n === 1 ? '1 volné místo' : n < 5 ? `${n} volná místa` : `${n} volných míst`);
+
+function JobsTab({ game, onOpen }) {
+  const serazene = Object.keys(SEKTORY).map((key) => [key, volnaMista(game, key).length]).sort((a, b) => Number(b[1] > 0) - Number(a[1] > 0));
   return (
-    <Dialog title="Škola a práce" onClose={onClose} bottom>
-      <div className="px-5 pb-6">
-        <Tabs tabs={[['skola', 'Škola'], ['prace', 'Práce']]} value={tab} onChange={setTab} />
-        {tab === 'skola' ? <SchoolTab game={game} on={on} /> : <WorkTab game={game} on={on} />}
-      </div>
-    </Dialog>
+    <div>
+      <Poznamka>Vyber obor. Nahoře jsou ty, kde tě vezmou hned.</Poznamka>
+      <Rozcestnik onOpen={(key) => onOpen(`obor-${key}`)} polozky={serazene.map(([key, n]) => ({ id: key, icon: SEKTORY[key].icon, label: SEKTORY[key].label, stav: n ? `${mista(n)}. ${SEKTORY[key].popis}.` : SEKTORY[key].popis }))} />
+    </div>
   );
 }
 
-function SectionTitle({ children }) {
-  return <h3 className="text-lg font-semibold mt-7 mb-1">{children}</h3>;
+function SectorTab({ game, sektor, on }) {
+  const nabidky = SEKTORY[sektor].jobs.filter((id) => !game.job || game.job.id !== id).sort((a, b) => JOBS[b].plat - JOBS[a].plat).map((id) => nabidkaPrace(game, id, on));
+  return <OfferList offers={nabidky} otevrene={nabidky.every((n) => n.blocker)} />;
+}
+
+function SchoolSheet({ game, onClose, on, zalozka }) {
+  const [view, setView] = useState(zalozka || null);
+  const { school, job } = game;
+  const volnych = Object.keys(SEKTORY).reduce((sum, key) => sum + volnaMista(game, key).length, 0);
+  const vsVolna = Object.keys(VS_PROGRAMS).some((k) => !vsBlocker(game, k));
+  const polozky = [
+    (job || game.pension > 0) && { id: 'prace', icon: Briefcase, label: job ? jobTitle(game) : 'Důchod', stav: job ? `${formatKc(monthlyNet(game))} čistého, výkon ${Math.round(job.vykon)} %` : `${formatKc(game.pension)} měsíčně` },
+    game.age >= 15 && game.age < RETIREMENT_AGE && { id: 'nabidky', icon: Search, label: job ? 'Jiná práce' : 'Najít práci', stav: mista(volnych), vyrazne: !job && volnych > 0 && game.age >= 18 && school.stage === 'zadna' && !maPrijem(game) },
+    game.age >= 7 && { id: 'vedle', icon: Coins, label: 'Přivýdělky', stav: privydelkuLetos(game) >= PRIVYDELKU_ZA_ROK ? 'Letos hotovo' : 'Rychlé peníze vedle školy i práce' },
+    { id: 'skola', icon: GraduationCap, label: 'Škola', stav: school.stage === 'zs' ? `${school.year}. třída, průměr ${formatGrade(school.prospech)}` : school.stage !== 'zadna' ? `${getProgram(school.program).label}, ${school.year || 1}. ročník` : vsVolna ? 'Můžeš na vysokou, i při práci' : EDUCATION_LABELS[game.education] },
+    game.age >= 14 && { id: 'kurzy', icon: Award, label: 'Kurzy', stav: game.kurzy.length ? `Hotové: ${game.kurzy.length} z ${Object.keys(KURZY).length}` : 'Nová kvalifikace za pár měsíců' },
+  ].filter(Boolean);
+  const sektor = view && view.startsWith('obor-') ? view.slice(5) : null;
+  const nazvy = { prace: 'Moje práce', nabidky: 'Nabídky práce', vedle: 'Přivýdělky', skola: 'Škola', kurzy: 'Kurzy' };
+  return (
+    <Dialog key={view || 'koren'} title={sektor ? SEKTORY[sektor].label : nazvy[view] || 'Škola a práce'} onClose={onClose} onBack={view ? () => setView(sektor ? 'nabidky' : null) : null}>
+      <div className="px-5 pt-1 pb-6">
+        {!view && (
+          <div>
+            {school.stage !== 'zadna' && <LetosniPlan nadpis={school.approach ? 'Letošní škola' : 'Jak letos na školu?'} actions={schoolActions(game)} vybrano={school.approach} onAction={on.school} druh="skola" />}
+            {job && <LetosniPlan nadpis={job.approach ? 'Letošní práce' : 'Jak letos na práci?'} actions={WORK_ACTIONS} vybrano={job.approach} onAction={on.work} druh="prace" />}
+            <Rozcestnik polozky={polozky} onOpen={setView} />
+          </div>
+        )}
+        {view === 'prace' && <MyJobTab game={game} on={on} />}
+        {view === 'nabidky' && <JobsTab game={game} onOpen={setView} />}
+        {sektor && <SectorTab game={game} sektor={sektor} on={on} />}
+        {view === 'vedle' && <SideJobsTab game={game} on={on} />}
+        {view === 'skola' && <SchoolTab game={game} on={on} />}
+        {view === 'kurzy' && <CoursesTab game={game} on={on} />}
+      </div>
+    </Dialog>
+  );
 }
 
 const PARTNER_STATUS = {
@@ -8260,12 +8813,11 @@ function PersonLine({ person, status }) {
 
 const personStatus = (p) => (p.role === 'partner' ? PARTNER_STATUS[p.status](p) : ROLE_LABELS[p.role](p));
 
-function PersonView({ game, person, on, onBack }) {
+function PersonView({ game, person, on }) {
   const isParent = person.role === 'father' || person.role === 'mother';
   const isPartner = person.role === 'partner';
   return (
     <div>
-      <button type="button" onClick={onBack} className="zb-press flex items-center gap-1 text-sm text-zinc-400 mb-2" style={{ minHeight: 44 }}><ArrowLeft size={18} aria-hidden="true" />Zpět na vztahy</button>
       <PersonLine person={person} status={personStatus(person)} />
       {person.rys && person.age >= 3 && <p className="m-0 mt-3 text-base"><strong className="font-semibold">Povaha: {rysLabel(person)}.</strong> <span className="text-zinc-300">{RYSY[person.rys].popis}{isPartner && person.povaha ? ` Navíc ${person.povaha}.` : ''}</span></p>}
       {person.role === 'child' && <InfoRow label="Inteligence">{person.inteligence} %</InfoRow>}
@@ -8288,11 +8840,10 @@ function PersonView({ game, person, on, onBack }) {
   );
 }
 
-function DatingView({ game, on, onBack }) {
+function DatingView({ game, on }) {
   const offers = game.yearly.seznamka;
   return (
     <div>
-      <button type="button" onClick={onBack} className="zb-press flex items-center gap-1 text-sm text-zinc-400 mb-2" style={{ minHeight: 44 }}><ArrowLeft size={18} aria-hidden="true" />Zpět na vztahy</button>
       <p className="m-0 mb-2 text-base font-medium">Koho hledáš?</p>
       <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-zinc-950">
         {[['f', 'Ženu'], ['m', 'Muže'], ['oba', 'Na tom nesejde']].map(([key, label]) => {
@@ -8329,10 +8880,10 @@ function RelationsSheet({ game, onClose, on }) {
     ['Rodina', game.people.filter((p) => ['mother', 'father', 'sibling'].includes(p.role))], ['Přátelé a minulost', game.people.filter((p) => ['friend', 'ex'].includes(p.role))],
   ].filter(([, list]) => list.length);
   return (
-    <Dialog title="Vztahy" onClose={onClose} bottom>
+    <Dialog key={view || 'koren'} title={person ? person.firstName : view === 'seznamka' ? 'Seznamka' : 'Vztahy'} onClose={onClose} onBack={view ? () => setView(null) : null}>
       <div className="px-5 pb-6">
-        {person && <PersonView game={game} person={person} on={on} onBack={() => setView(null)} />}
-        {view === 'seznamka' && <DatingView game={game} on={on} onBack={() => setView(null)} />}
+        {person && <PersonView game={game} person={person} on={on} />}
+        {view === 'seznamka' && <DatingView game={game} on={on} />}
         {!person && view !== 'seznamka' && (
           <div>
             {game.age >= 18 && !getPartner(game) && (
@@ -8473,9 +9024,10 @@ function MoneyTab({ game }) {
   return (
     <div>
       <InfoRow label="Hotovost">{formatKc(game.money)}</InfoRow>
-      <InfoRow label="Auta">{formatKc(cars)}</InfoRow>
-      <InfoRow label="Nemovitosti">{formatKc(homes)}</InfoRow>
-      <InfoRow label="Hypotéky">{debt ? `−${formatKc(debt)}` : formatKc(0)}</InfoRow>
+      {cars > 0 && <InfoRow label="Auta">{formatKc(cars)}</InfoRow>}
+      {homes > 0 && <InfoRow label="Nemovitosti">{formatKc(homes)}</InfoRow>}
+      {debt > 0 && <InfoRow label="Hypotéky">−{formatKc(debt)}</InfoRow>}
+      {game.pasivni.some(cenaPasivni) && <InfoRow label="Zdroje příjmů">{formatKc(game.pasivni.reduce((sum, p) => sum + cenaPasivni(p), 0))}</InfoRow>}
       {vsechnyInvestice(game) > 0 && <InfoRow label="Investice">{formatKc(vsechnyInvestice(game))}</InfoRow>}
       {game.firma && <InfoRow label="Firma">{formatKc(hodnotaFirmy(game.firma))}</InfoRow>}
       <InfoRow label="Čisté jmění">{formatKc(netWorth(game))}</InfoRow>
@@ -8504,16 +9056,29 @@ function Tabs({ tabs, value, onChange }) {
 }
 
 function PropertySheet({ game, onClose, on, zalozka }) {
-  const [tab, setTab] = useState(zalozka || 'finance');
+  const [view, setView] = useState(zalozka || null);
+  const View = { finance: MoneyTab, bydleni: HomesTab, auta: CarsTab, investice: InvestTab, firma: BusinessTab, prijmy: PassiveTab }[view];
+  const nazvy = { finance: 'Účet', bydleni: 'Bydlení', auta: 'Auta', investice: 'Investice', firma: 'Firma', prijmy: 'Pasivní příjmy' };
+  const b = game.bilance;
+  const kusy = (n) => (n === 1 ? '1 nemovitost' : n < 5 ? `${n} nemovitosti` : `${n} nemovitostí`);
+  const polozky = [
+    { id: 'finance', icon: Wallet, label: 'Účet', stav: b && game.age > 18 ? `Loni ${b.celkem < 0 ? 'chybělo' : 'zbylo'} ${formatKc(Math.abs(b.celkem))}` : formatKc(game.money), vyrazne: game.money < 0 },
+    { id: 'bydleni', icon: Home, label: 'Bydlení', stav: `${homeLabel(game)}${game.nemovitosti.length > 1 ? `, celkem ${kusy(game.nemovitosti.length)}` : ''}` },
+    { id: 'auta', icon: Car, label: 'Auta', stav: game.auta.length ? game.auta.map((c) => CARS[c.model].label).join(', ') : game.flags.includes('ridicak') ? 'Zatím žádné' : 'Chybí řidičák' },
+    { id: 'investice', icon: TrendingUp, label: 'Investice', stav: vsechnyInvestice(game) ? formatKc(vsechnyInvestice(game)) : 'Zatím nic' },
+    { id: 'prijmy', icon: Coins, label: 'Pasivní příjmy', stav: game.pasivni.length ? `${formatKc(pasivniRocne(game))} ročně` : 'Peníze, které chodí samy' },
+    { id: 'firma', icon: Store, label: 'Firma', stav: game.firma ? `${FIRMY[game.firma.typ].jmeno}, odhad ${formatKc(odhadFirmy(game))}` : 'Vlastní podnik' },
+  ];
   return (
-    <Dialog title="Majetek" onClose={onClose} bottom>
-      <div className="px-5 pb-6">
-        <Tabs tabs={[['finance', 'Finance'], ['auta', 'Auta'], ['bydleni', 'Bydlení'], ['investice', 'Investice'], ['firma', 'Firma']]} value={tab} onChange={setTab} />
-        {tab === 'finance' && <MoneyTab game={game} />}
-        {tab === 'auta' && <CarsTab game={game} on={on} />}
-        {tab === 'bydleni' && <HomesTab game={game} on={on} />}
-        {tab === 'investice' && <InvestTab game={game} on={on} />}
-        {tab === 'firma' && <BusinessTab game={game} on={on} />}
+    <Dialog key={view || 'koren'} title={nazvy[view] || 'Majetek'} onClose={onClose} onBack={view ? () => setView(null) : null}>
+      <div className="px-5 pt-1 pb-6">
+        {View ? <View game={game} on={on} /> : (
+          <div>
+            <p className="m-0 text-sm text-zinc-400">Čisté jmění</p>
+            <p className="m-0 mb-3 text-3xl font-semibold" style={{ letterSpacing: '-.02em', color: netWorth(game) < 0 ? COLORS.cervena : COLORS.text }}>{formatKc(netWorth(game))}</p>
+            <Rozcestnik polozky={polozky} onOpen={setView} />
+          </div>
+        )}
       </div>
     </Dialog>
   );
@@ -8537,47 +9102,65 @@ function PrisonView({ game, on }) {
   );
 }
 
+/* --- Aktivity rozdělené do několika málo dveří --- */
+const KATEGORIE = {
+  volno: { label: 'Volný čas', icon: Dumbbell, stav: () => 'Sport, knihy, kino, výlety' },
+  tradice: { label: 'Tradice a loterie', icon: PartyPopper, stav: () => 'Svátky, houby, gril, los' },
+  zdravi: { label: 'Zdraví', icon: HeartPulse, stav: (g) => (g.nemoci.length ? ILLNESSES[nejhorsiNemoc(g)].label : g.yearly.lekar.includes('prohlidka') ? 'Letos po prohlídce' : 'Lékař, terapie, pojištění'), pozor: (g) => g.nemoci.length > 0 },
+  domov: { label: 'Rod a zvířata', icon: PawPrint, systemy: ['mazlicci', 'rod', 'stari'], stav: (g) => (g.mazlicci.length ? g.mazlicci.map((m) => m.jmeno).join(', ') : 'Mazlíčci, sídlo, závěť') },
+  svet: { label: 'Cesty a město', icon: Plane, systemy: ['cesty', 'mesto'], stav: (g) => (g.cizina ? `Žiješ v zahraničí: ${mestoTed(g)}` : 'Dovolená, stěhování, cizina') },
+  verejne: { label: 'Veřejný život', icon: Landmark, systemy: ['politika', 'armada', 'slava', 'sbirka'], stav: (g) => (g.politika.funkce ? nazevFunkce(g) : g.age >= 18 && volbyLetos(rok(g)).length ? 'Letos se volí' : 'Volby, armáda, sláva'), pozor: (g) => g.age >= 18 && volbyLetos(rok(g)).some((typ) => !g.politika.hlasy[typ]) },
+  pravo: { label: 'Právo a podsvětí', icon: Scale, systemy: ['policie', 'soudy', 'podsveti'], stav: (g) => (g.policie.vysetrovani ? 'Vyšetřují tě' : g.spor ? 'Běží soudní spor' : g.gang ? gangTitul(g) : 'Policie, soudy, zločin'), pozor: (g) => Boolean(g.policie.vysetrovani || g.spor) },
+};
+const kategorieSystemu = (key) => (key === 'zdravi' ? 'k-zdravi' : `k-${Object.keys(KATEGORIE).find((k) => (KATEGORIE[k].systemy || []).includes(key))}`);
+const radkySystemu = (game, klice) => klice.filter((key) => !SYSTEMY[key].kdy || SYSTEMY[key].kdy(game)).map((key) => ({ id: key, icon: SYSTEMY[key].icon, label: SYSTEMY[key].label, stav: SYSTEMY[key].stav(game) }));
+
+function LeisureView({ game, on }) {
+  return [...new Set(Object.values(ACTIVITIES).map((a) => a.skupina))].map((group) => (
+    <div key={group}>
+      <SectionTitle>{group}</SectionTitle>
+      <OfferList offers={Object.entries(ACTIVITIES).filter(([, a]) => a.skupina === group).map(([key, a]) => ({ id: key, title: a.label, price: activityCost(game, key) ? formatKc(activityCost(game, key)) : 'Zdarma', blocker: activityBlocker(game, key), action: 'Vyrazit', onClick: () => on.activity(key), krok: { t: 'aktivita', k: key } }))} />
+    </div>
+  ));
+}
+
+function TraditionView({ game, on }) {
+  return (
+    <div>
+      <AkceList game={game} skupina="tradice" onAkce={on.akce} />
+      <SectionTitle>Loterie</SectionTitle>
+      <OfferList offers={Object.entries(LOTTERY).map(([key, l]) => ({ id: key, title: l.label, detail: `Hlavní výhra ${formatKc(Math.max(...l.vyhry.map((v) => v[1])))}`, price: formatKc(l.cena), blocker: lotteryBlocker(game, key), action: 'Vsadit', onClick: () => on.lottery(key) }))} />
+    </div>
+  );
+}
+
+function DoctorView({ game, on, onOpen }) {
+  return (
+    <div>
+      <ul className="list-none m-0 p-0">
+        {game.nemoci.map((id) => <OfferRow key={id} title={ILLNESSES[id].label} detail={`Zdraví klesá až o ${ILLNESSES[id].ubytek} % ročně`} price={cenaLeku(game, id) ? formatKc(cenaLeku(game, id)) : game.age >= 18 ? 'Hradí nadstandard' : 'Hradí rodiče a pojišťovna'} blocker={doctorBlocker(game, id)} action="Léčit" onClick={() => on.doctor(id)} />)}
+        <OfferRow title="Preventivní prohlídka" detail="Hradí pojišťovna" blocker={game.yearly.lekar.includes('prohlidka') ? 'Letos už máš hotovo' : ''} action="Objednat" onClick={on.checkup} krok={{ t: 'prohlidka' }} />
+      </ul>
+      <Rozcestnik polozky={[{ id: 'zdravi', icon: Brain, label: 'Hlava a pojištění', stav: SYSTEMY.zdravi.stav(game) }]} onOpen={onOpen} />
+    </div>
+  );
+}
+
 function ActivitiesSheet({ game, onClose, on, zalozka }) {
   const [view, setView] = useState(zalozka || null);
-  const groups = [...new Set(Object.values(ACTIVITIES).map((a) => a.skupina))];
   const View = { policie: PoliceView, podsveti: UnderworldView, soudy: CourtView, cesty: TravelView, zdravi: HealthView, mesto: CityView, rod: DynastyView, stari: SeniorView, politika: PoliticsView, armada: ArmyView, slava: FameView, mazlicci: PetsView, sbirka: ChallengeView }[view];
-  if (View && !game.vezeni) {
-    return (
-      <Dialog key={view} title={{ politika: 'Volby a politika', sbirka: 'Životní výzva', zdravi: 'Hlava a závislosti', soudy: 'Soudní spory', cesty: 'Cesty a cizina', mesto: 'Město a stěhování' }[view] || SYSTEMY[view].label} onClose={onClose} bottom>
-        <div className="px-5 pb-6"><BackButton onClick={() => setView(null)}>Zpět na aktivity</BackButton><View game={game} on={on} /></div>
-      </Dialog>
-    );
-  }
+  const kategorie = view && view.startsWith('k-') ? view.slice(2) : null;
+  if (game.vezeni) return <Dialog title="Vězení" onClose={onClose}><div className="px-5 pb-6"><PrisonView game={game} on={on} /></div></Dialog>;
+  const nazev = View ? { politika: 'Volby a politika', sbirka: 'Životní výzva', zdravi: 'Hlava a pojištění', soudy: 'Soudní spory', cesty: 'Cesty a cizina', mesto: 'Město a stěhování' }[view] || SYSTEMY[view].label : kategorie ? KATEGORIE[kategorie].label : 'Aktivity';
   return (
-    <Dialog title={game.vezeni ? 'Vězení' : 'Aktivity'} onClose={onClose} bottom>
-      <div className="px-5 pb-6">
-        {game.vezeni ? <PrisonView game={game} on={on} /> : (
-          <div>
-            {game.nemoci.length === 0 && <SystemTiles game={game} onOpen={setView} />}
-            <SectionTitle>Lékař</SectionTitle>
-            <ul className="list-none m-0 p-0">
-              {game.nemoci.map((id) => <OfferRow key={id} title={ILLNESSES[id].label} detail={`Zdraví klesá až o ${ILLNESSES[id].ubytek} % ročně`} price={cenaLeku(game, id) ? formatKc(cenaLeku(game, id)) : game.age >= 18 ? 'Hradí nadstandard' : 'Hradí rodiče a pojišťovna'} blocker={doctorBlocker(game, id)} action="Léčit" onClick={() => on.doctor(id)} />)}
-              <OfferRow title="Preventivní prohlídka" detail="Hradí pojišťovna" blocker={game.yearly.lekar.includes('prohlidka') ? 'Letos už máš hotovo' : ''} action="Objednat" onClick={on.checkup} krok={{ t: 'prohlidka' }} />
-            </ul>
-            {game.nemoci.length > 0 && <SystemTiles game={game} onOpen={setView} />}
-            {groups.map((group) => (
-              <div key={group}>
-                <SectionTitle>{group}</SectionTitle>
-                <ul className="list-none m-0 p-0">
-                  {Object.entries(ACTIVITIES).filter(([, a]) => a.skupina === group).map(([key, a]) => (
-                    <OfferRow key={key} title={a.label} price={activityCost(game, key) ? formatKc(activityCost(game, key)) : 'Zdarma'} blocker={activityBlocker(game, key)} action="Vyrazit" onClick={() => on.activity(key)} krok={{ t: 'aktivita', k: key }} />
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <SectionTitle>Tradice</SectionTitle>
-            <AkceList game={game} skupina="tradice" onAkce={on.akce} />
-            <SectionTitle>Loterie</SectionTitle>
-            <ul className="list-none m-0 p-0">
-              {Object.entries(LOTTERY).map(([key, l]) => <OfferRow key={key} title={l.label} detail={`Hlavní výhra ${formatKc(Math.max(...l.vyhry.map((v) => v[1])))}, letos ${game.yearly.loterie[key] || 0} z ${l.limit}`} price={formatKc(l.cena)} blocker={lotteryBlocker(game, key)} action="Vsadit" onClick={() => on.lottery(key)} />)}
-            </ul>
-          </div>
-        )}
+    <Dialog key={view || 'koren'} title={nazev} onClose={onClose} onBack={view ? () => setView(View ? kategorieSystemu(view) : null) : null}>
+      <div className="px-5 pt-1 pb-6">
+        {View && <View game={game} on={on} />}
+        {!view && <Rozcestnik onOpen={(key) => setView(`k-${key}`)} polozky={Object.entries(KATEGORIE).map(([id, k]) => ({ id, icon: k.icon, label: k.label, stav: k.stav(game), vyrazne: Boolean(k.pozor && k.pozor(game)) }))} />}
+        {kategorie === 'volno' && <LeisureView game={game} on={on} />}
+        {kategorie === 'tradice' && <TraditionView game={game} on={on} />}
+        {kategorie === 'zdravi' && <DoctorView game={game} on={on} onOpen={setView} />}
+        {kategorie && KATEGORIE[kategorie].systemy && <Rozcestnik polozky={radkySystemu(game, KATEGORIE[kategorie].systemy)} onOpen={setView} />}
       </div>
     </Dialog>
   );
@@ -8656,20 +9239,21 @@ function Graveyard({ game, rekord, onRestart, onContinue, onToast }) {
   );
 }
 
-function MenuSheet({ onClose, onSave, onOverview, onReset, onTree, onCollection, nastaveni, onNastaveni }) {
+function MenuSheet({ onFiltr, onClose, onSave, onOverview, onReset, onTree, onCollection, nastaveni, onNastaveni }) {
   const [confirming, setConfirming] = useState(false);
   return (
-    <Dialog title="Menu" onClose={onClose} bottom>
+    <Dialog title="Menu" onClose={onClose}>
       <div className="px-5 pt-2 pb-6 flex flex-col gap-2">
-        <PrimaryButton tone="vedlejsi" onClick={onSave}><Save size={20} aria-hidden="true" />Uložit hru</PrimaryButton>
-        <PrimaryButton tone="vedlejsi" onClick={onOverview}><ScrollText size={20} aria-hidden="true" />Přehled života</PrimaryButton>
         <div className="grid grid-cols-2 gap-2">
+          <PrimaryButton tone="vedlejsi" onClick={onOverview}><ScrollText size={20} aria-hidden="true" />Přehled</PrimaryButton>
+          <PrimaryButton tone="vedlejsi" onClick={onFiltr}><ListFilter size={20} aria-hidden="true" />Filtr</PrimaryButton>
           <PrimaryButton tone="vedlejsi" onClick={onTree}><Network size={20} aria-hidden="true" />Rodokmen</PrimaryButton>
           <PrimaryButton tone="vedlejsi" onClick={onCollection}><Trophy size={20} aria-hidden="true" />Sbírka</PrimaryButton>
         </div>
         <div className="px-2">
           <Toggle label="Velké chvíle" icon={PartyPopper} value={nastaveni.chvile} onChange={(chvile) => onNastaveni({ ...nastaveni, chvile })} />
           <Toggle label="Vnitřní hlas s nápady" icon={Brain} value={nastaveni.hlas} onChange={(hlas) => onNastaveni({ ...nastaveni, hlas })} />
+          <Toggle label="Hvězdičky pro vlastní zkratky" icon={Star} value={nastaveni.hvezdy} onChange={(hvezdy) => onNastaveni({ ...nastaveni, hvezdy })} />
           <Toggle label="Zvuky" icon={Volume2} value={nastaveni.zvuk} onChange={(zvuk) => onNastaveni({ ...nastaveni, zvuk })} />
           {Boolean(navigator.vibrate) && <Toggle label="Vibrace" icon={Vibrate} value={nastaveni.vibrace} onChange={(vibrace) => onNastaveni({ ...nastaveni, vibrace })} />}
           <Toggle label="Rady průvodce" icon={Lightbulb} value={nastaveni.rady} onChange={(rady) => onNastaveni({ ...nastaveni, rady, videno: rady ? [] : nastaveni.videno })} />
@@ -8685,7 +9269,7 @@ function MenuSheet({ onClose, onSave, onOverview, onReset, onTree, onCollection,
         ) : (
           <PrimaryButton tone="nebezpeci" onClick={() => setConfirming(true)}><RotateCcw size={20} aria-hidden="true" />Nový život</PrimaryButton>
         )}
-        <p className="m-0 mt-1 text-sm text-zinc-400">Hra se ukládá sama po každém kroku, do tohoto prohlížeče.</p>
+        <button type="button" onClick={onSave} className="zb-press text-sm text-zinc-400" style={{ minHeight: 44 }}>Hra se ukládá sama. Uložit ručně</button>
       </div>
     </Dialog>
   );
@@ -8693,7 +9277,7 @@ function MenuSheet({ onClose, onSave, onOverview, onReset, onTree, onCollection,
 
 function OverviewSheet({ game, onClose }) {
   return (
-    <Dialog title="Přehled života" onClose={onClose} bottom>
+    <Dialog title="Přehled života" onClose={onClose}>
       <div className="px-5 pb-6">
         <InfoRow label="Jméno">{fullName(game)}</InfoRow>
         <InfoRow label="Věk">{yearsLabel(game.age)}</InfoRow>
@@ -8733,9 +9317,6 @@ function OverviewSheet({ game, onClose }) {
 }
 
 /* --- Rozšířené systémy: společné stavebnice --- */
-function BackButton({ onClick, children }) {
-  return <button type="button" onClick={onClick} className="zb-press flex items-center gap-1 text-sm text-zinc-400 mb-2" style={{ minHeight: 44 }}><ArrowLeft size={18} aria-hidden="true" />{children}</button>;
-}
 
 function Meter({ label, value, spatne = false }) {
   return (
@@ -8991,18 +9572,6 @@ const SYSTEMY = {
   sbirka: { label: 'Výzva', icon: Trophy, stav: (g) => (!g.vyzva ? 'Žádná' : g.vyzvaStav === 'splneno' ? 'Splněna' : g.vyzvaStav ? 'Nevyšla' : VYZVY[g.vyzva].label) },
 };
 
-function SystemTiles({ game, onOpen }) {
-  return (
-    <div className="grid grid-cols-2 gap-2 mt-2">
-      {Object.entries(SYSTEMY).filter(([, s]) => !s.kdy || s.kdy(game)).map(([key, s]) => (
-        <button key={key} type="button" onClick={() => onOpen(key)} className="zb-press rounded-2xl p-4 text-left min-w-0" style={{ background: COLORS.plocha2 }}>
-          <s.icon size={22} aria-hidden="true" /><span className="block mt-3 font-semibold leading-tight">{s.label}</span>
-          <span className="block mt-1 text-sm text-zinc-400 truncate">{s.stav(game)}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function ChallengePicker({ value, onChange }) {
   return (
@@ -9039,7 +9608,7 @@ function CollectionSheet({ sbirka, onClose }) {
     </li>
   );
   return (
-    <Dialog title="Sbírka" onClose={onClose} bottom>
+    <Dialog title="Sbírka" onClose={onClose}>
       <div className="px-5 pb-6">
         <Tabs tabs={[['uspechy', 'Úspěchy'], ['stuhy', 'Stuhy'], ['vyzvy', 'Výzvy'], ['scenare', 'Scénáře']]} value={tab} onChange={setTab} />
         {tab === 'uspechy' && (
@@ -9077,7 +9646,7 @@ function FamilyTreeSheet({ game, onClose }) {
     </li>
   );
   return (
-    <Dialog title="Rodokmen" onClose={onClose} bottom>
+    <Dialog title="Rodokmen" onClose={onClose}>
       <div className="px-5 pt-2 pb-6">
         <ol className="list-none m-0 p-0 relative">
           <span aria-hidden="true" className="absolute" style={{ left: 27, top: 20, bottom: 60, width: 2, background: COLORS.linka }} />
@@ -9168,7 +9737,7 @@ function TombstoneDialog({ image, druh, onClose, onToast }) {
     }
   };
   return (
-    <Dialog title={nazev} onClose={onClose} bottom>
+    <Dialog title={nazev} onClose={onClose}>
       <div className="px-5 pb-6">
         <img src={image} alt={druh === 'nekrolog' ? 'Nekrolog jako výstřižek z novin' : 'Náhrobek se jménem, věkem a získanou stuhou'} className="block w-full rounded-2xl mb-3" style={{ border: `1px solid ${COLORS.linka}` }} />
         <div className="grid grid-cols-2 gap-2">
@@ -9455,15 +10024,15 @@ function HraPenalty({ onDone }) {
 }
 
 /* --- Rychlé ovládání --- */
-function QuickBar({ game, onKrok, onRok, filtr, onFiltr }) {
+function QuickBar({ game, onKrok, onRok }) {
   const { oblibene } = useContext(Oblibene);
   const kZopakovani = zopakovatelne(game).length;
   const kroky = game.age >= 3 ? oblibene.filter(znamyKrok) : [];
-  const styl = { minHeight: 44, flex: 'none', background: COLORS.plocha, border: `1px solid ${COLORS.linka}` };
+  const styl = { minHeight: 44, flex: 'none', background: COLORS.plocha };
+  if (!kZopakovani && !kroky.length) return null;
   return (
-    <div className="zb-lista flex gap-2 overflow-x-auto px-5 py-2" role="group" aria-label="Rychlé akce" style={{ flex: 'none', borderTop: `1px solid ${COLORS.linka}` }}>
-      <button type="button" aria-expanded={Boolean(filtr)} aria-label={filtr ? 'Zavřít filtr deníku' : 'Filtrovat deník'} onClick={() => onFiltr(filtr ? null : 'vse')} className="zb-press flex items-center justify-center rounded-full" style={{ ...styl, width: 44, ...(filtr ? { background: COLORS.text, color: COLORS.pozadi } : {}) }}>{filtr ? <X size={18} aria-hidden="true" /> : <ListFilter size={18} aria-hidden="true" />}</button>
-      {game.loni.length > 0 && <button type="button" onClick={onRok} disabled={!kZopakovani} className="zb-press flex items-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap disabled:opacity-40" style={styl}><History size={17} aria-hidden="true" />Jako loni{kZopakovani ? ` (${kZopakovani})` : ''}</button>}
+    <div className="zb-lista flex gap-2 overflow-x-auto px-5 pt-2 pb-1" role="group" aria-label="Rychlé akce" style={{ flex: 'none' }}>
+      {kZopakovani > 0 && <button type="button" onClick={onRok} className="zb-press flex items-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap" style={styl}><History size={17} aria-hidden="true" />Jako loni ({kZopakovani})</button>}
       {kroky.map((krok) => {
         const Icon = LOG_ICONS[KROKY[krok.t].ikona || AKCE[krok.k].ikona] || Star;
         const duvod = fill(krokBlocker(game, krok), game);
@@ -9474,10 +10043,11 @@ function QuickBar({ game, onKrok, onRok, filtr, onFiltr }) {
 }
 
 function Hvezda({ krok, label }) {
-  const { oblibene, prepni } = useContext(Oblibene);
+  const { oblibene, prepni, hvezdy } = useContext(Oblibene);
   const ma = oblibene.some((x) => klicKroku(x) === klicKroku(krok));
+  if (!hvezdy) return null;
   return (
-    <button type="button" aria-pressed={ma} aria-label={`${ma ? 'Odebrat z oblíbených' : 'Přidat do oblíbených'}: ${label}`} onClick={() => prepni(krok)} className="zb-press flex items-center justify-center rounded-full" style={{ width: 40, height: 44, flex: 'none', color: ma ? COLORS.zluta : COLORS.tlumeny }}>
+    <button type="button" aria-pressed={ma} aria-label={`${ma ? 'Odebrat ze zkratek' : 'Přidat do zkratek'}: ${label}`} onClick={() => prepni(krok)} className="zb-press flex items-center justify-center rounded-full" style={{ width: 40, height: 44, flex: 'none', color: ma ? COLORS.zluta : COLORS.tlumeny }}>
       <Star size={18} aria-hidden="true" fill={ma ? COLORS.zluta : 'none'} />
     </button>
   );
@@ -9835,7 +10405,7 @@ function ScenarioDialog({ sbirka, onStart, onClose }) {
   const s = SCENARE[id];
   const [postava] = useState(() => scenarovaPostava(id, tyden));
   return (
-    <Dialog title="Scénáře" onClose={onClose} bottom>
+    <Dialog title="Scénáře" onClose={onClose}>
       <div className="px-5 pb-6">
         <p className="m-0 text-sm text-zinc-400">Scénář týdne, stejný pro všechny</p>
         <h3 className="m-0 mt-1 text-2xl font-semibold leading-tight">{s.label}</h3>
@@ -9895,13 +10465,12 @@ function Upozorneni({ game, rada, onSeen, onDoctor }) {
       </div>
     );
   }
-  if (!game.svet.udalost) return null;
-  return <p className="m-0 px-5 py-2 text-sm flex items-center gap-2 text-zinc-300" style={styl}><Globe size={16} aria-hidden="true" style={{ color: COLORS.tlumeny }} />{SVET[game.svet.udalost].label}</p>;
+  return null;
 }
 
 function VarovaniSheet({ game, onClose, onDoctor, onRisk }) {
   return (
-    <Dialog title="Tenhle rok může být poslední" onClose={onClose} bottom>
+    <Dialog title="Tenhle rok může být poslední" onClose={onClose}>
       <div className="px-5 pb-6">
         <p className="m-0 mb-1 text-lg leading-snug text-zinc-300">Zdraví máš na {game.stats.zdravi} % a nemoc bez léčby ubere až {Math.round(ubytekNemoci(game))} %.</p>
         {game.nemoci.map((id) => <InfoRow key={id} label={ILLNESSES[id].label}>{doctorBlocker(game, id) || 'neléčeno'}</InfoRow>)}
@@ -10029,7 +10598,7 @@ function CharacterEditor({ candidate, onChange, onClose }) {
   const p = podoba(candidate.look);
   const pole = { minHeight: 48, background: COLORS.plocha2, color: COLORS.text, border: `1px solid ${COLORS.linka}`, fontSize: 16 };
   return (
-    <Dialog title="Tvoje postava" onClose={onClose} bottom>
+    <Dialog title="Tvoje postava" onClose={onClose}>
       <div className="px-5 pb-6">
         <div className="flex justify-center gap-2 mb-4">{[1, 9, 25, 75].map((age) => <Avatar key={age} gender={candidate.gender} age={age} look={candidate.look} mood={85} size={74} />)}</div>
         <Tabs tabs={[['f', 'Holka'], ['m', 'Kluk']]} value={candidate.gender} onChange={(gender) => zmen({ gender })} />
@@ -10092,12 +10661,12 @@ function StartScreen({ onStart, onCollection, denniRekord, sbirka }) {
         </div>
       </div>
       {okno === 'obtiznost' && (
-        <Dialog title="Obtížnost" onClose={() => setOkno(null)} bottom>
+        <Dialog title="Obtížnost" onClose={() => setOkno(null)}>
           <ul className="list-none m-0 px-5 pb-6">{Object.entries(OBTIZNOSTI).map(([key, o]) => <OfferRow key={key} title={o.label} detail={`${o.text} Skóre × ${String(o.skore).replace('.', ',')}.`} action={obtiznost === key ? 'Vybráno' : 'Vybrat'} onClick={() => { setObtiznost(key); setOkno(null); }} />)}</ul>
         </Dialog>
       )}
       {okno === 'denni' && (
-        <Dialog title="Denní život" onClose={() => setOkno(null)} bottom>
+        <Dialog title="Denní život" onClose={() => setOkno(null)}>
           <div className="px-5 pb-6">
             <p className="m-0 text-base text-zinc-400">{hezkeDatum(denni.denni)}. Dnes mají všichni stejnou postavu a ve stejných letech potkají stejné události ve světě. Zbytek je na tobě.</p>
             <div className="flex items-center gap-4 my-4"><Avatar gender={denni.gender} age={0} look={denni.look} mood={90} size={76} /><p className="m-0"><span className="block text-xl font-semibold">{denni.firstName} {denni.lastName}</span><span className="block text-base text-zinc-400">{denni.city.name}, {denni.people[0].job} a {denni.people[1].job}</span></p></div>
@@ -10109,7 +10678,7 @@ function StartScreen({ onStart, onCollection, denniRekord, sbirka }) {
       )}
       {okno === 'scenar' && <ScenarioDialog sbirka={sbirka} onStart={onStart} onClose={() => setOkno(null)} />}
       {okno === 'postava' && <CharacterEditor candidate={candidate} onChange={setCandidate} onClose={() => setOkno(null)} />}
-      {okno === 'vyzva' && <Dialog title="Životní výzva" onClose={() => setOkno(null)} bottom><div className="px-5 pb-6"><ChallengePicker value={vyzva} onChange={(key) => { setVyzva(key); setOkno(null); }} /></div></Dialog>}
+      {okno === 'vyzva' && <Dialog title="Životní výzva" onClose={() => setOkno(null)}><div className="px-5 pb-6"><ChallengePicker value={vyzva} onChange={(key) => { setVyzva(key); setOkno(null); }} /></div></Dialog>}
     </div>
   );
 }
@@ -10118,7 +10687,7 @@ export default function App() {
   const [filtr, setFiltr] = useState(null);
   const [game, setGameState] = useState(loadGame);
   const [sbirka, setSbirka] = useState(() => nacti(COLLECTION_KEY, PRAZDNA_SBIRKA()));
-  const [nastaveni, setNastaveni] = useState(() => nacti(SETTINGS_KEY, { zvuk: true, vibrace: true, rady: true, chvile: true, hlas: true, videno: [], oblibene: [{ t: 'blizci' }] }));
+  const [nastaveni, setNastaveni] = useState(() => nacti(SETTINGS_KEY, { zvuk: true, vibrace: true, rady: true, chvile: true, hlas: true, hvezdy: false, videno: [], oblibene: [] }));
   const [sheet, setSheet] = useState(null);
   const [toast, setToast] = useState(null);
 
@@ -10156,7 +10725,7 @@ export default function App() {
   const [okno, zalozka] = (sheet || '').split(':');
   const chvile = game && !sheet && !game.dead && game.chvile.length > 0 && !(game.pending && game.pending.result);
   const rada = game && nastaveni.rady && !game.dead ? [...PRUVODCE].reverse().find((x) => x.kdy(game) && !nastaveni.videno.includes(x.id)) : null;
-  const napad = game && nastaveni.hlas && !chvile && !(rada && window.innerHeight < 720) ? hlasTed(game) : null;
+  const napad = game && nastaveni.hlas && !chvile && !rada && !nejhorsiNemoc(game) ? hlasTed(game) : null;
   // Přečtením novější rady odpadnou i ty starší, které už nejsou potřeba
   const radaPrectena = (id) => zmenNastaveni({ ...nastaveni, videno: [...new Set([...nastaveni.videno, ...PRUVODCE.slice(0, PRUVODCE.findIndex((x) => x.id === id) + 1).filter((x) => x.kdy(game)).map((x) => x.id)])] });
   const zestarni = () => { setSheet(null); setGame(ageUp(game), 'rok'); };
@@ -10175,6 +10744,7 @@ export default function App() {
   };
   const oblibenost = {
     oblibene: nastaveni.oblibene,
+    hvezdy: nastaveni.hvezdy,
     prepni: (k) => {
       const ma = nastaveni.oblibene.some((x) => klicKroku(x) === klicKroku(k));
       zmenNastaveni({ ...nastaveni, oblibene: ma ? nastaveni.oblibene.filter((x) => klicKroku(x) !== klicKroku(k)) : [...nastaveni.oblibene, k].slice(-12) });
@@ -10187,7 +10757,9 @@ export default function App() {
     dropOut: () => act(dropOut),
     returnToSchool: () => act(returnToSchool),
     extend: () => act(startExtension),
-    university: (key) => act((g) => applyToUniversity(g, key)),
+    university: (key, dalkove) => act((g) => applyToUniversity(g, key, dalkove)),
+    kurz: (key) => act((g) => udelejKurz(g, key)),
+    akce: (k) => krok({ t: 'akce', k }),
     interview: (id) => act((g) => applyForJob(g, id)),
     work: (k) => krok({ t: 'prace', k }),
     promotion: () => act(askPromotion),
@@ -10218,6 +10790,8 @@ export default function App() {
     doplnek: (key) => act((g) => kupDoplnek(g, key)),
     sellHome: (id) => act((g) => sellProperty(g, id)),
     investovat: (key, castka) => setGame(investuj(game, key, castka)),
+    poridPasivni: (key) => act((g) => poridPasivni(g, key)),
+    zrusPasivni: (key) => act((g) => zrusPasivni(g, key)),
     zalozit: (typ) => act((g) => zalozFirmu(g, typ)),
     cenik: (key) => setGame(nastavCenik(game, key)),
     prodatFirmu: () => act(prodejFirmu),
@@ -10264,19 +10838,19 @@ export default function App() {
         {!game ? <StartScreen onStart={(g) => setGame(g, 'dobre')} onCollection={() => setSheet('sbirka')} denniRekord={sbirka.denni} sbirka={sbirka} /> : (
           <>
             <Header game={game} onMenu={() => setSheet('menu')} />
-            <Upozorneni game={game} rada={rada} onSeen={radaPrectena} onDoctor={() => setSheet('aktivity')} />
-            <Journal log={game.log} filtr={filtr} onFiltr={setFiltr}>
+            <Upozorneni game={game} rada={rada} onSeen={radaPrectena} onDoctor={() => setSheet('aktivity:k-zdravi')} />
+            <Journal key={game.generace} log={game.log} funkce={Boolean(game.politika.funkce)} filtr={filtr} onFiltr={setFiltr}>
               {napad && <HlasKarta key={`${game.age}-${napad.key}`} napad={napad} onPrijmout={() => prijmout(napad.key)} onOdmitnout={() => setGame(odmitniNapad(game, napad.key))} />}
             </Journal>
-            {!game.dead && <QuickBar game={game} onKrok={krok} onRok={jakoLoni} filtr={filtr} onFiltr={setFiltr} />}
+            {!game.dead && <QuickBar game={game} onKrok={krok} onRok={jakoLoni} />}
             <StatsPanel key={`${game.generace}-${game.firstName}`} stats={game.stats} />
-            <BottomNav onOpen={setSheet} onAge={() => (game.nemoci.length && !game.vezeni && hroziSmrt(game) ? setSheet('varovani') : zestarni())} disabled={Boolean(game.pending || game.dead || chvile)} vek={game.age} />
-            {sheet === 'varovani' && <VarovaniSheet game={game} onClose={closeSheet} onDoctor={() => setSheet('aktivity')} onRisk={zestarni} />}
+            <BottomNav skola={game.age < 15 || studentDenni(game)} onOpen={setSheet} onAge={() => (game.nemoci.length && !game.vezeni && hroziSmrt(game) ? setSheet('varovani') : zestarni())} disabled={Boolean(game.pending || game.dead || chvile)} vek={game.age} />
+            {sheet === 'varovani' && <VarovaniSheet game={game} onClose={closeSheet} onDoctor={() => setSheet('aktivity:k-zdravi')} onRisk={zestarni} />}
             {okno === 'skola' && <SchoolSheet game={game} zalozka={zalozka} onClose={closeSheet} on={schoolAndWork} />}
             {okno === 'majetek' && <PropertySheet game={game} zalozka={zalozka} onClose={closeSheet} on={property} />}
             {okno === 'vztahy' && <RelationsSheet game={game} onClose={closeSheet} on={relations} />}
             {okno === 'aktivity' && <ActivitiesSheet game={game} zalozka={zalozka} onClose={closeSheet} on={activities} />}
-            {sheet === 'menu' && <MenuSheet onClose={closeSheet} onSave={manualSave} onOverview={() => setSheet('prehled')} onReset={restart} onTree={() => setSheet('rodokmen')} onCollection={() => setSheet('sbirka')} nastaveni={nastaveni} onNastaveni={zmenNastaveni} />}
+            {sheet === 'menu' && <MenuSheet onClose={closeSheet} onSave={manualSave} onOverview={() => setSheet('prehled')} onReset={restart} onTree={() => setSheet('rodokmen')} onCollection={() => setSheet('sbirka')} onFiltr={() => { setFiltr('vse'); setSheet(null); }} nastaveni={nastaveni} onNastaveni={zmenNastaveni} />}
             {sheet === 'rodokmen' && <FamilyTreeSheet game={game} onClose={closeSheet} />}
             {sheet === 'prehled' && <OverviewSheet game={game} onClose={closeSheet} />}
             {chvile && <VelkaChvile key={game.chvile[0].id} game={game} hlas={nastaveni.hlas} nastaveni={nastaveni} onClose={() => setGame(zavriChvili(game))} onNapad={(key) => prijmout(key, zavriChvili(game))} />}
