@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
-  Armchair, Building2, KeyRound, LandPlot,
+  Armchair, Building2, KeyRound, LandPlot, Settings,
   Activity, ArrowDown, Award, ArrowLeft, ArrowRight, ArrowUp, Baby, Beer, BookOpen, Brain, Briefcase, Cake, Car, Castle, CalendarDays, Check, ChevronDown, ChevronRight, Clock, Clover, Coins,
   Dices, DoorOpen, Download, Dumbbell, Flame, Flower2, Footprints, Gavel, Gift, Glasses, Globe, GraduationCap, Hammer, Heart, HeartPulse, History, Home, Hourglass, Landmark, Laptop, Library, Map as MapIcon, Lightbulb, ListFilter, Lock,
   Medal, Menu, Mic, Network, PawPrint, Share2, Shield, Siren, Store, Trophy, Vibrate, Volume2, Vote, PartyPopper, Plane, Plus, RotateCcw, Scale, Search, Skull, ScrollText, Smile, Sparkles, Star, ThumbsUp, Ticket, TrendingUp, Users, Wallet, X, UserPlus,
@@ -71,12 +71,15 @@ const SHIRT_COLORS = ['#d7141a', '#1b8a4b', '#e3a008', '#7a3e9d', '#e2672f'];
 
 /* --- Podoba --- look drží barvy i rysy; co ve starší uložené hře chybí, dopočítá se vždy stejně z barev */
 const UCESY = {
-  m: ['Na stranu', 'Rozcuch', 'Kudrny', 'Vyčesané', 'Delší', 'Ježek'],
-  f: ['Dlouhé', 'Mikádo', 'Drdol', 'Vlny', 'Culík', 'Kudrny'],
+  m: ['Na stranu', 'Rozcuch', 'Kudrny', 'Vyčesané', 'Delší', 'Ježek', 'Vyholené boky', 'Drdůlek', 'Afro'],
+  f: ['Dlouhé', 'Mikádo', 'Drdol', 'Vlny', 'Culík', 'Kudrny', 'Copánky', 'Krátké', 'Afro'],
 };
 const TVARE = ['Oválná', 'Kulatá', 'Hranatá', 'Srdcová'];
 const VOUSY = ['Bez vousů', 'Strniště', 'Knír', 'Bradka', 'Plnovous'];
-const OBLECENI = ['Tričko', 'Košile', 'Mikina', 'Svetr', 'Sako'];
+const OBLECENI = ['Tričko', 'Košile', 'Mikina', 'Svetr', 'Sako', 'Džínová bunda', 'Rolák'];
+const OBLECENI_TYP = ['tricko', 'kosile', 'mikina', 'svetr', 'sako', 'bunda', 'rolak'];
+// Oblečení podle toho, k jaké partě ses v dospívání přidal(a)
+const STYL_ODEV = { metal: ['tricko', '#22232a'], skejt: ['mikina', '#5a7f4e'], sport: ['mikina', '#3f77b5'], sprt: ['svetr', '#6b4a3a'], umelec: ['rolak', '#33353f'], gamer: ['mikina', '#4a3a72'] };
 const POZADI_HLAV = [['#4a5568', '#2b3240'], ['#5b4a63', '#33293a'], ['#46605a', '#273733'], ['#6a5444', '#3a2e26'], ['#4b5a75', '#29324a'], ['#5c5c66', '#33333b']];
 
 function podoba(look) {
@@ -89,7 +92,7 @@ function podoba(look) {
     bryle: look.bryle ?? z(6, 19) === 0, pihy: look.pihy ?? z(5, 23) === 0, pozadi: look.pozadi ?? z(POZADI_HLAV.length, 31),
   };
 }
-const nahodneRysy = () => ({ ucesNovy: rand(0, 5), tvar: rand(0, 3), nos: rand(0, 2), oci: rand(0, 2), odev: rand(0, 4), vousy: nahoda() < 0.5 ? rand(1, 4) : 0, bryle: nahoda() < 0.18, pihy: nahoda() < 0.2, pozadi: rand(0, POZADI_HLAV.length - 1) });
+const nahodneRysy = () => ({ ucesNovy: rand(0, 8), tvar: rand(0, 3), nos: rand(0, 2), oci: rand(0, 2), odev: rand(0, 6), vousy: nahoda() < 0.5 ? rand(1, 4) : 0, bryle: nahoda() < 0.18, pihy: nahoda() < 0.2, pozadi: rand(0, POZADI_HLAV.length - 1) });
 
 // Zesvětlí (k > 0) nebo ztmaví (k < 0) barvu ve tvaru #rrggbb
 function odstin(hex, k) {
@@ -1916,6 +1919,10 @@ const VYZVY = {
 /* --- Úspěchy --- sbírají se napříč všemi životy */
 const deti = (g) => g.people.filter((p) => p.role === 'child');
 const USPECHY = [
+  { id: 'jistota', label: 'Rovná záda', text: 'Projdi pubertou se sebevědomím aspoň 68 %.', test: (g) => g.zazil.includes('jistota') },
+  { id: 'kamelot', label: 'Tři party, jeden batoh', text: 'Vyzkoušej v dospívání aspoň tři party.', test: (g) => Object.keys(PARTY_STYLY).filter((k) => g.zazil.includes(`styl-${k}`)).length >= 3 },
+  { id: 'penzista', label: 'Myslím na zadní kolečka', text: 'Naspoř v penzijku milion.', test: (g) => g.penzijko >= 1000000 },
+  { id: 'bonita', label: 'Miláček banky', text: 'Dosáhni bonity 88 %.', test: (g) => g.bonita >= 88 },
   { id: 'pestoun3', label: 'Bačkory pro všechny', text: 'Pomoz jako pěstoun třem dětem.', test: (g) => g.zazil.includes('pestoun3') },
   { id: 'stamgast', label: 'Hrnek se jménem', text: 'Zajdi desetkrát do stejného obchodu.', test: (g) => g.zazil.includes('stamgast') },
   { id: 'promena', label: 'Tady jsem to postavil já', text: 'Rozhodni jako starosta o proměně města.', test: (g) => g.zazil.includes('promena') },
@@ -2611,10 +2618,12 @@ const PRUVODCE = [
   { id: 'start', text: 'Ťukni na + 1 ROK a život se rozběhne. Během roku můžeš dělat, co chceš, čas se nehne.', kdy: () => true },
   { id: 'vztahy', text: 'Ve Vztazích se vyplatí každý rok strávit čas s rodinou. Lepší vztah znamená i vyšší kapesné.', kdy: (g) => g.age >= 4 },
   { id: 'skola', text: 'Začala škola. Ve Škole a práci si každý rok vyber, jak k ní přistoupíš.', kdy: (g) => g.age >= 6 },
-  { id: 'aktivity', text: 'Aktivity jsou zdarma nebo za pár korun a zlepšují zdraví, hlavu i náladu.', kdy: (g) => g.age >= 9 },
+  { id: 'aktivity', text: 'Aktivity zlepšují zdraví, hlavu i náladu. Nahoře v nich je hledání, najde cokoliv.', kdy: (g) => g.age >= 9 },
   { id: 'nemoc', text: 'Nemoc sama nezmizí a každý rok ubírá zdraví. Lékaře najdeš v Aktivitách.', kdy: (g) => g.nemoci.length > 0 },
+  { id: 'puberta', text: 'Začíná puberta. V Aktivitách pod Dospíváním si vyber partu, uvidíš ji i na své postavě.', kdy: (g) => g.age >= 12 && g.age < 18 },
   { id: 'dospelost', text: 'Je ti osmnáct. Čeká tě práce, volby, bydlení, firma i armáda. Všechno najdeš dole v liště.', kdy: (g) => g.age >= 18 },
   { id: 'penize', text: 'V Majetku pod Účtem vidíš, za co peníze mizí. Přidej kurz, přivýdělek nebo pasivní příjem.', kdy: (g) => g.age >= 22 },
+  { id: 'ekonomika', text: 'Ceny, úroky i práce se mění. V Majetku pod Ekonomikou zjistíš, kdy kupovat a kdy počkat.', kdy: (g) => g.age >= 25 },
   { id: 'rychle', text: 'Tlačítko Jako loni zopakuje celý minulý rok. Vlastní zkratky k němu zapneš v Menu.', kdy: (g) => g.age >= 10 },
   { id: 'zavet', text: 'V Aktivitách pod Rodem přibylo Stáří a závěť. Se závětí se dědicové hádají o něco míň.', kdy: (g) => g.age >= 50 },
   { id: 'lide', text: 'Spolužáci, kolegové i sousedé si pamatují, co jim uděláš. Najdeš je dole ve Vztazích.', kdy: (g) => g.age >= 7 },
@@ -4435,6 +4444,220 @@ const SRAZY = [
       volba('Vyzvat třídu na školní běh', vysledek((g) => 20 + g.stats.zdravi / 2, 'Vyhrál{|a} jsi šedesátku v čase, za který bys kdysi {dostal|dostala} pětku. Potlesk byl za jedna.', { stesti: 14, zdravi: 3, sraz: 1 }), vysledek(35, 'Všichni doběhli. Tedy došli. Tedy byli dovezeni.', { stesti: 8, zdravi: -4, sraz: 1 })),
       volba('Jít se v noci podívat do školy', vysledek(1, 'Školník vás nachytal u tabule. Byl to syn toho původního a nechal vás dopsat větu.', { stesti: 15, sraz: 1, zazil: 'sraz40' })),
       volba('Poslat pohled', vysledek(1, 'Kolovala fotka, jak ho všichni drží. Vzhůru nohama, protože bez brýlí.', { stesti: 1 })),
+    ],
+  },
+];
+
+/* --- Ekonomika --- Hospodářství jede v kruhu. Každá fáze táhne ceny, byty a úroky ke svým hodnotám (1 = obvyklý stav) */
+const FAZE_EKONOMIKY = {
+  rust: { label: 'Hospodářství roste', popis: 'Práce je dost, šéfové přidávají a u výtahů visí nábory.', ceny: 1.02, byty: 1.1, sazba: 4.4, nezam: 4, mzdy: 1.002, firma: 1.06, akcie: 4, zprava: 'V novinách píšou o růstu. Pekař koupil druhou troubu.', dalsi: ['prehrati', 'prehrati', 'utlum'] },
+  prehrati: { label: 'Všechno zdražuje', popis: 'Byty jsou zlaté, úroky vysoké a rohlík si účtuje osobní příplatek.', ceny: 1.16, byty: 1.3, sazba: 7.4, nezam: 3, mzdy: 1.006, firma: 1.02, akcie: -2, zprava: 'Ceny letí nahoru. Obchod na rohu přepisuje cedulky dvakrát denně.', dalsi: ['utlum'] },
+  utlum: { label: 'Hospodářství se zadrhlo', popis: 'Firmy šetří, propouštějí a dávají na chodbu jen každou druhou žárovku.', ceny: 1.05, byty: 0.86, sazba: 4.2, nezam: 9, mzdy: 0.994, firma: 0.88, akcie: -8, zprava: 'Přišly horší časy. Ve výloze banky visí nápis „Držte se“.', dalsi: ['oziveni'] },
+  oziveni: { label: 'Zase se to rozjíždí', popis: 'Úroky jsou nízko, byty ještě levné a první jeřáb se otočil.', ceny: 0.97, byty: 0.94, sazba: 2.6, nezam: 6, mzdy: 1, firma: 1.02, akcie: 7, zprava: 'Banka zlevnila půjčky a ředitel se usmál. Prý omylem, ale platí to.', dalsi: ['rust'] },
+};
+
+/* --- Rozpočet, penze a úvěry --- */
+const UTRATA = {
+  skromne: { label: 'Skromně', popis: 'Obědy v krabičce a kino z okna sousedů.', podil: 0.11, stesti: -4 },
+  bezne: { label: 'Běžně', popis: 'Občas kavárna, občas výprodej, občas výčitky.', podil: 0.22, stesti: 0 },
+  bohate: { label: 'Bohatě', popis: 'Účet se nedívá na tebe a ty na účet.', podil: 0.4, stesti: 6 },
+};
+const SPORENI_PODIL = [[0, 'Nic'], [10, '10 %'], [25, '25 %'], [50, '50 %']];
+const SPORENI_KAM = { sporeni: 'Spořicí účet', akcie: 'Akciový fond' };
+const PENZIJKO = [[0, 'Nespořit'], [1000, '1 000 Kč'], [3000, '3 000 Kč']];
+const STATNI_PRISPEVEK = 0.2;
+const DAN_VEDLEJSI = 0.15;
+const UVERY = {
+  maly: { label: 'Půjčka na pračku', hint: 'Pračka v ceně není', castka: 50000, roky: 3, marze: 5, bonita: 30 },
+  stredni: { label: 'Spotřebitelský úvěr', hint: 'Na cokoliv, co se dá zdůvodnit', castka: 200000, roky: 5, marze: 4, bonita: 45 },
+  velky: { label: 'Velký úvěr', hint: 'Bankéř ti u něj podá ruku', castka: 600000, roky: 8, marze: 3, bonita: 65 },
+  rychly: { label: 'Rychlá půjčka na lampě', hint: 'Číslo na lístečku, úrok na celý život', castka: 30000, roky: 2, marze: 65, bonita: 0 },
+};
+const UVERU_NAJEDNOU = 3;
+
+/* --- Dospívání hráče --- */
+const PARTY_STYLY = {
+  metal: { label: 'Metalisti', popis: 'Černé tričko, dlouhé vlasy a křehké srdce.', vliv: 'Sebevědomí roste, rodiče stárnou rychleji', stat: { stesti: 2 }, sebe: 5, vzdor: 5, text: 'Nosíš černou i na pláž. Babička se ptá, kdo umřel.' },
+  skejt: { label: 'Skejťáci', popis: 'Prkno, odřené koleno a večer v parku.', vliv: 'Zdraví a pohyb, občas sádra', stat: { zdravi: 2, stesti: 1 }, sebe: 4, vzdor: 3, text: 'Zvládl{|a} jsi první trik. Obrubník se naučil tebe.' },
+  sport: { label: 'Sportovci', popis: 'Trénink ve středu, zápas v sobotu, banán pořád.', vliv: 'Zdraví a vzhled', stat: { zdravi: 2, vzhled: 1 }, sebe: 4, vzdor: -2, text: 'Trenér ti řekl příjmením. To je prý pochvala.' },
+  sprt: { label: 'Šprti', popis: 'Ví všechno. A radši to neříká nahlas.', vliv: 'Inteligence a prospěch', stat: { inteligence: 2 }, prospech: 5, sebe: 1, vzdor: -4, text: 'O přestávce řešíte rovnice. Dobrovolně. Nahlas.' },
+  umelec: { label: 'Umělci', popis: 'Baret, skicák a názor na každou zeď.', vliv: 'Štěstí a trocha hlavy', stat: { stesti: 1, inteligence: 1 }, sebe: 3, vzdor: 2, text: 'Tvoje báseň o lednici oběhla celou školu. Lednice je dojatá.' },
+  gamer: { label: 'Hráči', popis: 'Sluchátka na uších a „ještě pět minut“ na rtech.', vliv: 'Hlava roste, záda bolí', stat: { inteligence: 2, zdravi: -1 }, sebe: 2, vzdor: 1, text: 'Tvůj tým vyhrál turnaj ve tři ráno. Slavili jste potichu, protože rodiče.' },
+};
+
+const DOSPIVANI = [
+  {
+    id: 'du-vecerka', obor: true, min: 13, max: 17, opakovat: 3, title: 'Večerka v devět', text: '{matka} stojí ve dveřích a ukazuje na hodiny. Všichni ostatní prý smí do jedenácti. Všichni ostatní říkají doma totéž.',
+    choices: [
+      volba('Navrhnout zkušební týden', vysledek((g) => 35 + rodic(g, 'mother') / 2, '{Přišel|Přišla} jsi pětkrát včas a jednou dřív. Večerka se posunula na deset a máma je na sebe pyšná.', { vzdor: -8, sebevedomi: 6, matka: 5, stesti: 6 }), vysledek(35, 'Hned první den ujel autobus. Druhý den se o večerce mluvilo znovu, jen hlasitěji.', { vzdor: 5, matka: -4, stesti: -4 })),
+      volba('Vylézt oknem', vysledek(1, 'Okno šlo ven lehce. Dovnitř už ne. Táta ti ráno otevřel a zeptal se, jestli chceš snídani, nebo advokáta.', { vzdor: 12, otec: -8, stesti: 4 }), vysledek(1, 'Vyšlo to. Venku byla zima, park byl prázdný a kamarádi spali.', { vzdor: 8, sebevedomi: 2, stesti: -2 })),
+      volba('Zůstat doma a dívat se na film', vysledek(1, 'S mámou jste viděli komedii, kterou jí bylo trapné vypnout. Smáli jste se u stejných míst.', { vzdor: -10, matka: 9, stesti: 5 })),
+    ],
+  },
+  {
+    id: 'du-telo', obor: true, min: 12, max: 15, title: 'Tělo má vlastní plány', text: 'Přes noc ti narostly nohy o číslo, hlas {spadl do sklepa|zní cizí i tobě} a kalhoty z podzimu končí u kolen.',
+    choices: [
+      volba('Zeptat se rodičů, jestli je to normální', vysledek(1, 'Táta vytáhl album. Na fotce má ve třinácti uši jako satelit. Ulevilo se vám oběma.', { sebevedomi: 8, vzdor: -5, otec: 7 })),
+      volba('Nosit mikinu i v červenci', vysledek(1, 'Bylo třicet stupňů a ty jsi {byl|byla} v bezpečí. A trochu v mdlobách.', { sebevedomi: -4, zdravi: -2 })),
+      volba('Udělat si z toho legraci', vysledek(1, 'Třída se smála s tebou. O týden později přišel s novým hlasem i Kuba a šel rovnou za tebou.', { sebevedomi: 12, stesti: 7 })),
+    ],
+  },
+  {
+    id: 'du-denik', obor: true, min: 12, max: 16, title: 'Někdo četl tvůj deník', text: 'Deník leží o tři centimetry vedle. Na straně 14 je otisk marmelády a marmeládu jí doma jenom jeden člověk.',
+    choices: [
+      volba('Nachystat falešnou stránku', vysledek(1, '„Dnes jsem {koupil|koupila} krokodýla,“ stojí tam. {matka} u večeře nenápadně zkontrolovala vanu.', { stesti: 11, sebevedomi: 6, vzdor: 2 })),
+      volba('Říct, že ti to vadí', vysledek(1, 'Omluva přišla i s novým deníkem. Má zámek a dva klíče, oba dostáváš ty.', { matka: 7, vzdor: -7, sebevedomi: 7 })),
+      volba('Přestat mluvit na měsíc', vysledek(1, 'Vydržel{|a} jsi čtyři dny. Pak byly palačinky.', { vzdor: 7, matka: -6, stesti: -3 })),
+    ],
+  },
+  {
+    id: 'du-kamaradi', obor: true, min: 13, max: 17, title: 'Všichni to dělají', text: 'Parta za garážemi podává dokola láhev něčeho zeleného. „Neboj, to je bylinkové.“ Bylinka se tváří jako rozpouštědlo.',
+    choices: [
+      volba('Říct ne a zůstat', vysledek(1, '„Tak si dej kofolu,“ pokrčil někdo rameny. A bylo to. Celou dobu to šlo říct nahlas.', { sebevedomi: 14, stesti: 5 })),
+      volba('Loknout si', vysledek(1, 'Chutnalo to jako okurka v garáži. Druhý den ti bylo jako okurce v garáži.', { zdravi: -5, stesti: -4, vzdor: 5 }), vysledek(1, 'Táta tě našel u plotu, jak se omlouváš trpaslíkovi. Přikryl tě dekou a výchova přišla až ráno.', { zdravi: -4, otec: -6, vzdor: -3 })),
+      volba('Zavolat domů, ať pro tebe přijedou', vysledek(1, 'Auto přijelo za osm minut a nikdo se na nic neptal. Doma byl čaj. Tohle si budeš pamatovat dlouho.', { otec: 9, matka: 7, vzdor: -9, sebevedomi: 5 })),
+    ],
+  },
+  {
+    id: 'du-pokoj', obor: true, min: 12, max: 17, title: 'Zákaz vstupu', text: 'Na dveřích tvého pokoje visí cedule, řetěz a nakreslená lebka. Uvnitř roste hrnek, který už má vlastní názory.',
+    choices: [
+      volba('Vyjednat pravidlo klepání', vysledek(1, 'Všichni teď klepou. Jen kočka ne, ta smlouvu nepodepsala.', { sebevedomi: 6, vzdor: -8, matka: 4 })),
+      volba('Uklidit dřív, než to objeví máma', vysledek(1, '{Našel|Našla} jsi tři ponožky, sešit z páté třídy a podlahu.', { matka: 8, stesti: 5, vzdor: -4 })),
+      volba('Hrnek pojmenovat', vysledek(1, 'Jmenuje se Bořek. Biologii díky němu máš za jedna.', { inteligence: 2, stesti: 7, prospech: 5, matka: -5 })),
+    ],
+  },
+  {
+    id: 'du-kritika', obor: true, min: 12, max: 17, opakovat: 4, title: 'Komentář pod fotkou', text: 'Pod tvou fotkou visí věta od někoho bez jména: „Kdo tě stříhal, vítr?“ Má čtyři srdíčka.',
+    choices: [
+      volba('Odepsat: Ano, severozápadní', vysledek(1, 'Tvoje odpověď má srdíček devadesát. Vítr sbírá nové zákazníky.', { sebevedomi: 12, stesti: 8 })),
+      volba('Smazat fotku a brečet', vysledek(1, 'Kamarádka zavolala dřív, než ses {stihl|stihla} schovat pod peřinu. Povídali jste si do půlnoci.', { sebevedomi: -5, stesti: -4, kamarad: 6 })),
+      volba('Vypnout telefon na víkend', vysledek(1, 'V pondělí si na to nikdo nevzpomněl. V neděli jsi {viděl|viděla} západ slunce v plném rozlišení.', { sebevedomi: 6, stesti: 6, zdravi: 2 })),
+    ],
+  },
+  {
+    id: 'du-budoucnost', obor: true, min: 14, max: 17, title: 'Čím chceš být?', text: 'Teta se ptá po páté za odpoledne. U stolu ztichlo i pečené kuře.',
+    choices: [
+      volba('Říct pravdu: nevím', vysledek(1, '„Já taky ne,“ řekla teta. Je jí padesát osm. Kuře si oddechlo.', { sebevedomi: 9, stesti: 7 })),
+      volba('Říct: rozhodně šťastn{ý|á}', vysledek(1, 'Děda zatleskal, táta zakašlal a teta si to zapsala na ubrousek.', { sebevedomi: 7, stesti: 8, otec: 3 })),
+      volba('Říct: chirurg, právník, kosmonaut', vysledek(1, 'Rodina ožila a babička už to volala sousedce. Teď máš tři termíny u tří strýčků.', { matka: 5, otec: 5, vzdor: 4, sebevedomi: 2 })),
+    ],
+  },
+  {
+    id: 'du-koncert', obor: true, min: 14, max: 17, title: 'Lístek na koncert', text: 'Kapela tvého života hraje v pátek dvě stě kilometrů odsud. V sobotu má babička sedmdesátiny.',
+    choices: [
+      volba('Přesvědčit tátu, ať jede taky', vysledek((g) => 30 + rodic(g, 'father') / 2, 'Stál vzadu se zkříženýma rukama. Při přídavku skákal výš než ty. Tričko nosí dodnes.', { otec: 14, stesti: 13, vzdor: -8 }), vysledek(30, 'Řekl, že na tohle je starý. Pustil to pak nahlas v garáži a myslel, že nikdo neslyší.', { stesti: -3, otec: 3 })),
+      volba('Odjet tajně vlakem', vysledek(1, 'Nejlepší večer života. Pak jsi {viděl|viděla} v televizi záběr z první řady. {matka} taky.', { stesti: 15, vzdor: 11, matka: -12, sebevedomi: 6 })),
+      volba('Zůstat na oslavě', vysledek(1, 'Babička ti pod stolem strčila pětistovku a zašeptala: „Příště jeď.“', { stesti: 4, penize: 500, vzdor: -5 })),
+    ],
+  },
+];
+
+/* --- Dospívání dětí --- */
+const ZAJMY_DETI = {
+  hudba: { label: 'Hudba', popis: 'Bubny koupili sousedé. Aby byly u nich.' }, sport: { label: 'Sport', popis: 'Pračka jede dvakrát denně.' }, pocitace: { label: 'Počítače', popis: 'Mluví anglicky, hlavně v noci a nahlas.' },
+  parta: { label: 'Parta', popis: 'Jde ven, neví kam, vrátí se brzy.' }, knihy: { label: 'Knihy', popis: 'Čte při chůzi. Lampy se už uhýbají.' }, priroda: { label: 'Příroda', popis: 'V pokojíčku bydlí ještě tři ještěrky.' },
+};
+const VECERKA = {
+  prisna: { label: 'Přísná', popis: 'V osm doma. Klid v domě, vzdor v pokoji.', vzdor: 7, skola: 2, vztah: -2 },
+  rozumna: { label: 'Rozumná', popis: 'Do desíti a telefon zapnutý. Smlouvá se, ale platí.', vzdor: -3, skola: 1, vztah: 1 },
+  volna: { label: 'Volná', popis: 'Vrátí se, až bude hlad. Obvykle ráno.', vzdor: 2, skola: -4, vztah: 1 },
+};
+const KAPESNE_DETI = { zadne: { label: 'Nic', cena: 0, vzdor: 3 }, bezne: { label: '600 Kč', cena: 600, vzdor: 0 }, stedre: { label: '2 000 Kč', cena: 2000, vzdor: -2 } };
+const AKCE_PUBERTAK = {
+  promluvit: { label: 'Promluvit si v autě', hint: 'Není kam utéct a nikdo se nedívá', texty: ['{osoba} mluvil[|a] celých jedenáct minut. Rekord držíte společně.', 'U benzinky jste koupili párek a {osoba} [řekl|řekla], co [ho|ji] trápí. Párek vychladl.', '{osoba} [mlčel|mlčela] celou cestu. U domu se ale nikomu nechtělo vystoupit.'], zmena: { vzdor: -13, vztah: 7 } },
+  uceni: { label: 'Učit se spolu', hint: 'Procvičíš si zlomky i trpělivost', texty: ['Zlomky jste dali. Procenta dala vás.', '{osoba} ti [vysvětlil|vysvětlila], jak se to teď počítá. Vyjde to stejně, jen jinudy.'], zmena: { skola: 13, vztah: -1, vzdor: 2 } },
+  zajem: { label: 'Podpořit koníček', hint: 'Vybavení, vstupenky a zájem', cena: 4000, texty: ['{osoba} ti dvě hodiny [vyprávěl|vyprávěla], co všechno to umí. Z toho jsi {pochopil|pochopila} slovo „a“.', 'Koupili jste to správné. Poprvé za rok jsi v obraze. Trvalo to do oběda.'], zmena: { vzdor: -8, vztah: 9, radost: 1 } },
+  zakaz: { label: 'Zakázat telefon na týden', hint: 'Škola nahoru, nálada do sklepa', texty: ['První den ticho. Třetí den kniha. Pátý den {osoba} [mluvil|mluvila] s babičkou o válce a [zapomněl|zapomněla] čas.', '{osoba} si [vyrobil|vyrobila] telefon z kartonu. Ikony mají hezké barvy.'], zmena: { skola: 9, vzdor: 9, vztah: -7 } },
+};
+const pubertak = (p) => p.role === 'child' && p.alive && p.age >= 12 && p.age < 18 && Boolean(p.puberta);
+
+const DOSPIVANI_DETI = [
+  {
+    id: 'ds-laska', od: 13, do: 17, title: 'Voňavka po celém schodišti', text: '{osoba} se už hodinu češe, voní na celé schodiště a tvrdí, že jde „jen ven“.',
+    choices: [
+      volba('Nabídnout odvoz a mlčet', vysledek(1, 'Celou cestu bylo ticho. U kina se ozvalo „dík“ a dveře se zavřely potichu. To je v tomhle věku objetí.', { dite: 9, vzdor: -7, stesti: 6 })),
+      volba('Pozvat oba na oběd', vysledek(1, 'Řízky zmizely, slova taky. Pod stolem se držely čtyři ruce a svět byl v pořádku.', { dite: 6, stesti: 9 }), vysledek(1, 'Ukázal{|a} jsi fotky z vany. Tohle ti připomenou na svatbě.', { dite: -9, vzdor: 8, stesti: 4 })),
+      volba('Vysvětlit všechno o lásce', vysledek(1, 'Trvalo to čtyřicet minut a obsahovalo přirovnání s včelami. {osoba} teď včelám nevěří.', { dite: -4, stesti: 3 })),
+    ],
+  },
+  {
+    id: 'ds-petky', od: 12, do: 16, kdy: (p) => p.puberta.skola < 60, title: 'Sbírka pětek', text: 'V žákovské je pět pětek za sebou. {osoba} tvrdí, že je to pětadvacet a že je to pravda i matematicky.',
+    choices: [
+      volba('Najít doučování', vysledek(1, 'Studentka z přízemí vysvětlila za hodinu to, co učebnice za rok. Bere sušenky a čtyři stovky.', { ditePuberta: { skola: 20 }, penize: -6000, dite: 3 })),
+      volba('Zajít za učitelem', vysledek(1, 'Učitel ukázal sešit. Na okrajích jsou kresby, které by nesmyl ani soud. Kreslení má za jedna.', { ditePuberta: { skola: 11, vzdor: -4 }, stesti: 3 })),
+      volba('Křičet, dokud se nezlepší', vysledek(1, 'Známky se nezlepšily. Zlepšila se dveřní zárubeň, musela být nová.', { dite: -11, ditePuberta: { vzdor: 13, skola: 3 }, stesti: -6, penize: -2500 })),
+    ],
+  },
+  {
+    id: 'ds-mejdan', od: 14, do: 17, title: 'Byli jste na chalupě', text: 'Vrátili jste se o den dřív. Na trávníku spí tři lidé, ve vaně plave gauč a {osoba} drží mop jako vlajku.',
+    choices: [
+      volba('Uvařit všem polévku', vysledek(1, 'Osm bledých hlav u stolu, osmkrát „děkujeme“. Gauč usychal do čtvrtka a legenda o tobě žije.', { dite: 14, ditePuberta: { vzdor: -9 }, stesti: 7, penize: -3000 })),
+      volba('Nechat uklidit do poslední dlaždice', vysledek(1, 'V neděli večer byl dům čistší než před odjezdem. V mrazáku se našla bota, ta vaše není.', { ditePuberta: { vzdor: -3 }, dite: -3, stesti: 5, domStav: -2 })),
+      volba('Zavolat všem rodičům', vysledek(1, 'Přijelo šest aut. Jeden táta se zeptal, jestli zbyl guláš. {osoba} s tebou do středy ani slovo.', { dite: -13, ditePuberta: { vzdor: 10 }, stesti: -2 })),
+    ],
+  },
+  {
+    id: 'ds-utek', od: 13, do: 17, kdy: (p) => p.puberta.vzdor > 48, title: 'Prázdná postel', text: 'Je jedenáct večer, postel je ustlaná až podezřele hezky a na polštáři leží lístek: „Nehledejte mě. Vrátím se v neděli, mám písemku.“',
+    choices: [
+      volba('Objet kamarády', vysledek(1, 'Třetí zvonek. {osoba} seděl[|a] na schodech, [měl|měla] zimu a [řekl|řekla]: „To trvalo.“ Doma bylo kakao.', { dite: 14, ditePuberta: { vzdor: -20 }, stesti: 4 })),
+      volba('Zavolat babičce', vysledek(1, '„Je tady, jí třetí řízek,“ šeptala babička do telefonu. „Já vám nic neřekla.“', { dite: 6, ditePuberta: { vzdor: -13 }, stesti: 5 })),
+      volba('Počkat do neděle', vysledek(1, 'V neděli v šest cvakly dveře. Písemka byla za dvě. Mezi vámi to bylo za čtyři.', { dite: -14, ditePuberta: { vzdor: 7, skola: 4 }, stesti: -11 })),
+    ],
+  },
+  {
+    id: 'ds-vlasy', od: 12, do: 17, title: 'Nová hlava', text: '{osoba} stojí v předsíni s účesem, který má tři barvy a čtvrtou v plánu.',
+    choices: [
+      volba('Říct, že je to odvaha', vysledek(1, '{osoba} se zarazil[|a]. Připraven[ý|á] na hádku teď nemá co s rukama. Tak tě [objal|objala].', { dite: 11, ditePuberta: { vzdor: -8 }, stesti: 6 })),
+      volba('Vyfotit pro babičku', vysledek(1, 'Babička odepsala: „Sluší, já měla v šedesátém osmém zelené.“ Rodina ztichla. Fotka existuje.', { dite: 5, stesti: 10 })),
+      volba('Objednat kadeřníka', vysledek(1, 'Kadeřník se podíval, zatleskal a chtěl podpis. Vlasy zůstaly.', { dite: -6, ditePuberta: { vzdor: 6 }, penize: -900 })),
+    ],
+  },
+  {
+    id: 'ds-brigada', od: 15, do: 17, title: 'První výplata', text: '{osoba} [přinesl|přinesla] z letní brigády obálku. Voní hranolkami a svobodou.',
+    choices: [
+      volba('Poradit, ať půlku uloží', vysledek(1, 'Půlka šla na spořák, druhá na boty. Boty už jsou malé, spořák roste.', { ditePuberta: { skola: 3 }, diteInt: 2, stesti: 5 })),
+      volba('Nechat volné ruce', vysledek(1, 'Koupil[|a] všem doma večeři. Účtenku máš v peněžence dodnes.', { dite: 12, ditePuberta: { vzdor: -7 }, stesti: 12 }), vysledek(1, 'Všechno padlo na lampu ve tvaru kachny. Svítí. Kdákat nemá, ale kdáká.', { dite: 5, stesti: 5 })),
+      volba('Vybrat příspěvek na elektřinu', vysledek(1, 'Přišel ti dopis s fakturou za vynášení koše, zpětně od roku, kdy [začal|začala] chodit.', { dite: -7, penize: 1500, stesti: 2 })),
+    ],
+  },
+  {
+    id: 'ds-influencer', od: 13, do: 17, title: 'Milion zhlédnutí', text: 'Video, jak zpíváš u žehlení, vidělo přes noc půl republiky. Natáčel[|a] {osoba}. Máš na něm trenýrky s kačery.',
+    choices: [
+      volba('Natočit pokračování', vysledek(1, 'Druhý díl měl košile, třetí ložní prádlo. Výrobce žehliček poslal poukaz a dvě žehličky.', { dite: 13, stesti: 10, penize: 8000, ditePuberta: { vzdor: -6 } })),
+      volba('Požádat o smazání', vysledek(1, 'Smazáno do minuty, i s omluvou. V práci si ale stejně všichni pobrukují.', { dite: 3, stesti: -2 })),
+      volba('Zveřejnit fotku z tábora', vysledek(1, 'Válka trvala týden. Příměří se podepsalo u pizzy.', { dite: -5, stesti: 7, ditePuberta: { vzdor: 5 } })),
+    ],
+  },
+  {
+    id: 'ds-otazka', od: 12, do: 17, title: 'Otázka o půlnoci', text: '{osoba} stojí ve dveřích ložnice a ptá se: „{Tati|Mami}, měl{|a} jsi někdy strach, že do světa nezapadáš?“',
+    choices: [
+      volba('Posunout se a udělat místo', vysledek(1, 'Povídali jste si do tří. Ráno jste oba zaspali a poprvé to nikomu nevadilo.', { dite: 17, ditePuberta: { vzdor: -16 }, stesti: 12 })),
+      volba('Říct: pořád se bojím', vysledek(1, 'Bylo slyšet, jak někomu spadl kámen ze srdce. Dvěma lidem.', { dite: 14, ditePuberta: { vzdor: -12 }, stesti: 9 })),
+      volba('Zamumlat, že je půlnoc', vysledek(1, 'Dveře se zavřely. Tahle otázka se podruhé neptá snadno.', { dite: -10, ditePuberta: { vzdor: 8 }, stesti: -7 })),
+    ],
+  },
+  {
+    id: 'ds-rvacka', od: 12, do: 16, title: 'Ředitelna, druhé patro', text: '{osoba} má roztržený rukáv a monokl. Prý se zastal[|a] malého kluka u automatu na kakao.',
+    choices: [
+      volba('Pochválit úmysl, probrat způsob', vysledek(1, 'Kluk od automatu teď nosí každé pondělí kakao. Ředitel si to nechal vysvětlit a podal vám ruku.', { dite: 12, ditePuberta: { vzdor: -6 }, stesti: 7 })),
+      volba('Věřit řediteli', vysledek(1, 'Kamera ukázala pravdu až za týden. Omlouval{|a} ses dlouho a právem.', { dite: -12, ditePuberta: { vzdor: 9 }, stesti: -5 })),
+      volba('Přihlásit na judo', vysledek(1, 'Od té doby padá elegantně a jiní ještě elegantněji.', { ditePuberta: { zajem: 'sport', vzdor: -5 }, penize: -3500, dite: 5 })),
+    ],
+  },
+  {
+    id: 'ds-stredni', od: 15, do: 15, vzdy: true, title: 'Kam na střední', text: '{osoba} má před sebou přihlášku a dvě kolonky. První už dvakrát prošla gumou.',
+    choices: [
+      volba('Ať jde za tím, co [ho|ji] baví', vysledek(1, 'V kolonce stojí něco, co neumíš vyslovit. Ale takhle rovně {osoba} u stolu ještě nikdy neseděl[|a].', { dite: 12, ditePuberta: { vzdor: -10, skola: 4 }, stesti: 7 })),
+      volba('Gymnázium, ať má možnosti', vysledek((g) => { const p = osobaUdalosti(g); return p && p.inteligence ? p.inteligence : 50; }, 'Přijali [ho|ji] a taška váží osm kilo. Hlava roste, záda taky.', { diteInt: 6, ditePuberta: { skola: 6, vzdor: 5 }, stesti: 6 }), vysledek(50, 'Nevyšlo to o tři body. {osoba} pokrčil[|a] rameny a večer plakal[|a] do kočky.', { dite: -6, ditePuberta: { vzdor: 8 }, stesti: -5 })),
+      volba('Řemeslo, to se neztratí', vysledek(1, 'Za půl roku doma přestal kapat kohoutek. Po jedenácti letech.', { ditePuberta: { skola: 8 }, domStav: 4, stesti: 6, dite: 3 })),
+    ],
+  },
+  {
+    id: 'ds-dospelost', od: 18, do: 18, vzdy: true, title: 'Osmnáct svíček', text: '{osoba} sfoukl[|a] svíčky, dostal[|a] občanku, klíče a tvůj pohled, který dělá, že nic. Co řekneš?',
+    choices: [
+      volba('„Doma máš vždycky klíč.“', vysledek(1, '{osoba} [přikývl|přikývla] a [podíval|podívala] se do stropu. Do stropu se v téhle rodině dívá, kdo nechce brečet.', { dite: 14, stesti: 12 })),
+      volba('„Odteď si pereš po svém.“', vysledek(1, 'Ticho, pak smích. Druhý den zrůžovělo všechno bílé v domě. I kočka.', { dite: 7, stesti: 10 })),
+      volba('Předat vkladní knížku', vysledek(1, 'Padesát tisíc a věneček. {osoba} to [chtěl|chtěla] vrátit. Tak jste se o to hodinu přetahovali.', { dite: 16, stesti: 9, penize: -50000 })),
     ],
   },
 ];
@@ -7201,7 +7424,7 @@ const MILESTONES = [
   },
 ];
 
-const EVENT_INDEX = Object.fromEntries([...EVENTS, ...STRIDAVE_UDALOSTI, ...MILESTONES, ...INICIATIVY, ...LIDE_UDALOSTI.map((e) => ({ ...e, osoba: ['znamy'] })), ...NAJEM_UDALOSTI.map((e) => ({ ...e, misto: true })), ...STAVBA_UDALOSTI.map((e) => ({ ...e, misto: true })), ...SPECIALNI_UDALOSTI, ...PRIBEHY_UDALOSTI, ...STREDNI_VEK, ...INTIMNI_UDALOSTI, ...VECIREK, ...ZLOCINY_UDALOSTI, ...PESTOUNSKE_UDALOSTI, ...RADNICE, ...SRAZY].map((e) => [e.id, e]));
+const EVENT_INDEX = Object.fromEntries([...EVENTS, ...STRIDAVE_UDALOSTI, ...MILESTONES, ...INICIATIVY, ...LIDE_UDALOSTI.map((e) => ({ ...e, osoba: ['znamy'] })), ...NAJEM_UDALOSTI.map((e) => ({ ...e, misto: true })), ...STAVBA_UDALOSTI.map((e) => ({ ...e, misto: true })), ...SPECIALNI_UDALOSTI, ...PRIBEHY_UDALOSTI, ...STREDNI_VEK, ...INTIMNI_UDALOSTI, ...VECIREK, ...ZLOCINY_UDALOSTI, ...PESTOUNSKE_UDALOSTI, ...RADNICE, ...SRAZY, ...DOSPIVANI, ...DOSPIVANI_DETI].map((e) => [e.id, e]));
 
 /* =====================================================================================
    2) HERNÍ LOGIKA (čisté funkce, bez Reactu)
@@ -7231,6 +7454,7 @@ const NOVA_POLE = () => ({
   znami: [], drby: [], okoli: { trida: null, pracoviste: null, adresa: null },
   stredni: [], kurzy: [], praxeVedle: {}, pasivni: [],
   chvile: [], chvileVidel: [], hlasNe: {}, hlasLoni: [],
+  ekonomika: novaEkonomika(), rozpocet: { utrata: 'bezne', sporit: 0, kam: 'sporeni', penzijko: 0 }, penzijko: 0, bonita: 55, uvery: [], jmeniVeku: [], dospivani: { vzdor: null, sebevedomi: null, styl: null },
   nature: { body: {}, hlavni: null }, krouzky: {}, zivotStyl: { strava: 'bezna', pohyb: 'obcas', rytmus: 'vyvazeny' }, vizaz: { satnik: 40, vlasy: 40, plet: 40, postava: 40 }, vlohy: null, vyhoreni: 0, krize: null, nakaza: [], trvale: [], cekani: null, vecirek: null, pestoun: null, obchody: {}, promeny: {}, trida: null, minule: { aktivity: 0 }, veci: [], zkusenostBazar: 0, sezony: [], pribehy: {}, klinika: { kde: 'verejna', krev: 0, ockovan: null }, plastiky: [], adopce: null,
 });
 
@@ -7814,12 +8038,17 @@ function computeBudget(g) {
   if (letted) prijmy.push(['Od nájemníků', letted]);
   const payments = g.nemovitosti.reduce((sum, n) => sum + (n.hypoteka ? n.hypoteka.splatka : 0), 0);
   if (payments) vydaje.push(['Splátky hypotéky', payments]);
+  if (g.uvery.length) vydaje.push(['Splátky úvěrů', splatkyUveru(g)]);
+  if (sporiPenzi(g)) vydaje.push(['Penzijní spoření', g.rozpocet.penzijko * 12]);
+  if (rentaZPenzijka(g)) prijmy.push(['Výplata z penzijka', rentaZPenzijka(g)]);
+  if (g.age > 18 && danZVedlejsich(g) > 0) vydaje.push(['Daň z nájmů a vedlejších příjmů', danZVedlejsich(g)]);
+  if (kapesneDetem(g)) vydaje.push(['Kapesné dětem', kapesneDetem(g)]);
   if (cenaSpravce(g)) vydaje.push(['Správce nemovitostí', cenaSpravce(g)]);
   const zPozemku = g.pozemky.reduce((sum, p) => sum + vynosPozemku(p), 0);
   if (zPozemku) prijmy.push(['Výnos z pozemků', zPozemku]);
   const zaPozemky = g.pozemky.reduce((sum, p) => sum + p.najem, 0) + g.nemovitosti.reduce((sum, n) => sum + (n.najemPozemku || 0), 0);
   if (zaPozemky) vydaje.push(['Nájem pozemků', zaPozemky]);
-  const uroky = Math.round(g.pozemky.reduce((sum, p) => sum + (p.stavba ? p.stavba.dluh : 0), 0) * MORTGAGE.sazba);
+  const uroky = Math.round(g.pozemky.reduce((sum, p) => sum + (p.stavba ? p.stavba.dluh : 0), 0) * sazbaHypoteky(g));
   if (uroky) vydaje.push(['Úroky ze stavebního úvěru', uroky]);
   if (g.nemovitosti.length) vydaje.push(['Energie a údržba domu', g.nemovitosti.reduce((sum, n) => sum + (n.pronajem ? round(provozDomu(n) * 0.3) : provozDomu(n)), 0)]);
   if (g.auta.length) vydaje.push(['Provoz aut', g.auta.reduce((sum, c) => sum + CARS[c.model].provoz, 0)]);
@@ -7833,7 +8062,7 @@ function computeBudget(g) {
     if (rent) vydaje.push([g.housing === 'kolej' ? 'Kolej' : g.housing === 'senior' ? 'Domov pro seniory' : 'Nájem', rent]);
     if (bydliSam(g) || !student) vydaje.push(['Jídlo a domácnost', zivobyti(g) * 12]);
     if (cenaStylu(g) > 0) vydaje.push(['Životní styl', cenaStylu(g)]);
-    if (net > 0) vydaje.push(['Oblečení, zábava a nerozum', Math.max(0, round(net * 0.22) + Math.min(0, cenaStylu(g)))]);
+    if (net > 0) vydaje.push(['Oblečení, zábava a nerozum', Math.max(0, round(net * UTRATA[g.rozpocet.utrata].podil) + Math.min(0, cenaStylu(g)))]);
     if (g.money < 0) vydaje.push(['Úroky z dluhu', round(-g.money * 0.09)]);
   }
   const sum = (list) => list.reduce((total, [, n]) => total + n, 0);
@@ -7848,6 +8077,7 @@ function advanceFinance(g) {
     return bilance.celkem > 0 ? addLog(next, 'penize', `Na kapesném ti rodiče za rok dali ${formatKc(bilance.celkem)}.`) : next;
   }
   next = addLog(next, 'penize', `Roční bilance: ${bilance.celkem >= 0 ? 'zbylo ti' : 'chybělo ti'} ${formatKc(Math.abs(bilance.celkem))}.`);
+  next = rozdelPrebytek(next, bilance);
   if (next.money < 0 && vsechnyInvestice(next) > 0) {
     // Chybějící peníze se nejdřív doberou z investic, od nejjistějších
     ['sporeni', 'akcie', 'krypto', 'stryc'].forEach((key) => {
@@ -7858,7 +8088,7 @@ function advanceFinance(g) {
   }
   if (next.money < -400000 && (next.auta.length || next.nemovitosti.length || next.pozemky.length || next.firma)) next = forcedSale(next);
   if (next.money < -400000) {
-    next = applyEffects({ ...next, money: 0, domov: null, cizina: null, housing: maRodice(next) ? 'rodice' : 'pokoj' }, { stesti: -25, zdravi: -5, flag: 'insolvence' }).g;
+    next = applyEffects({ ...next, money: 0, uvery: [], bonita: 5, domov: null, cizina: null, housing: maRodice(next) ? 'rodice' : 'pokoj' }, { stesti: -25, zdravi: -5, flag: 'insolvence' }).g;
     return addLog(next, 'penize', 'Dluhy přerostly přes hlavu. Soud schválil oddlužení, přišel exekutor a odnesl i toustovač. Začínáš od nuly.');
   }
   if (next.money < 0) next = applyEffects(next, { stesti: -5 }).g;
@@ -7918,12 +8148,12 @@ function ageUp(g) {
   if (g.dead || g.pending) return g;
   let next = { ...g, age: g.age + 1, loni: g.yearly.kroky.length ? g.yearly.kroky : g.loni, opakovani: [], hlasLoni: g.yearly.hlas, minule: { aktivity: g.yearly.aktivity.length }, yearly: novyRok() };
   next = { ...next, log: [...next.log, { age: next.age, items: [] }] };
-  next = advanceWorld(next);
+  next = advanceEkonomika(advanceWorld(next));
   next = advancePeople(next);
   next = advanceOthers(next);
   next = advanceZnami(next);
   next = advanceRelations(next);
-  next = advanceVychova(next);
+  next = advancePubertaci(advanceVychova(advanceDospivani(next)));
   next = advanceTrida(advanceMesto(advancePestoun(advanceAdopce(next))));
   next = advanceVeci(next);
   next = advanceDetstvi(next);
@@ -7938,7 +8168,7 @@ function ageUp(g) {
   next = advancePasivni(advanceFinance(next));
   next = advanceStavby(next);
   next = advanceLoans(next);
-  next = advanceAssets(next);
+  next = zapisJmeni(advanceUvery(advanceAssets(next)));
   next = advanceWork(next);
   next = advancePolitics(next);
   next = advanceArmy(next);
@@ -7985,7 +8215,7 @@ function ageUp(g) {
   return next;
 }
 
-const KIND_PREFIXY = [['pe-', 'rodina'], ['sp-', 'rodina'], ['rad-', 'politika'], ['sraz-', 'lide'], ['noc', 'laska'], ['znamost', 'laska'], ['necekane-', 'rodina'], ['nakaza-', 'zdravi'], ['prababicka', 'laska'], ['fv-', 'prace'], ['sv-', 'zdravi'], ['sezona:', 'aktivita'], ['pr-', 'ozvena'], ['ft-', 'firma'], ['plastika:', 'zdravi'], ['kl-', 'zdravi'], ['adopce-', 'rodina'], ['ad-', 'rodina'], ['di-', 'rodina'], ['o-sl-', 'laska'], ['hra:houby', 'aktivita'], ['hra:gril', 'aktivita'], ['hra:tanec', 'aktivita'], ['me-', 'mesto'], ['by-', 'majetek'], ['ro-', 'rod'], ['dedicove', 'rod'], ['hra:utek', 'zlocin'], ['hra:zamek', 'zlocin'], ['hra:vyslech', 'policie'], ['hra:ridicak', 'majetek'], ['hra:penalty', 'slava'], ['w-', 'svet'], ['g-', 'gang'], ['o-', 'rodina'], ['lide-', 'lide'], ['nj-', 'majetek'], ['sb-', 'majetek'], ['hra:urad', 'majetek'], ['z-', 'cesty'], ['d-', 'zdravi'], ['j-', 'soud'], ['spor:', 'soud'], ['opatrovnictvi', 'soud'], ['pol-', 'policie'], ['pripad:', 'policie'], ['vysetrovani:', 'policie'], ['pl-', 'politika'], ['kandidatura', 'politika'], ['kauza', 'politika'], ['a-', 'armada'], ['mise:', 'armada'], ['sl-', 'slava'], ['f-', 'firma'], ['krach', 'firma'], ['m-', 'mazlicek']];
+const KIND_PREFIXY = [['du-', 'rodina'], ['ds-', 'rodina'], ['pe-', 'rodina'], ['sp-', 'rodina'], ['rad-', 'politika'], ['sraz-', 'lide'], ['noc', 'laska'], ['znamost', 'laska'], ['necekane-', 'rodina'], ['nakaza-', 'zdravi'], ['prababicka', 'laska'], ['fv-', 'prace'], ['sv-', 'zdravi'], ['sezona:', 'aktivita'], ['pr-', 'ozvena'], ['ft-', 'firma'], ['plastika:', 'zdravi'], ['kl-', 'zdravi'], ['adopce-', 'rodina'], ['ad-', 'rodina'], ['di-', 'rodina'], ['o-sl-', 'laska'], ['hra:houby', 'aktivita'], ['hra:gril', 'aktivita'], ['hra:tanec', 'aktivita'], ['me-', 'mesto'], ['by-', 'majetek'], ['ro-', 'rod'], ['dedicove', 'rod'], ['hra:utek', 'zlocin'], ['hra:zamek', 'zlocin'], ['hra:vyslech', 'policie'], ['hra:ridicak', 'majetek'], ['hra:penalty', 'slava'], ['w-', 'svet'], ['g-', 'gang'], ['o-', 'rodina'], ['lide-', 'lide'], ['nj-', 'majetek'], ['sb-', 'majetek'], ['hra:urad', 'majetek'], ['z-', 'cesty'], ['d-', 'zdravi'], ['j-', 'soud'], ['spor:', 'soud'], ['opatrovnictvi', 'soud'], ['pol-', 'policie'], ['pripad:', 'policie'], ['vysetrovani:', 'policie'], ['pl-', 'politika'], ['kandidatura', 'politika'], ['kauza', 'politika'], ['a-', 'armada'], ['mise:', 'armada'], ['sl-', 'slava'], ['f-', 'firma'], ['krach', 'firma'], ['m-', 'mazlicek']];
 
 function resolveChoice(g, choiceIndex) {
   if (!g.pending || g.pending.result) return g;
@@ -8292,7 +8522,7 @@ const propertyValue = (n) => Math.round((n.hodnota * (0.7 + (0.3 * n.stav) / 100
 const equity = (n) => propertyValue(n) - (n.hypoteka ? n.hypoteka.zbyva : 0);
 
 function netWorth(g) {
-  return g.money + g.auta.reduce((sum, c) => sum + carValue(c), 0) + g.nemovitosti.reduce((sum, n) => sum + equity(n), 0) + g.pozemky.reduce((sum, p) => sum + cenaPozemku(p), 0) + vsechnyInvestice(g) + hodnotaVeci(g) + hodnotaFirmy(g.firma) + g.pasivni.reduce((sum, p) => sum + cenaPasivni(p), 0);
+  return g.money + g.penzijko - dluhUveru(g) + g.auta.reduce((sum, c) => sum + carValue(c), 0) + g.nemovitosti.reduce((sum, n) => sum + equity(n), 0) + g.pozemky.reduce((sum, p) => sum + cenaPozemku(p), 0) + vsechnyInvestice(g) + hodnotaVeci(g) + hodnotaFirmy(g.firma) + g.pasivni.reduce((sum, p) => sum + cenaPasivni(p), 0);
 }
 
 function makeCarOffers() {
@@ -8347,8 +8577,8 @@ function takeDrivingSchool(g) {
 }
 
 // Splátka hypotéky (anuita, ročně)
-function yearlyPayment(principal, years) {
-  const r = MORTGAGE.sazba;
+function yearlyPayment(principal, years, sazba = MORTGAGE.sazba) {
+  const r = sazba;
   return Math.round((principal * r) / (1 - (1 + r) ** -years));
 }
 
@@ -8364,11 +8594,12 @@ function propertyBlocker(g, key, onCredit) {
   if (g.cizina) return 'Kupovat jde až po návratu domů';
   if (!onCredit) return g.money < price ? `Hotově chybí ${formatKc(price - g.money)}` : '';
   if (mortgageYears(g) < 5) return 'Na hypotéku už je pozdě';
-  if (g.flags.includes('insolvence')) return 'Banka si pamatuje oddlužení';
+  if (g.flags.includes('insolvence') && g.bonita < 50) return 'Banka si pamatuje oddlužení';
+  if (g.bonita < 25) return 'Banka nevěří tvé bonitě';
   if (!pracuje(g)) return 'Banka chce stálé zaměstnání';
   if (g.money < price * MORTGAGE.akontace) return `Na akontaci chybí ${formatKc(Math.ceil(price * MORTGAGE.akontace - g.money))}`;
   const others = g.nemovitosti.reduce((sum, n) => sum + (n.hypoteka ? n.hypoteka.splatka : 0), 0);
-  if (yearlyPayment(price * (1 - MORTGAGE.akontace), mortgageYears(g)) + others > householdNet(g) * MORTGAGE.maxPodil) return 'Na splátky nestačí příjem';
+  if (yearlyPayment(price * (1 - MORTGAGE.akontace), mortgageYears(g), sazbaHypoteky(g)) + others + splatkyUveru(g) > householdNet(g) * MORTGAGE.maxPodil) return 'Na splátky nestačí příjem';
   return '';
 }
 
@@ -8378,7 +8609,7 @@ function buyProperty(g, key, onCredit) {
   const down = onCredit ? Math.round(price * MORTGAGE.akontace) : price;
   const loan = price - down;
   const years = mortgageYears(g);
-  const property = { id: newId(), typ: key, hodnota: price, stav: 100, pronajem: false, vybaveni: [], mesto: key === 'chalupa' ? null : g.city.name, hypoteka: onCredit ? { zbyva: loan, splatka: yearlyPayment(loan, years), roky: years } : null };
+  const property = { id: newId(), typ: key, hodnota: price, stav: 100, pronajem: false, vybaveni: [], mesto: key === 'chalupa' ? null : g.city.name, hypoteka: onCredit ? { zbyva: loan, splatka: yearlyPayment(loan, years, sazbaHypoteky(g)), sazba: sazbaHypoteky(g), roky: years } : null };
   let next = { ...g, money: g.money - down, nemovitosti: [...g.nemovitosti, property] };
   if (['dum', 'vila'].includes(key)) next = zazil(next, 'dum');
   next = addLog(applyEffects(next, { stesti: 14 }).g, 'majetek', `Klíče v ruce! ${PROPERTIES[key].label} za ${formatKc(price)}${onCredit ? `, z toho hypotéka ${formatKc(loan)} na ${yearsLabel(years)}` : ' na dřevo'}.`);
@@ -8442,7 +8673,7 @@ function advanceAssets(g) {
   g.nemovitosti.forEach((n) => {
     const change = { stav: clamp(n.stav - rand(1, 4)), hodnota: Math.round(n.hodnota * (1 + rand(-1, 5) / 100)) };
     if (n.hypoteka) {
-      const zbyva = Math.round(n.hypoteka.zbyva * (1 + MORTGAGE.sazba) - n.hypoteka.splatka);
+      const zbyva = Math.round(n.hypoteka.zbyva * (1 + (n.hypoteka.sazba || MORTGAGE.sazba)) - n.hypoteka.splatka);
       change.hypoteka = n.hypoteka.roky <= 1 || zbyva <= 0 ? null : { ...n.hypoteka, zbyva, roky: n.hypoteka.roky - 1 };
       if (!change.hypoteka) next = addLog(applyEffects(next, { stesti: 15 }).g, 'majetek', `${PROPERTIES[n.typ].label}: hypotéka je splacená! Banka ti poslala dopis bez jediného čísla.`);
       if (!change.hypoteka) next = zazil(next, 'splaceno');
@@ -8637,8 +8868,8 @@ function continueAsChild(g, childId) {
   let next = {
     ...base, gender: child.gender, firstName: child.firstName, lastName: child.lastName, surnamePair: g.surnamePair, city: g.city, look: child.look, age, people,
     stats: { stesti: rand(35, 60), zdravi: clamp(rand(78, 100) - Math.max(0, age - 35)), inteligence: child.inteligence, vzhled: clamp(child.vzhled - Math.max(0, Math.round((age - 45) / 2))) },
-    obtiznost: g.obtiznost, svet: g.svet,
-    money: accepts ? Math.round((g.money + plneni(g) - tax + (podil.veci && (age < 18 || child.firma) ? hodnotaFirmy(g.firma) : 0)) * (g.money + plneni(g) - tax > 0 ? podil.cast : 1)) : 0,
+    obtiznost: g.obtiznost, svet: g.svet, ekonomika: g.ekonomika, dospivani: child.puberta && age < 18 ? { vzdor: child.puberta.vzdor, sebevedomi: 50, styl: STYL_ZAJMU[child.puberta.zajem] } : base.dospivani,
+    money: accepts ? Math.round((g.money + g.penzijko - dluhUveru(g) + plneni(g) - tax + (podil.veci && (age < 18 || child.firma) ? hodnotaFirmy(g.firma) : 0)) * (g.money + g.penzijko - dluhUveru(g) + plneni(g) - tax > 0 ? podil.cast : 1)) : 0,
     auta: accepts && podil.veci ? g.auta : [], nemovitosti: accepts && podil.veci ? g.nemovitosti : [], pozemky: accepts && podil.veci ? g.pozemky : [], spravce: accepts && podil.veci ? g.spravce : false, domov: null,
     rod: { povest: clamp(Math.round(g.rod.povest * 0.9 + (g.zlociny >= 4 ? -6 : 4))), sidlo: accepts && podil.veci ? g.rod.sidlo : null, vlastnosti: [...g.rod.vlastnosti, ...(novaVlastnost(g) ? [novaVlastnost(g).id] : [])].slice(-3) },
     education: age < 15 ? 'zadne' : child.vzdelani === 'zadne' ? 'zakladni' : child.vzdelani, degrees: child.vzdelani === 'vysoka' && child.obor ? [child.obor] : [],
@@ -9371,8 +9602,8 @@ function hotovaPostava(g, vyzva, obtiznost = 'normalni') {
    ===================================================================================== */
 
 const obt = (g) => OBTIZNOSTI[g.obtiznost];
-const svetKoef = (g, key) => (g.svet.udalost && SVET[g.svet.udalost][key]) || 1;
-const svetPlus = (g, key) => (g.svet.udalost && SVET[g.svet.udalost][key]) || 0;
+const svetKoef = (g, key) => ((g.svet.udalost && SVET[g.svet.udalost][key]) || 1) * ekonomikaKoef(g, key);
+const svetPlus = (g, key) => ((g.svet.udalost && SVET[g.svet.udalost][key]) || 0) + ekonomikaPlus(g, key);
 const mzdaVenku = (g) => (g.cizina ? ZEME[g.cizina.zeme].mzda : 1);
 const nakladyVenku = (g) => (g.cizina ? ZEME[g.cizina.zeme].naklady : 1);
 const zivobyti = (g) => Math.round((HOUSING[g.housing].zivobyti * obt(g).naklady * svetKoef(g, 'ceny') * (g.cizina ? nakladyVenku(g) : mesto(g).zivobyti)) / 10) * 10;
@@ -10049,7 +10280,7 @@ function chybiKvalifikace(g, id) {
   if (skoly.some((k) => g.stredni.includes(k)) || kurzy.some((k) => g.kurzy.includes(k)) || obory.some((k) => g.degrees.includes(k))) return '';
   return `Chce: ${seznamNebo([...kurzy.map((k) => KURZY[k].label.toLowerCase()), ...skoly.map((k) => PROGRAMS[k].label.toLowerCase()), ...obory.map((k) => `VŠ ${VS_PROGRAMS[k].label.toLowerCase()}`)])}`;
 }
-const bonusPohovoru = (g) => (maPovahu(g, 'pilny') ? 5 : 0) + jmenoBonus(g) + g.yearly.protekce + (g.kurzy.includes('anglictina') ? 5 : 0) + (g.kurzy.includes('retorika') ? 6 : 0);
+const bonusPohovoru = (g) => (g.ekonomika.nezam <= 4 ? 6 : g.ekonomika.nezam >= 7.5 ? -6 : 0) + (maPovahu(g, 'pilny') ? 5 : 0) + jmenoBonus(g) + g.yearly.protekce + (g.kurzy.includes('anglictina') ? 5 : 0) + (g.kurzy.includes('retorika') ? 6 : 0);
 
 function kurzBlocker(g, key) {
   const k = KURZY[key];
@@ -10423,11 +10654,12 @@ function vyridPovoleni(g, id, jak) {
 }
 const uverBlocker = (g, p, zpusob) => {
   if (!p.vlastni) return 'Na pronajaté půdě banka nepůjčí';
-  if (g.flags.includes('insolvence')) return 'Banka si pamatuje oddlužení';
+  if (g.flags.includes('insolvence') && g.bonita < 50) return 'Banka si pamatuje oddlužení';
+  if (g.bonita < 25) return 'Banka nevěří tvé bonitě';
   if (!pracuje(g)) return 'Banka chce stálé zaměstnání';
   if (mortgageYears(g) < 5) return 'Na úvěr už je pozdě';
   const jine = g.nemovitosti.reduce((sum, n) => sum + (n.hypoteka ? n.hypoteka.splatka : 0), 0);
-  return yearlyPayment(cenaStavby(g, p, p.stavba.typ, p.stavba.styl, zpusob) * UVER_PODIL, mortgageYears(g)) + jine > householdNet(g) * MORTGAGE.maxPodil ? 'Na splátky nestačí příjem' : '';
+  return yearlyPayment(cenaStavby(g, p, p.stavba.typ, p.stavba.styl, zpusob) * UVER_PODIL, mortgageYears(g), sazbaHypoteky(g)) + jine + splatkyUveru(g) > householdNet(g) * MORTGAGE.maxPodil ? 'Na splátky nestačí příjem' : '';
 };
 function stavbaBlocker(g, p, zpusob, uver) {
   if (g.vezeni) return 'Jsi ve vězení';
@@ -10451,7 +10683,7 @@ function dokonciStavbu(g, p) {
   const id = p.id;
   const hodnota = hodnotaStavby(g, p, s.typ, s.styl, s.kvalita);
   const roky = Math.max(5, Math.min(MORTGAGE.roky, mortgageYears(g)));
-  const hypoteka = s.dluh > 0 ? { zbyva: s.dluh, splatka: yearlyPayment(s.dluh, roky), roky } : null;
+  const hypoteka = s.dluh > 0 ? { zbyva: s.dluh, splatka: yearlyPayment(s.dluh, roky, sazbaHypoteky(g)), sazba: sazbaHypoteky(g), roky } : null;
   const dum = {
     id, typ: s.typ, hodnota, stav: clamp(70 + Math.round(s.kvalita * 0.3)), pronajem: s.typ === 'bytovka', najemnik: null, vybaveni: [], mesto: p.mesto, hypoteka, vlastni: true, styl: s.styl,
     ...(s.typ === 'bytovka' ? { obsazeno: 2, uroven: 'bezne' } : {}), ...(p.vlastni ? {} : { najemPozemku: p.najem }), ...(s.cerna ? { cerna: true } : {}),
@@ -10656,6 +10888,10 @@ Object.assign(FX_SYSTEMY, {
 /* --- Vnitřní hlas --- nápady, které umí samy přesvědčit. Krok se rovnou provede, okno se jen otevře.
    Vyšší váha znamená naléhavější nápad, duvod říká hráči, co z toho bude mít. */
 const NAPADY = {
+  partaStyl: { okno: 'aktivity:dospivani', kdy: (g) => vPuberte(g) && !g.dospivani.styl && !partaBlocker(g, 'metal'), vaha: () => 14, akce: 'Najít svou partu', duvod: 'Mění vzhled, sebevědomí i vzdor', texty: ['Na chodbě stojí metalisti, u oken šprti a na schodech skejťáci. Někde mezi nimi je volné místo.'] },
+  rozpocet: { okno: 'majetek:rozpocet', kdy: (g) => g.age >= 24 && g.age < 60 && !g.vezeni && g.money > 150000 && g.rozpocet.sporit === 0 && g.rozpocet.penzijko === 0, vaha: () => 9, akce: 'Nastavit rozpočet', duvod: 'Peníze na účtu samy nerostou', texty: ['Peníze na účtu leží, dívají se do stropu a nic nedělají. Trochu jako strýc v neděli.'] },
+  pubertak: { okno: 'vztahy', kdy: (g) => !g.vezeni && g.people.some((p) => pubertak(p) && !p.vyzivne && p.puberta.vzdor >= 50 && !maHotovo(g, `pubertak-${p.id}-promluvit`)), vaha: () => 16, akce: 'Promluvit si s puberťákem', duvod: 'Vzdor doma roste', texty: ['Z pokojíčku se ozvalo bouchnutí dveří. Potom druhé, pro jistotu.'] },
+  leveByty: { okno: 'majetek:koupit', kdy: (g) => g.age >= 24 && !g.nemovitosti.length && g.ekonomika.byty <= 0.95 && ['byt', 'byt31', 'garsonka', 'chalupa'].some((k) => PROPERTIES[k] && !propertyBlocker(g, k, true)), vaha: () => 15, akce: 'Podívat se na byty', duvod: 'Ceny bytů spadly', texty: ['V realitce naproti přeškrtli cenu. A pak ještě jednou. Makléř se přitom díval na tebe.'] },
   pestoun: { okno: 'vztahy:pestoun', kdy: (g) => !g.pestoun && !pestounBlocker(g) && detiDoma(g) === 0, vaha: () => 7, akce: 'Zjistit víc o pěstounství', duvod: 'Doma je volná postel', texty: ['V rádiu mluvili o dětech, které čekají na kohokoliv. Podíval{|a} ses na prázdný pokoj.'] },
   obchody: { okno: 'aktivity:mesto', kdy: (g) => g.age >= 8 && obchodyTady(g).some((o) => !obchodBlocker(g, o)) && !obchodyTady(g).some((o) => o.naposled === rok(g)), vaha: () => 8, akce: 'Projít se po obchodech', duvod: 'Kam nikdo nechodí, tam zavřou', texty: ['Paní z rohového obchodu dnes mávala. Trochu moc dlouho.'] },
   vecirek: { okno: 'skola', kdy: (g) => !vecirekBlocker(g), vaha: () => 9, akce: 'Podívat se do práce', duvod: 'Čeká tam firemní večírek', texty: ['Na nástěnce visí plakát: Karibská noc, vlastní šnorchl s sebou.'] },
@@ -11070,6 +11306,9 @@ const hlavniVychova = (p) => Object.entries(p.roky || {}).sort((a, b) => b[1] - 
 const popisVychovy = (p) => VYCHOVA[hlavniVychova(p)] || BEZ_VYCHOVY;
 function vyberOsobnost(p) {
   const los = nahoda();
+  // Co se v pubertě naučilo, to v dospělosti najdeš
+  if (p.puberta && p.puberta.vzdor >= 72 && los < 0.6) return 'vzbourenec';
+  if (p.puberta && p.puberta.skola >= 78 && p.puberta.vzdor < 45 && los < 0.5) return 'vzorny';
   return {
     prisna: p.relation >= 45 && los < 0.8 ? 'vzorny' : 'vzbourenec', laskava: los < 0.72 ? 'srdcar' : 'mamanek', volna: los < 0.5 ? 'umelec' : 'dobrodruh', zadna: los < 0.5 ? 'samorost' : 'rostak',
   }[hlavniVychova(p)];
@@ -11552,7 +11791,7 @@ function coOvlivnuje(g) {
       ['Práce', !dospely ? 0 : g.job ? 3 : g.pension || maPrijem(g) || studentDenni(g) ? 2 : -9], ['Vyhoření', -g.vyhoreni / 6],
       ['Peníze', !dospely ? 0 : g.money < 0 ? -13 : jmeni > 10000000 ? 6 : jmeni > 1500000 ? 4 : g.money < 40000 ? -4 : 1],
       ['Zdraví', g.stats.zdravi < 35 ? -11 : g.stats.zdravi < 55 ? -4 : 2], ['Nemoci', -3 * g.nemoci.length], ['Koníčky', Math.min(8, konickuLoni(g) * 2)], ['Zvířata', g.mazlicci.length ? 4 : 0],
-      ['Životní styl', stylSoucet(g, 'stesti')], ['Tvoje město', g.cizina ? 0 : clamp(promenyTady(g).reduce((sum, x) => sum + PROMENY[x.key].pohoda, 0), -6, 6)], ['Krize středního věku', g.krize ? -9 : 0], ['Závislosti', -Math.max(g.zavislost.alkohol, g.zavislost.automaty) / 7],
+      ['Životní styl', stylSoucet(g, 'stesti')], ['Rozpočet', dospely ? UTRATA[g.rozpocet.utrata].stesti : 0], ['Sebevědomí', vPuberte(g) && g.dospivani.sebevedomi !== null ? (g.dospivani.sebevedomi - 50) / 6 : { jisty: 3, nejisty: -2 }[g.dospivani.konec] || 0], ['Tvoje město', g.cizina ? 0 : clamp(promenyTady(g).reduce((sum, x) => sum + PROMENY[x.key].pohoda, 0), -6, 6)], ['Krize středního věku', g.krize ? -9 : 0], ['Závislosti', -Math.max(g.zavislost.alkohol, g.zavislost.automaty) / 7],
     ]),
     inteligence: cisty([
       ['Vlohy', 14 + v.inteligence * 0.6], ['Vzdělání', { zadne: 0, zakladni: 0, vyucen: 5, maturita: 10, vysoka: 16 }[g.education] + (g.degrees.length > 1 ? 3 : 0)], ['Kurzy', Math.min(6, g.kurzy.length * 1.5)],
@@ -11650,7 +11889,7 @@ Object.assign(AKCE, {
   },
   tetovani: {
     skupina: 'krasa', ikona: 'aktivita', label: 'Tetování', hint: 'Navždy je dlouho', cena: 6500, min: 18,
-    outcomes: [{ w: 3, text: 'Tetování se povedlo. Máma ho viděla a zeptala se, jestli to jde umýt.', fx: { vzhled: 2, stesti: 6, matka: -4 } }, { w: 1, text: 'Měl to být lev. Vypadá jako strýc Oldřich. Strýc Oldřich je dojatý.', fx: { vzhled: -2, stesti: 5, rodina: 3 } }],
+    outcomes: [{ w: 3, text: 'Tetování se povedlo. Máma ho viděla a zeptala se, jestli to jde umýt.', fx: { zazil: 'tetovani', vzhled: 2, stesti: 6, matka: -4 } }, { w: 1, text: 'Měl to být lev. Vypadá jako strýc Oldřich. Strýc Oldřich je dojatý.', fx: { zazil: 'tetovani', vzhled: -2, stesti: 5, rodina: 3 } }],
   },
   lazne: {
     skupina: 'krasa', ikona: 'aktivita', label: 'Víkend v lázních', hint: 'Bahno, oplatky a ticho', cena: 14000, min: 18,
@@ -11777,7 +12016,7 @@ Object.assign(FX_SYSTEMY, {
 /* =====================================================================================
    LOGIKA: PĚSTOUNI, STŘÍDAVÁ PÉČE, ŽIVÉ MĚSTO, SRAZY, KRONIKA RODU
    ===================================================================================== */
-EVENTS.push(...STRIDAVE_UDALOSTI);
+EVENTS.push(...STRIDAVE_UDALOSTI, ...DOSPIVANI);
 
 /* --- Pěstounská péče --- */
 function pestounBlocker(g) {
@@ -11926,11 +12165,244 @@ Object.assign(FX_SYSTEMY, {
   promena: (g, key) => ({ g: zazil(pridejPromenu(g, key, true), 'promena'), zmena: { label: `Ve městě: ${PROMENY[key].label.toLowerCase()}`, jenText: true, delta: PROMENY[key].pohoda } }),
 });
 
+/* --- Ekonomika: ceny, úroky a práce se každý rok pohnou --- */
+const novaEkonomika = () => ({ faze: 'rust', roky: 0, ceny: 1, byty: 1, sazba: 4.9, nezam: 5, loni: null });
+const setina = (n) => Math.round(n * 100) / 100;
+function dalsiEkonomika(e, svet) {
+  const nucena = svet === 'krize' ? 'utlum' : svet === 'boom' ? 'rust' : null;
+  const los = nahoda();
+  const zmena = nucena ? nucena !== e.faze : e.roky >= 2 && los < 0.36;
+  const faze = zmena ? nucena || pick(FAZE_EKONOMIKY[e.faze].dalsi) : e.faze;
+  const f = FAZE_EKONOMIKY[faze];
+  const posunK = (ted, cil, sum) => ted + (cil - ted) * 0.45 + (nahoda() - 0.5) * sum;
+  return {
+    faze, roky: zmena ? 0 : e.roky + 1, ceny: setina(Math.min(1.3, Math.max(0.88, posunK(e.ceny, f.ceny, 0.04)))), byty: setina(Math.min(1.45, Math.max(0.75, posunK(e.byty, f.byty, 0.06)))),
+    sazba: Math.round(Math.min(9.5, Math.max(1.9, posunK(e.sazba, f.sazba, 0.6))) * 10) / 10, nezam: Math.round(Math.min(13, Math.max(2, posunK(e.nezam, f.nezam, 1.4))) * 10) / 10,
+    loni: { ceny: e.ceny, byty: e.byty, sazba: e.sazba, nezam: e.nezam },
+  };
+}
+function advanceEkonomika(g) {
+  const spocti = () => dalsiEkonomika(g.ekonomika, g.svet.udalost);
+  const ekonomika = g.denni ? seSeminkem(`${g.denni}-ekonomika-${rok(g)}`, spocti) : spocti();
+  // Trh s byty pohne i cenou toho, co už vlastníš
+  const pomer = ekonomika.byty / g.ekonomika.byty;
+  const next = { ...g, ekonomika, nemovitosti: g.nemovitosti.map((n) => ({ ...n, hodnota: Math.round(n.hodnota * pomer) })) };
+  return ekonomika.faze !== g.ekonomika.faze && g.age >= 15 ? addLog(next, 'svet', FAZE_EKONOMIKY[ekonomika.faze].zprava) : next;
+}
+const ekonomikaKoef = (g, key) => (key === 'ceny' ? g.ekonomika.ceny : key === 'byty' ? g.ekonomika.byty : ['mzdy', 'firma'].includes(key) ? FAZE_EKONOMIKY[g.ekonomika.faze][key] : 1);
+const ekonomikaPlus = (g, key) => (key === 'akcie' ? FAZE_EKONOMIKY[g.ekonomika.faze].akcie : key === 'vyhazov' && g.ekonomika.nezam > 7 ? 0.015 : 0);
+const procent = (n) => `${String(Math.round(n * 10) / 10).replace('.', ',')} %`;
+
+// Co dnešní stav znamená pro hráče: jedna až tři krátké rady
+function radyEkonomiky(g) {
+  const e = g.ekonomika;
+  return [
+    e.byty <= 0.93 && 'Byty jsou levnější než obvykle. Dobrá chvíle koupit.', e.byty >= 1.2 && 'Byty jsou drahé. Dobrá chvíle prodat.',
+    e.sazba <= 3.4 && 'Úroky jsou nízko, hypotéka vyjde levně.', e.sazba >= 6.4 && 'Úroky jsou vysoko. S dluhem raději počkej, spoření naopak vynáší.',
+    e.nezam >= 7.5 && 'O práci je nouze. Drž si výkon, propouští se.', e.nezam <= 4 && 'Firmy shánějí lidi. Na pohovoru máš navrch.',
+    e.ceny >= 1.1 && 'Život je dražší. Pomůže skromnější rozpočet.', FAZE_EKONOMIKY[e.faze].akcie >= 4 && 'Akciím se teď daří.', FAZE_EKONOMIKY[e.faze].akcie <= -5 && 'Akcie padají. Kdo vydrží, dočká se.',
+  ].filter(Boolean).slice(0, 3);
+}
+
+/* --- Bonita a úvěry --- */
+const bonitaSlovy = (n) => (n >= 75 ? 'výborná' : n >= 55 ? 'dobrá' : n >= 35 ? 'slabší' : 'špatná');
+const sazbaHypoteky = (g) => Math.round((g.ekonomika.sazba + (g.bonita >= 75 ? 0 : g.bonita >= 55 ? 0.5 : g.bonita >= 35 ? 1.4 : 3)) * 10) / 1000;
+const sazbaUveru = (g, key) => Math.round((g.ekonomika.sazba + UVERY[key].marze + (key === 'rychly' ? 0 : (100 - g.bonita) / 18)) * 10) / 1000;
+const splatkyUveru = (g) => g.uvery.reduce((sum, u) => sum + u.splatka, 0);
+const dluhUveru = (g) => g.uvery.reduce((sum, u) => sum + u.zbyva, 0);
+const prijemDomacnosti = (g) => householdNet(g) + (g.politika.funkce ? FUNKCE[g.politika.funkce].plat : 0) + Math.round((najmyRocne(g) + pasivniRocne(g)) * 0.7);
+function uverBankyBlocker(g, key) {
+  const u = UVERY[key];
+  if (g.age < 18) return 'Až od 18 let';
+  if (g.vezeni) return 'Jsi ve vězení';
+  if (g.uvery.length >= UVERU_NAJEDNOU) return 'Víc úvěrů najednou nedostaneš';
+  if (key === 'rychly') return '';
+  if (g.flags.includes('insolvence') && g.bonita < 50) return 'Banka si pamatuje oddlužení';
+  if (g.bonita < u.bonita) return `Potřebuješ bonitu ${u.bonita} %`;
+  const dalsi = yearlyPayment(u.castka, u.roky, sazbaUveru(g, key));
+  if (dalsi + splatkyUveru(g) + g.nemovitosti.reduce((sum, n) => sum + (n.hypoteka ? n.hypoteka.splatka : 0), 0) > prijemDomacnosti(g) * 0.5) return 'Na splátky nestačí příjem';
+  return '';
+}
+function vezmiUver(g, key) {
+  if (!isFree(g) || !UVERY[key] || uverBankyBlocker(g, key)) return g;
+  const u = UVERY[key];
+  const sazba = sazbaUveru(g, key);
+  const uver = { id: newId(), typ: key, zbyva: u.castka, roky: u.roky, sazba, splatka: yearlyPayment(u.castka, u.roky, sazba) };
+  return addLog({ ...g, money: g.money + u.castka, bonita: clamp(g.bonita - (key === 'rychly' ? 10 : 3)), uvery: [...g.uvery, uver] }, 'penize', `${u.label}: na účtu přistálo ${formatKc(u.castka)}. ${key === 'rychly' ? 'Pán s lístečkem ti popřál hodně štěstí a zapsal si adresu.' : `Splátka ${formatKc(uver.splatka / 12)} měsíčně, propiska zdarma.`}`);
+}
+function splatUver(g, id) {
+  const u = g.uvery.find((x) => x.id === id);
+  if (!isFree(g) || !u || g.money < u.zbyva) return g;
+  return addLog({ ...g, money: g.money - u.zbyva, bonita: clamp(g.bonita + 7), uvery: g.uvery.filter((x) => x.id !== id) }, 'penize', `${UVERY[u.typ].label}: splaceno najednou. Úředník se zeptal, jestli to myslíš vážně.`);
+}
+// Část hypotéky navíc: zbytek dluhu klesne a s ním i splátka
+const MIMORADNA = 100000;
+function mimoradnaSplatka(g, id) {
+  const n = g.nemovitosti.find((x) => x.id === id);
+  if (!isFree(g) || !n || !n.hypoteka) return g;
+  const castka = Math.min(MIMORADNA, n.hypoteka.zbyva);
+  if (g.money < castka) return g;
+  const zbyva = n.hypoteka.zbyva - castka;
+  const next = updateProperty({ ...g, money: g.money - castka, bonita: clamp(g.bonita + 1) }, id, { hypoteka: zbyva > 0 ? { ...n.hypoteka, zbyva, splatka: yearlyPayment(zbyva, n.hypoteka.roky, n.hypoteka.sazba) } : null });
+  if (zbyva > 0) return next;
+  return zazil(addLog(applyEffects(next, { stesti: 15 }).g, 'majetek', `${PROPERTIES[n.typ].label}: hypotéka je splacená! Banka ti poslala dopis bez jediného čísla.`), 'splaceno');
+}
+function advanceUvery(g) {
+  const dospely = g.age > 18;
+  const uvery = g.uvery.map((u) => ({ ...u, roky: u.roky - 1, zbyva: Math.max(0, Math.round(u.zbyva * (1 + u.sazba) - u.splatka)) }));
+  const hotove = uvery.filter((u) => u.roky <= 0 || u.zbyva <= 0);
+  const plati = g.uvery.length > 0 || g.nemovitosti.some((n) => n.hypoteka);
+  const zmena = !dospely || g.vezeni ? 0 : g.money < 0 ? -11 : (plati ? 4 : 1) + (g.job ? 1 : -1);
+  let next = { ...g, uvery: uvery.filter((u) => !hotove.includes(u)), bonita: clamp(g.bonita + (g.bonita + zmena > 90 ? Math.min(0, zmena) : zmena)) };
+  hotove.forEach((u) => { next = addLog({ ...next, bonita: clamp(next.bonita + 5) }, 'penize', `${UVERY[u.typ].label}: poslední splátka odešla. Pračka mezitím taky.`); });
+  // Každých pět let dostane hypotéka novou sazbu
+  next.nemovitosti.forEach((n) => {
+    if (!n.hypoteka || n.hypoteka.roky % 5 || n.hypoteka.roky < 2 || n.hypoteka.stavel === n.hypoteka.roky) return;
+    const sazba = sazbaHypoteky(next);
+    const splatka = yearlyPayment(n.hypoteka.zbyva, n.hypoteka.roky, sazba);
+    const rozdil = Math.round((splatka - n.hypoteka.splatka) / 12 / 10) * 10;
+    next = updateProperty(next, n.id, { hypoteka: { ...n.hypoteka, sazba, splatka, stavel: n.hypoteka.roky } });
+    if (Math.abs(rozdil) >= 200) next = addLog(next, 'penize', `Hypotéce skončila fixace. Nová sazba ${procent(sazba * 100)}, splátka ${rozdil > 0 ? 'stoupla' : 'klesla'} o ${formatKc(Math.abs(rozdil))} měsíčně.`);
+  });
+  return next;
+}
+
+/* --- Rozpočet a penze --- */
+const nastavRozpocet = (g, zmena) => (isFree(g) && Object.entries(zmena).every(([k, v]) => ({ utrata: UTRATA[v], sporit: SPORENI_PODIL.some(([n]) => n === v), kam: SPORENI_KAM[v], penzijko: PENZIJKO.some(([n]) => n === v) })[k]) ? { ...g, rozpocet: { ...g.rozpocet, ...zmena } } : g);
+const sporiPenzi = (g) => g.age > 18 && g.age < RETIREMENT_AGE && !g.vezeni && !g.pension && g.rozpocet.penzijko > 0;
+const rentaZPenzijka = (g) => (g.age >= RETIREMENT_AGE && g.penzijko > 0 ? Math.min(g.penzijko, Math.max(24000, Math.round(g.penzijko / Math.max(4, 84 - g.age)))) : 0);
+const danZVedlejsich = (g) => Math.round((pasivniRocne(g) + najmyRocne(g)) * DAN_VEDLEJSI / 10) * 10;
+const kapesneDetem = (g) => g.people.filter((p) => pubertak(p) && !p.vyzivne).reduce((sum, p) => sum + KAPESNE_DETI[p.puberta.kapesne].cena * 12, 0);
+// Po bilanci: část přebytku odejde na spoření a penzijko poroste
+function rozdelPrebytek(g, bilance) {
+  let next = g;
+  const renta = rentaZPenzijka(g);
+  if (sporiPenzi(g)) next = { ...next, penzijko: Math.round((next.penzijko + g.rozpocet.penzijko * 12 * (1 + STATNI_PRISPEVEK)) * 1.03) };
+  else if (next.penzijko > 0) next = { ...next, penzijko: Math.round((next.penzijko - renta) * 1.02) };
+  const odlozit = g.age > 18 && bilance.celkem > 0 && next.money > 0 ? Math.min(next.money, Math.round((bilance.celkem * g.rozpocet.sporit) / 100)) : 0;
+  if (odlozit > 0) next = { ...next, money: next.money - odlozit, bilance: { ...bilance, odlozeno: odlozit }, investice: { ...next.investice, [g.rozpocet.kam]: next.investice[g.rozpocet.kam] + odlozit } };
+  return next;
+}
+const zapisJmeni = (g) => ({ ...g, jmeniVeku: [...g.jmeniVeku.filter(([vek]) => vek < g.age), [g.age, Math.round(netWorth(g))]] });
+
+/* --- Dospívání hráče --- */
+const vPuberte = (g) => g.age >= 12 && g.age < 18;
+function partaBlocker(g, key) {
+  if (!vPuberte(g)) return 'Jen od 12 do 17 let';
+  if (g.vezeni) return 'Z vězení to nejde';
+  if (g.dospivani.styl === key) return 'Sem patříš';
+  return maHotovo(g, 'styl-parta') ? 'Letos už jsi v nové partě' : '';
+}
+function zvolPartuStyl(g, key) {
+  if (!isFree(g) || !PARTY_STYLY[key] || partaBlocker(g, key)) return g;
+  const next = zazil({ ...oznac(g, 'styl-parta'), dospivani: { ...g.dospivani, styl: key, sebevedomi: clamp(g.dospivani.sebevedomi + 6) } }, `styl-${key}`);
+  return addLog(applyEffects(next, { stesti: 6 }).g, 'lide', `Nová parta: ${PARTY_STYLY[key].label.toLowerCase()}. ${fill(PARTY_STYLY[key].text, g)}`);
+}
+function advanceDospivani(g) {
+  if (g.age === 12 || (vPuberte(g) && g.dospivani.sebevedomi === null)) return addLog({ ...g, dospivani: { vzdor: rand(20, 40), sebevedomi: clamp(Math.round((g.stats.stesti + g.stats.vzhled) / 2.4) + rand(-8, 8), 10, 90), styl: null } }, 'zdravi', fill('Je to tady: puberta. Dveře bouchají samy a rodiče jsou najednou strašně trapní.', g));
+  if (g.age === 18 && g.dospivani.sebevedomi !== null) {
+    const s = g.dospivani.sebevedomi;
+    const next = { ...g, dospivani: { ...g.dospivani, konec: s >= 68 ? 'jisty' : s < 46 ? 'nejisty' : 'normalni' } };
+    return addLog(s >= 68 ? zazil(next, 'jistota') : next, 'zdravi', fill(s >= 68 ? 'Puberta skončila. {Vyšel|Vyšla} jsi z ní s rovnými zády a jedním hrozným účesem na fotkách.' : s < 46 ? 'Puberta skončila. Trochu tě pomačkala, ale mačkané košile se dají vyžehlit.' : 'Puberta skončila. Rodiče přestali být trapní. Prý se změnili oni.', g));
+  }
+  if (!vPuberte(g)) return g;
+  const d = g.dospivani;
+  const styl = d.styl && PARTY_STYLY[d.styl];
+  const doma = g.people.filter((p) => ['mother', 'father'].includes(p.role) && p.alive);
+  const vztah = doma.length ? doma.reduce((sum, p) => sum + p.relation, 0) / doma.length : 50;
+  const cilVzdoru = clamp(74 - vztah / 2 + (g.age === 14 || g.age === 15 ? 12 : 0) + (styl ? styl.vzdor * 2 : 0));
+  const cilJistoty = clamp(20 + g.stats.vzhled / 5 + g.stats.stesti / 4 + (zijici(g, 'friend').length ? 6 : -6) + (styl ? styl.sebe * 2 : 0) + (g.age - 12) * 2);
+  let next = { ...g, dospivani: { ...d, vzdor: clamp(Math.round(d.vzdor + (cilVzdoru - d.vzdor) * 0.4) + rand(-5, 5)), sebevedomi: clamp(Math.round(d.sebevedomi + (cilJistoty - d.sebevedomi) * 0.25) + rand(-4, 4)) } };
+  if (styl) next = applyEffects(next, { ...styl.stat, ...(styl.prospech ? { prospech: styl.prospech } : {}) }).g;
+  if (next.dospivani.vzdor > 65) next = { ...next, people: next.people.map((p) => (['mother', 'father'].includes(p.role) && p.alive ? { ...p, relation: clamp(p.relation - 3) } : p)) };
+  return next;
+}
+const posunDospivani = (key, label, spatne) => (g, n) => {
+  if (!vPuberte(g) || g.dospivani[key] === null) return { g };
+  const po = clamp(g.dospivani[key] + n);
+  return { g: { ...g, dospivani: { ...g.dospivani, [key]: po } }, zmena: po === g.dospivani[key] ? null : { label, delta: po - g.dospivani[key], percent: true, spatne } };
+};
+
+/* --- Dospívání dětí --- */
+const novaPuberta = (p) => ({ vzdor: clamp(rand(25, 50) - Math.round((p.relation - 50) / 5)), skola: clamp(p.inteligence + rand(-12, 10), 10, 95), zajem: pick(Object.keys(ZAJMY_DETI)), vecerka: 'rozumna', kapesne: 'bezne', bylo: [] });
+const zmenPubertu = (g, id, zmena) => { const p = g.people.find((x) => x.id === id); return p && p.puberta ? updatePerson(g, id, { puberta: { ...p.puberta, ...zmena } }) : g; };
+const nastavPubertu = (g, id, zmena) => (isFree(g) && !g.vezeni && g.people.some((p) => p.id === id && pubertak(p) && !p.vyzivne) && Object.entries(zmena).every(([k, v]) => ({ vecerka: VECERKA, kapesne: KAPESNE_DETI })[k][v]) ? zmenPubertu(g, id, zmena) : g);
+function pubertakBlocker(g, p, key) {
+  if (g.vezeni) return 'Z vězení to nejde';
+  if (maHotovo(g, `pubertak-${p.id}-${key}`)) return 'Letos už proběhlo';
+  const { cena = 0 } = AKCE_PUBERTAK[key];
+  return g.money < cena ? `Chybí ${formatKc(cena - g.money)}` : '';
+}
+function resPubertaka(g, id, key) {
+  const p = g.people.find((x) => x.id === id);
+  if (!isFree(g) || !p || !pubertak(p) || !AKCE_PUBERTAK[key] || pubertakBlocker(g, p, key)) return g;
+  const { zmena, texty, cena = 0 } = AKCE_PUBERTAK[key];
+  let next = { ...oznac(g, `pubertak-${id}-${key}`), money: g.money - cena };
+  next = updatePerson(next, id, { relation: clamp(p.relation + (zmena.vztah || 0)), puberta: { ...p.puberta, vzdor: clamp(p.puberta.vzdor + (zmena.vzdor || 0)), skola: clamp(p.puberta.skola + (zmena.skola || 0)) } });
+  if (zmena.radost) next = applyEffects(next, { stesti: 3 }).g;
+  return addLog(next, 'rodina', fill(fillPerson(pick(texty).replace(/\{osoba\}/g, p.firstName), p), g));
+}
+function advancePubertaci(g) {
+  let next = g;
+  zijici(g, 'child').forEach((p) => {
+    if (p.age >= 12 && p.age < 18 && !p.puberta) {
+      next = updatePerson(next, p.id, { puberta: novaPuberta(p) });
+      if (p.age === 12) next = addLog(next, 'rodina', fillPerson(`{jmeno} má dvanáct a dveře od pokoje mají nový zvuk. Začíná puberta.`, p));
+      return;
+    }
+    if (!p.puberta) return;
+    const u = p.puberta;
+    if (p.age < 18) {
+      const v = VECERKA[u.vecerka];
+      const cil = clamp(66 - p.relation / 2 + (p.age === 14 || p.age === 15 ? 12 : 0) + v.vzdor * 2 + KAPESNE_DETI[u.kapesne].vzdor * 2 + (p.pece ? 6 : 0) + (p.rys === 'dobrak' ? -6 : 0));
+      const vzdor = clamp(Math.round(u.vzdor + (cil - u.vzdor) * 0.35) + rand(-6, 6));
+      const skola = clamp(Math.round(u.skola + (p.inteligence - u.skola) * 0.2 - Math.max(0, vzdor - 55) / 6) + v.skola + rand(-5, 5));
+      next = updatePerson(next, p.id, { relation: clamp(p.relation + v.vztah - (vzdor > 70 ? 3 : 0)), inteligence: clamp(p.inteligence + (skola > 72 ? 1 : skola < 28 ? -1 : 0), 5), puberta: { ...u, vzdor, skola } });
+    }
+    // Rozhodnutí o škole a osmnáctiny přijdou vždycky, zbytek podle nálady
+    if (g.vezeni || g.age < 18) return;
+    if (g.age >= 18 && p.age > 18) return;
+    const moznosti = DOSPIVANI_DETI.filter((e) => p.age >= e.od && p.age <= e.do && !u.bylo.includes(e.id) && (!e.kdy || e.kdy(p)));
+    const povinna = moznosti.find((e) => e.vzdy);
+    const e = povinna || (moznosti.length && nahoda() < 0.42 && !next.fronta.some((x) => x.startsWith('ds-')) ? pick(moznosti) : null);
+    if (!e || (p.vyzivne && !povinna)) return;
+    next = doFronty(zmenPubertu(next, p.id, { bylo: [...u.bylo, e.id] }), `${e.id}@${p.id}`);
+    // Po osmnáctinách se z pubertálních čísel stane vklad do života
+    if (e.id === 'ds-dospelost' && u.skola >= 70) next = updatePerson(next, p.id, { inteligence: clamp(p.inteligence + 4, 5) });
+  });
+  return next;
+}
+Object.assign(FX_SYSTEMY, {
+  vzdor: posunDospivani('vzdor', 'Vzdor', true), sebevedomi: posunDospivani('sebevedomi', 'Sebevědomí', false),
+  ditePuberta: (g, zmeny) => {
+    const p = osobaUdalosti(g);
+    if (!p || !p.puberta) return { g };
+    const u = { ...p.puberta };
+    Object.entries(zmeny).forEach(([k, n]) => { u[k] = typeof n === 'number' ? clamp(u[k] + n) : n; });
+    const slova = [zmeny.vzdor && (zmeny.vzdor < 0 ? 'vzdor klesá' : 'vzdor roste'), zmeny.skola && (zmeny.skola > 0 ? 'škola jde líp' : 'škola vázne'), zmeny.zajem && `nový koníček: ${ZAJMY_DETI[zmeny.zajem].label.toLowerCase()}`].filter(Boolean);
+    return { g: updatePerson(g, p.id, { puberta: u }), zmena: { label: `${p.firstName}: ${slova.join(', ')}`, jenText: true } };
+  },
+});
+
+// Drobnosti, které jsou na postavě vidět
+function vzhledPostavy(g) {
+  return {
+    akne: g.age >= 13 && g.age <= 16 && (g.usedEvents.includes('akne') || g.vizaz.plet < 45) && !maHotovo(g, 'kosmetika'), rovnatka: g.zazil.includes('rovnatka') && g.age < 20, unava: g.vyhoreni >= 55, nemoc: g.nemoci.length > 0 && g.stats.zdravi < 40,
+    tetovani: g.flags.includes('tetovani') || g.zazil.includes('tetovani'), opaleni: maHotovo(g, 'solarko') || maHotovo(g, 'cesta'), sperky: g.age >= 18 && netWorth(g) >= 12000000, styl: vPuberte(g) ? g.dospivani.styl : null,
+  };
+}
+// Děti v pubertě mají také svůj styl
+const STYL_ZAJMU = { hudba: 'metal', sport: 'sport', pocitace: 'gamer', parta: 'skejt', knihy: 'sprt', priroda: null };
+const vzhledOsoby = (p) => (p.puberta && p.age >= 13 && p.age < 18 ? { styl: STYL_ZAJMU[p.puberta.zajem], akne: p.age <= 16 && p.puberta.vzdor % 2 === 0 } : {});
+
 /* =====================================================================================
    3) UI KOMPONENTY
    ===================================================================================== */
 
 const GLOBAL_CSS = `
+.zb-hledat:focus-within { box-shadow: 0 0 0 2px #fafafa; }
+.zb-hledat input:focus-visible { outline: none !important; }
+
   html, body, #root { height: 100%; margin: 0; background: ${COLORS.pozadi}; }
   .zb-app { font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; color-scheme: dark; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
   .zb-app button:focus-visible, .zb-app main:focus-visible { outline: 2px solid ${COLORS.text}; outline-offset: 2px; }
@@ -12003,227 +12475,478 @@ const UNIFORMY = {
   instalater: { barva: '#31507a', typ: 'monterky' }, manazer: { barva: '#2c3240', typ: 'sako' }, pravnik: { barva: '#24272e', typ: 'sako' }, makler: { barva: '#3a4356', typ: 'sako' },
 };
 
-function Avatar({ gender, age: skutecnyVek, look, mood = 70, dead = false, size = 64, prace = null, vezen = false }) {
-  const uid = useRef(`av${newId()}`).current;
+/* --- Postavy --- Hlava se kreslí ve čtverci 200 × 200; Avatar ji ořízne do kruhu, Postava ji posadí na tělo */
+const CEPICE = {
+  policista: ['brigadyrka', '#1f3a5f', '#e0b84a'], pilot: ['brigadyrka', '#1b2436', '#e0b84a'], kapitan: ['brigadyrka', '#eef1f4', '#1b2436'], strojvedouci: ['brigadyrka', '#2b3a55', '#c0c7d2'], veznice: ['brigadyrka', '#2b3a55', '#c0c7d2'], celnik: ['brigadyrka', '#24485c', '#e0b84a'], straznik: ['brigadyrka', '#24485c', '#c0c7d2'], pruvodci: ['brigadyrka', '#2b3a55', '#d7141a'],
+  vojak: ['baret', '#6b2f36', '#e0b84a'], kuchar: ['kucharska', '#f6f6f3', '#c9c9c4'], michelin: ['kucharska', '#f6f6f3', '#c9c9c4'], cukrar: ['kucharska', '#fbeef0', '#d9b9c0'], pekar: ['kucharska', '#f6f6f3', '#c9c9c4'],
+  hasic: ['helma', '#c23b2e', '#f2d24b'], zednik: ['helma', '#f0b52b', '#c98d10'], jerabnik: ['helma', '#f0b52b', '#c98d10'], bagrista: ['helma', '#e2672f', '#b04a1c'], stavbyvedouci: ['helma', '#f4f4f2', '#c3c6cb'], stavar: ['helma', '#f4f4f2', '#c3c6cb'], havir: ['helma', '#d9dbe0', '#f2d24b'], elektrikar: ['helma', '#3f77b5', '#2b5789'], pokryvac: ['helma', '#e2672f', '#b04a1c'], energetik: ['helma', '#3f77b5', '#2b5789'], drevorubec: ['helma', '#e2672f', '#b04a1c'],
+  chirurg: ['operacni', '#5fa79a', '#4a8a7f'], kominik: ['cylindr', '#1d1f24', '#3a3e47'], traktorista: ['ksiltovka', '#1b8a4b', '#12623a'], kamion: ['ksiltovka', '#b5452f', '#7f2d1d'], kuryr: ['ksiltovka', '#e3a008', '#a87505'], popelar: ['ksiltovka', '#e2672f', '#b04a1c'], hranolky: ['ksiltovka', '#d7141a', '#99090e'], jezdec: ['ksiltovka', '#24272e', '#101216'], lesnik: ['klobouk', '#4a5a36', '#2f3a22'], vinar: ['klobouk', '#b98a4a', '#6e4c22'], vcelar: ['klobouk', '#e9ddbd', '#b7a779'],
+};
+
+// Rozměry hlavy podle věku: t = temeno, b = brada, w = půl šířky lící, j = čelist, k = brada, e = výška očí
+function rozmeryHlavy(p, age, male) {
+  const stage = age < 3 ? 'baby' : age < 12 ? 'child' : age < 18 ? 'teen' : age < 64 ? 'adult' : 'senior';
+  const [w0, j0, k0] = [[40, 27, 10], [43.5, 34, 15], [41.5, 36, 18], [42, 24, 8]][p.tvar];
+  const zaklad = {
+    baby: { t: 52, b: 150, w: 50, j: 45, k: 22, e: 111 }, child: { t: 48, b: 148, w: w0 + 4, j: j0 + 6, k: k0 + 4, e: 107 }, teen: { t: 45, b: 151, w: w0 + 0.5, j: j0 + (male ? 1.5 : 0), k: k0 + 1, e: 105 },
+    adult: { t: 43, b: 153, w: w0, j: j0 + (male ? 4 : -0.5), k: k0 + (male ? 3 : -0.5), e: 103 }, senior: { t: 44, b: 153, w: w0, j: j0 + 4, k: k0 + 2, e: 104 },
+  }[stage];
+  const dite = stage === 'baby' || stage === 'child';
+  return { ...zaklad, stage, dite, L: 100 - zaklad.w, R: 100 + zaklad.w, ny: zaklad.e + (stage === 'baby' ? 13 : dite ? 15 : 18.5), uy: zaklad.e + (stage === 'baby' ? 25 : dite ? 28 : 33), ox: stage === 'baby' ? 21.5 : dite ? 19 : 17.6, krk: male && !dite ? (stage === 'teen' ? 16 : 19) : dite ? 13 : 14.5, ramena: stage === 'baby' ? 54 : stage === 'child' ? 60 : stage === 'teen' ? (male ? 74 : 66) : male ? 86 : 72 };
+}
+
+// Tvary účesu: zadní vrstva, přední vrstva, tahy pramenů (tma, svetlo) a odlesk
+function tvarVlasu(r, u, male, ples, ramenaVlasy) {
+  const { t, b, L, R, e, stage, dite } = r;
+  const kudrna = (body, q) => body.map(([x, y, k = 1], i) => ({ x, y, r: q * k, i }));
+  const zada = (dole, sirka, vlna = 0) => (vlna
+    ? `M${L - 6} ${e} C${L - 14} ${t - 16} ${R + 14} ${t - 16} ${R + 6} ${e} C${R + 20} ${e + 12} ${R + 6} ${e + 26} ${R + 15} ${e + 40} C${R + 24} ${e + 54} ${R + 8} ${e + 66} ${R + 17} ${dole} C${R} ${dole + 7} ${L} ${dole + 7} ${L - 17} ${dole} C${L - 8} ${e + 66} ${L - 24} ${e + 54} ${L - 15} ${e + 40} C${L - 6} ${e + 26} ${L - 20} ${e + 12} ${L - 6} ${e} Z`
+    : `M${L - 7} ${e} C${L - 13} ${t - 16} ${R + 13} ${t - 16} ${R + 7} ${e} C${R + sirka} ${e + 30} ${R + sirka} ${dole - 24} ${R + sirka - 3} ${dole} C${R - 6} ${dole + 7} ${L + 6} ${dole + 7} ${L - sirka + 3} ${dole} C${L - sirka} ${dole - 24} ${L - sirka} ${e + 30} ${L - 7} ${e} Z`);
+  const v = { vzadu: null, vpredu: null, tma: '', svetlo: '', kudry: null, kudryVzadu: null, pred: null, copy: null, gumicka: null, lesk: '' };
+  if (stage === 'baby') return { ...v, vpredu: `M${L + 14} ${t + 15} C${L + 22} ${t - 6} ${R - 22} ${t - 8} ${R - 14} ${t + 15} C116 ${t + 5} 111 ${t + 11} 103 ${t + 12} C95 ${t + 7} 84 ${t + 7} ${L + 14} ${t + 15} Z M96 ${t + 3} C84 ${t - 9} 97 ${t - 22} 109 ${t - 14} C117 ${t - 8} 109 ${t} 103 ${t - 4} C109 ${t + 3} 105 ${t + 8} 96 ${t + 3} Z`, svetlo: `M94 ${t - 2} C90 ${t - 9} 98 ${t - 16} 106 ${t - 12} M84 ${t + 3} Q98 ${t - 3} 112 ${t + 2}` };
+  const lesk = `M${L + 8} ${t + 13} C${L + 18} ${t - 1} ${R - 30} ${t - 6} ${R - 10} ${t + 9} C${R - 30} ${t + 1} ${L + 22} ${t + 5} ${L + 8} ${t + 13} Z`;
+  if (male) {
+    if (ples) return { ...v, vpredu: `M${L - 3} ${e + 6} C${L - 9} ${e - 14} ${L - 3} ${t + 25} ${L + 8} ${t + 18} C${L + 5} ${t + 34} ${L + 6} ${e - 8} ${L + 3} ${e + 6} Z M${R + 3} ${e + 6} C${R + 9} ${e - 14} ${R + 3} ${t + 25} ${R - 8} ${t + 18} C${R - 5} ${t + 34} ${R - 6} ${e - 8} ${R - 3} ${e + 6} Z`, svetlo: `M${L - 2} ${e - 6} C${L - 3} ${t + 40} ${L} ${t + 32} ${L + 4} ${t + 26} M${R + 2} ${e - 6} C${R + 3} ${t + 40} ${R} ${t + 32} ${R - 4} ${t + 26}` };
+    const boky = (hloubka) => `C${R + 1} ${e - 8} ${R - 1} ${t + 36} ${R - 6} ${t + hloubka}`;
+    if (u === 0) return { ...v, lesk, vpredu: `M${L - 1} ${e + 3} C${L - 10} ${t + 14} ${L + 6} ${t - 15} 96 ${t - 17} C${R - 6} ${t - 19} ${R + 13} ${t + 6} ${R + 1} ${e + 3} ${boky(21)} C${R - 26} ${t + 27} ${L + 40} ${t + 23} ${L + 21} ${t + 9} C${L + 14} ${t + 25} ${L + 5} ${t + 36} ${L - 1} ${e + 3} Z`, svetlo: `M${L + 23} ${t + 6} C98 ${t - 8} 122 ${t - 8} ${R - 5} ${t + 12} M${L + 28} ${t} C98 ${t - 13} 118 ${t - 13} ${R - 12} ${t}`, tma: `M${L + 24} ${t + 12} C96 ${t + 4} 118 ${t + 6} ${R - 6} ${t + 18} M${L + 3} ${t + 28} C${L + 5} ${t + 16} ${L + 10} ${t + 8} ${L + 18} ${t + 3} M${L + 40} ${t + 17} C108 ${t + 15} 124 ${t + 17} ${R - 9} ${t + 22}` };
+    if (u === 1) return { ...v, vpredu: `M${L - 1} ${e + 2} C${L - 10} ${t + 22} ${L - 9} ${t + 6} ${L + 1} ${t + 1} L${L - 4} ${t - 7} L${L + 12} ${t - 7} L${L + 13} ${t - 18} L${L + 28} ${t - 12} L99 ${t - 24} L109 ${t - 13} L${R - 17} ${t - 20} L${R - 11} ${t - 8} L${R + 5} ${t - 8} L${R + 1} ${t + 3} C${R + 9} ${t + 12} ${R + 8} ${t + 30} ${R + 1} ${e + 2} ${boky(20)} L${R - 14} ${t + 29} L${R - 23} ${t + 18} L107 ${t + 32} L98 ${t + 18} L86 ${t + 31} L${L + 21} ${t + 18} L${L + 11} ${t + 28} L${L + 7} ${t + 19} C${L + 2} ${t + 34} ${L + 1} ${e - 9} ${L - 1} ${e + 2} Z`, svetlo: `M84 ${t - 7} L88 ${t + 12} M100 ${t - 15} L99 ${t + 8} M118 ${t - 9} L112 ${t + 12} M${L + 9} ${t} L${L + 14} ${t + 12} M${R - 8} ${t - 1} L${R - 13} ${t + 12}`, tma: `M92 ${t - 11} L93 ${t + 14} M109 ${t - 8} L106 ${t + 16} M${L + 20} ${t - 6} L${L + 20} ${t + 10} M${R - 16} ${t - 8} L${R - 20} ${t + 10} M${L + 1} ${t + 10} L${L + 5} ${t + 20}` };
+    if (u === 2) return { ...v, kudry: kudrna([[L, e - 13, 0.8], [R, e - 13, 0.8], [L - 2, t + 28, 0.95], [R + 2, t + 28, 0.95], [L + 3, t + 13], [R - 3, t + 13], [L + 14, t], [R - 14, t], [L + 29, t - 8, 1.05], [R - 29, t - 8, 1.05], [100, t - 11, 1.1], [L + 17, t + 17, 0.85], [R - 17, t + 17, 0.85], [88, t + 11, 0.95], [112, t + 11, 0.95], [100, t + 14, 0.8]], 12.5) };
+    if (u === 3) return { ...v, vpredu: `M${L + 1} ${e} C${L - 6} ${t + 30} ${L - 6} ${t + 12} ${L + 6} ${t + 4} C${L + 2} ${t - 16} 88 ${t - 32} 116 ${t - 27} C${R + 5} ${t - 22} ${R + 11} ${t} ${R + 3} ${t + 18} C${R + 5} ${t + 32} ${R + 3} ${e - 8} ${R - 1} ${e} C${R - 1} ${e - 12} ${R - 3} ${t + 32} ${R - 9} ${t + 20} C118 ${t + 12} 92 ${t + 15} ${L + 13} ${t + 20} C${L + 6} ${t + 32} ${L + 3} ${e - 12} ${L + 1} ${e} Z`, svetlo: `M${L + 14} ${t + 12} C${L + 16} ${t - 10} 98 ${t - 23} 122 ${t - 20} M86 ${t + 12} C89 ${t - 6} 110 ${t - 15} ${R - 6} ${t - 11}`, tma: `M${L + 22} ${t + 14} C${L + 26} ${t - 4} 104 ${t - 15} 128 ${t - 14} M104 ${t + 12} C108 ${t} 122 ${t - 4} ${R} ${t + 1} M${L + 3} ${t + 26} C${L + 3} ${t + 16} ${L + 6} ${t + 10} ${L + 10} ${t + 6} M118 ${t + 13} C122 ${t + 7} 130 ${t + 6} ${R} ${t + 12}` };
+    if (u === 4) return { ...v, lesk, vzadu: zada(b + 6, 13), vpredu: `M103 ${t + 5} C90 ${t + 22} ${L + 7} ${t + 26} ${L + 3} ${e - 2} C${L + 2} ${e + 14} ${L} ${e + 24} ${L - 6} ${e + 32} C${L - 15} ${e} ${L - 13} ${t - 16} 102 ${t - 17} C${R + 13} ${t - 16} ${R + 15} ${e} ${R + 6} ${e + 32} C${R} ${e + 24} ${R - 2} ${e + 14} ${R - 3} ${e - 2} C${R - 7} ${t + 26} 115 ${t + 20} 103 ${t + 5} Z`, svetlo: `M106 ${t - 11} C${R - 14} ${t - 6} ${R + 2} ${t + 16} ${R + 3} ${e + 8} M98 ${t - 11} C${L + 14} ${t - 6} ${L - 2} ${t + 16} ${L - 3} ${e + 8}`, tma: `M108 ${t - 3} C${R - 14} ${t + 4} ${R - 3} ${t + 20} ${R - 1} ${e} M97 ${t - 2} C${L + 14} ${t + 4} ${L + 3} ${t + 20} ${L + 1} ${e} M103 ${t - 13} L103 ${t + 3}` };
+    if (u === 6) return { ...v, lesk, boky: `M${L - 1} ${e + 2} C${L - 7} ${t + 26} ${L - 2} ${t + 8} ${L + 12} ${t + 4} H${R - 12} C${R + 2} ${t + 8} ${R + 7} ${t + 26} ${R + 1} ${e + 2} ${boky(22)} H${L + 6} C${L + 1} ${t + 36} ${L - 1} ${e - 8} ${L - 1} ${e + 2} Z`, vpredu: `M${L + 4} ${t + 13} C${L - 2} ${t - 8} ${L + 26} ${t - 24} 104 ${t - 21} C${R - 2} ${t - 20} ${R + 8} ${t - 2} ${R - 2} ${t + 14} C${R - 8} ${t + 26} ${R - 14} ${t + 34} ${R - 21} ${t + 37} C${R - 17} ${t + 26} 108 ${t + 26} 92 ${t + 22} C${L + 28} ${t + 21} ${L + 14} ${t + 18} ${L + 4} ${t + 13} Z`, svetlo: `M${L + 13} ${t + 8} C${L + 24} ${t - 10} 108 ${t - 16} ${R - 8} ${t + 2} M84 ${t + 14} C96 ${t} 116 ${t - 4} ${R - 5} ${t + 12}`, tma: `M${L + 22} ${t + 14} C${L + 34} ${t - 2} 110 ${t - 9} ${R - 6} ${t + 6} M100 ${t + 20} C108 ${t + 10} 120 ${t + 8} ${R - 9} ${t + 20} M112 ${t + 23} C118 ${t + 17} 124 ${t + 17} ${R - 14} ${t + 27}` };
+    if (u === 7) return { ...v, vzadu: `M100 ${t - 32} C119 ${t - 32} 119 ${t - 8} 100 ${t - 8} C81 ${t - 8} 81 ${t - 32} 100 ${t - 32} Z`, gumicka: [100, t - 9, 9, 3], vpredu: `M${L - 1} ${e + 1} C${L - 9} ${t + 14} ${L + 12} ${t - 13} 100 ${t - 13} C${R - 12} ${t - 13} ${R + 9} ${t + 14} ${R + 1} ${e + 1} C${R - 2} ${e - 12} ${R - 7} ${t + 25} 100 ${t + 12} C${L + 7} ${t + 25} ${L + 2} ${e - 12} ${L - 1} ${e + 1} Z`, svetlo: `M100 ${t - 8} C${L + 22} ${t - 2} ${L + 7} ${t + 14} ${L + 3} ${e - 14} M100 ${t - 8} C${R - 22} ${t - 2} ${R - 7} ${t + 14} ${R - 3} ${e - 14} M92 ${t - 27} C98 ${t - 31} 108 ${t - 27} 109 ${t - 19}`, tma: `M100 ${t - 9} V${t + 10} M99 ${t - 7} C88 ${t - 2} 80 ${t + 6} 75 ${t + 17} M101 ${t - 7} C112 ${t - 2} 120 ${t + 6} 125 ${t + 17}` };
+    if (u === 8) return { ...v, afro: true, kudryVzadu: kudrna([[L - 7, e - 6, 1.1], [R + 7, e - 6, 1.1], [L - 11, t + 24, 1.25], [R + 11, t + 24, 1.25], [L - 3, t + 1, 1.35], [R + 3, t + 1, 1.35], [L + 18, t - 13, 1.35], [R - 18, t - 13, 1.35], [100, t - 18, 1.45]], 16), kudry: kudrna([[L + 1, t + 25, 0.9], [R - 1, t + 25, 0.9], [L + 9, t + 11], [R - 9, t + 11], [L + 24, t + 3, 1.05], [R - 24, t + 3, 1.05], [100, t, 1.1], [90, t + 11, 0.7], [110, t + 11, 0.7]], 11.5) };
+    return { ...v, lesk, kratke: true, vpredu: `M${L} ${e - 2} C${L - 7} ${t + 14} ${L + 14} ${t - 9} 100 ${t - 9} C${R - 14} ${t - 9} ${R + 7} ${t + 14} ${R} ${e - 2} C${R - 1} ${e - 15} ${R - 3} ${t + 30} ${R - 10} ${t + 19} C${R - 24} ${t + 14} ${L + 24} ${t + 14} ${L + 10} ${t + 19} C${L + 3} ${t + 30} ${L + 1} ${e - 15} ${L} ${e - 2} Z`, tma: `M80 ${t + 8} l2 -6 M92 ${t + 5} l1 -6 M104 ${t + 5} l0 -6 M116 ${t + 7} l-2 -6 M${L + 8} ${t + 17} l3 -5 M${R - 8} ${t + 17} l-3 -5`, svetlo: `M86 ${t} l1 -4 M99 ${t - 2} l0 -4 M112 ${t} l-1 -4` };
+  }
+  const ofina = `M${L - 3} ${e + 12} C${L - 14} ${t + 4} ${L + 8} ${t - 16} 100 ${t - 16} C${R - 8} ${t - 16} ${R + 14} ${t + 4} ${R + 3} ${e + 12} C${R} ${e - 2} ${R - 2} ${t + 42} ${R - 8} ${t + 32} C${R - 20} ${t + 38} 116 ${t + 33} 108 ${t + 36} C98 ${t + 38} 90 ${t + 33} 82 ${t + 36} C76 ${t + 37} ${L + 14} ${t + 36} ${L + 8} ${t + 32} C${L + 2} ${t + 42} ${L} ${e - 2} ${L - 3} ${e + 12} Z`;
+  const ofinaTma = `M86 ${t - 10} C79 ${t + 6} 79 ${t + 22} 81 ${t + 33} M101 ${t - 13} C98 ${t + 4} 98 ${t + 22} 99 ${t + 34} M116 ${t - 10} C121 ${t + 6} 121 ${t + 22} 119 ${t + 33} M${L + 12} ${t} C${L + 5} ${t + 12} ${L + 6} ${t + 22} ${L + 8} ${t + 30} M${R - 12} ${t} C${R - 5} ${t + 12} ${R - 6} ${t + 22} ${R - 8} ${t + 30}`;
+  const patka = `M112 ${t + 4} C99 ${t + 26} ${L + 14} ${t + 30} ${L + 4} ${e - 1} C${L + 2} ${e + 14} ${L + 1} ${e + 26} ${L - 6} ${e + 36} C${L - 17} ${e + 8} ${L - 15} ${t - 16} 104 ${t - 17} C${R + 9} ${t - 18} ${R + 18} ${e + 4} ${R + 7} ${e + 36} C${R} ${e + 26} ${R - 1} ${e + 14} ${R - 3} ${e - 1} C${R - 6} ${t + 30} 123 ${t + 22} 112 ${t + 4} Z`;
+  const patkaSvetlo = `M108 ${t - 11} C92 ${t + 4} ${L + 8} ${t + 6} ${L - 1} ${e - 2} M116 ${t - 10} C${R - 10} ${t - 2} ${R + 4} ${t + 18} ${R + 4} ${e + 6}`;
+  const patkaTma = `M112 ${t - 6} C98 ${t + 14} ${L + 14} ${t + 17} ${L + 3} ${e - 6} M106 ${t + 3} C94 ${t + 20} ${L + 18} ${t + 24} ${L + 5} ${e - 8} M117 ${t - 1} C${R - 13} ${t + 8} ${R - 3} ${t + 24} ${R - 1} ${e} M113 ${t - 14} L112 ${t + 2}`;
+  if (u === 0) return { ...v, lesk, vzadu: zada(ramenaVlasy, 15), pred: 'rovne', vpredu: patka, svetlo: patkaSvetlo, tma: patkaTma };
+  if (u === 1) return { ...v, lesk, vzadu: zada(b - 4, 13), vpredu: ofina, tma: ofinaTma, pred: 'mikado' };
+  if (u === 2) return { ...v, lesk, vzadu: `M100 ${t - 41} C126 ${t - 41} 126 ${t - 7} 100 ${t - 7} C74 ${t - 7} 74 ${t - 41} 100 ${t - 41} Z`, gumicka: [100, t - 10, 12, 3.4], vpredu: `M${L - 1} ${e + 2} C${L - 10} ${t + 12} ${L + 12} ${t - 14} 100 ${t - 14} C${R - 12} ${t - 14} ${R + 10} ${t + 12} ${R + 1} ${e + 2} C${R - 3} ${e - 16} ${R - 9} ${t + 26} 100 ${t + 11} C${L + 9} ${t + 26} ${L + 3} ${e - 16} ${L - 1} ${e + 2} Z M${L + 1} ${e - 4} C${L - 5} ${e + 10} ${L - 4} ${e + 24} ${L + 1} ${e + 34} C${L - 1} ${e + 20} ${L} ${e + 8} ${L + 4} ${e - 6} Z M${R - 1} ${e - 4} C${R + 5} ${e + 10} ${R + 4} ${e + 24} ${R - 1} ${e + 34} C${R + 1} ${e + 20} ${R} ${e + 8} ${R - 4} ${e - 6} Z`, svetlo: `M99 ${t - 9} C${L + 24} ${t - 3} ${L + 8} ${t + 12} ${L + 4} ${e - 14} M101 ${t - 9} C${R - 24} ${t - 3} ${R - 8} ${t + 12} ${R - 4} ${e - 14} M88 ${t - 30} C94 ${t - 37} 110 ${t - 36} 113 ${t - 26} M92 ${t - 21} C98 ${t - 27} 107 ${t - 26} 109 ${t - 20}`, tma: `M100 ${t - 11} V${t + 8} M98 ${t - 8} C86 ${t - 3} 78 ${t + 6} 73 ${t + 18} M102 ${t - 8} C114 ${t - 3} 122 ${t + 6} 127 ${t + 18} M84 ${t - 22} C88 ${t - 13} 112 ${t - 12} 116 ${t - 24}` };
+  if (u === 3) return { ...v, lesk, vzadu: zada(ramenaVlasy, 0, 1), pred: 'vlny', vpredu: patka, svetlo: patkaSvetlo, tma: patkaTma };
+  if (u === 4) return { ...v, lesk, vzadu: dite ? `M${L + 2} ${e - 12} C${L - 30} ${e - 22} ${L - 36} ${e + 26} ${L - 16} ${e + 48} C${L - 16} ${e + 24} ${L - 2} ${e + 14} ${L + 2} ${e - 12} Z M${R - 2} ${e - 12} C${R + 30} ${e - 22} ${R + 36} ${e + 26} ${R + 16} ${e + 48} C${R + 16} ${e + 24} ${R + 2} ${e + 14} ${R - 2} ${e - 12} Z` : `M${R - 22} ${t + 2} C${R + 12} ${t - 28} ${R + 42} ${e - 10} ${R + 24} ${e + 34} C${R + 20} ${e + 54} ${R + 12} ${e + 66} ${R + 2} ${e + 78} C${R + 8} ${e + 50} ${R + 14} ${e + 14} ${R - 22} ${t + 22} Z`, vpredu: ofina, tma: ofinaTma, pred: dite ? 'gumicky' : 'gumicka' };
+  if (u === 6) return { ...v, lesk, copy: true, vpredu: patka.replace(/^M112/, 'M100').replace(/123 (\S+) 112 (\S+) Z$/, '112 $1 100 $2 Z'), svetlo: `M96 ${t - 12} C${L + 14} ${t - 4} ${L - 2} ${t + 18} ${L - 2} ${e + 4} M104 ${t - 12} C${R - 14} ${t - 4} ${R + 2} ${t + 18} ${R + 2} ${e + 4}`, tma: `M100 ${t - 13} V${t + 4} M98 ${t - 4} C${L + 18} ${t + 5} ${L + 5} ${t + 22} ${L + 2} ${e - 2} M102 ${t - 4} C${R - 18} ${t + 5} ${R - 5} ${t + 22} ${R - 2} ${e - 2}` };
+  if (u === 7) return { ...v, lesk, vpredu: `M${L - 2} ${e + 14} C${L - 13} ${t + 14} ${L + 2} ${t - 14} 94 ${t - 18} C${R - 6} ${t - 22} ${R + 15} ${t + 6} ${R + 3} ${e + 16} C${R - 1} ${e + 4} ${R} ${e - 8} ${R - 5} ${t + 26} C${R - 18} ${t + 34} ${L + 40} ${t + 48} ${L + 9} ${t + 41} C${L + 6} ${t + 50} ${L + 1} ${e} ${L - 2} ${e + 14} Z`, svetlo: `M${R - 10} ${t + 2} C112 ${t + 14} 84 ${t + 26} ${L + 9} ${t + 28} M${R - 22} ${t - 9} C104 ${t + 2} 80 ${t + 12} ${L + 3} ${t + 18}`, tma: `M${R - 6} ${t + 14} C116 ${t + 26} 86 ${t + 38} ${L + 12} ${t + 37} M${R - 14} ${t - 5} C108 ${t + 8} 82 ${t + 19} ${L + 5} ${t + 24} M${R + 2} ${t + 20} C${R + 4} ${t + 34} ${R + 4} ${e - 8} ${R + 2} ${e + 4}` };
+  if (u === 8) return { ...v, afro: true, kudryVzadu: kudrna([[L - 10, e + 22, 1.05], [R + 10, e + 22, 1.05], [L - 17, e - 2, 1.25], [R + 17, e - 2, 1.25], [L - 18, t + 26, 1.35], [R + 18, t + 26, 1.35], [L - 7, t, 1.45], [R + 7, t, 1.45], [L + 17, t - 18, 1.45], [R - 17, t - 18, 1.45], [100, t - 24, 1.5]], 17), kudry: kudrna([[L, t + 30, 0.85], [R, t + 30, 0.85], [L + 7, t + 15], [R - 7, t + 15], [L + 22, t + 4, 1.05], [R - 22, t + 4, 1.05], [100, t, 1.1], [89, t + 13, 0.7], [111, t + 13, 0.7]], 12) };
+  return { ...v, kudryVzadu: kudrna([[L - 5, e - 14], [R + 5, e - 14], [L - 10, e + 4, 1.05], [R + 10, e + 4, 1.05], [L - 11, e + 23, 1.05], [R + 11, e + 23, 1.05], [L - 8, e + 42], [R + 8, e + 42], [L + 1, e + 56, 0.9], [R - 1, e + 56, 0.9], [L + 6, t + 1, 1.1], [R - 6, t + 1, 1.1], [100, t - 11, 1.3]], 15), kudry: kudrna([[L + 3, t + 24], [R - 3, t + 24], [L + 12, t + 10], [R - 12, t + 10], [L + 26, t, 1.05], [R - 26, t, 1.05], [100, t - 3, 1.1], [90, t + 11, 0.8], [111, t + 11, 0.8]], 12.5) };
+}
+
+function Kudrny({ body, fill, tma, svetlo }) {
+  return (
+    <g>
+      {body.map((k) => <circle key={k.i} cx={k.x} cy={k.y} r={k.r} fill={fill} />)}
+      <g fill="none" strokeLinecap="round">
+        {body.map((k) => <path key={k.i} d={`M${k.x - k.r * 0.55} ${k.y + k.r * 0.35} A${k.r * 0.68} ${k.r * 0.68} 0 1 1 ${k.x + k.r * 0.35} ${k.y + k.r * 0.5} A${k.r * 0.4} ${k.r * 0.4} 0 0 1 ${k.x - k.r * 0.1} ${k.y}`} stroke={k.i % 2 ? tma : svetlo} strokeWidth="1.5" opacity={k.i % 2 ? 0.45 : 0.5} />)}
+      </g>
+    </g>
+  );
+}
+
+// Všechno, co se z věku a podoby spočítá jednou a potřebuje to hlava i tělo
+function pripravPostavu({ gender, age: skutecnyVek, look, mood = 70, dead = false, prace = null, vezen = false, vzhled = {} }) {
   const p = podoba(look);
   const age = skutecnyVek >= 40 && look.omlazeni ? Math.max(38, skutecnyVek - look.omlazeni) : skutecnyVek;
   const male = gender === 'm';
-  const stage = age < 3 ? 'baby' : age < 12 ? 'child' : age < 18 ? 'teen' : age < 64 ? 'adult' : 'senior';
-  const dite = stage === 'baby' || stage === 'child';
+  const r = rozmeryHlavy(p, age, male);
+  const { stage, dite } = r;
   const seda = stage === 'senior' ? 1 : age > 44 ? (age - 44) / 26 : 0;
-  const vlasy = seda >= 1 ? '#d6d5d1' : seda > 0.35 ? '#8f8b86' : p.hair;
-  const vlasyTma = odstin(vlasy, -0.32);
-  const vlasySvetlo = odstin(vlasy, 0.24);
-  const kuze = p.skin;
-  const kuzeTma = odstin(kuze, -0.2);
-  const kuzeStin = odstin(kuze, -0.36);
+  const vlasy = vzhled.styl === 'metal' ? '#1c181b' : seda >= 1 ? '#d9d8d4' : seda > 0.35 ? '#938f8a' : p.hair;
+  const kuze = vzhled.nemoc ? smichej(p.skin, '#c9d2b4', 0.32) : vzhled.opaleni ? smichej(p.skin, '#b8703c', 0.28) : p.skin;
+  const uniforma = !dead && !vezen && !dite && UNIFORMY[prace];
+  const typ = vezen ? 'vezen' : uniforma ? uniforma.typ : dite ? (p.odev === 2 ? 'mikina' : 'tricko') : vzhled.styl && STYL_ODEV[vzhled.styl] ? STYL_ODEV[vzhled.styl][0] : stage === 'teen' ? ['tricko', 'mikina', 'mikina', 'svetr', 'bunda', 'tricko', 'rolak'][p.odev] : OBLECENI_TYP[p.odev];
+  const latka = vezen ? '#d97a2b' : uniforma ? uniforma.barva : vzhled.styl && STYL_ODEV[vzhled.styl] ? STYL_ODEV[vzhled.styl][1] : typ === 'sako' ? odstin(p.shirt, -0.58) : typ === 'bunda' ? '#4d6078' : p.shirt;
+  const ples = stage === 'senior' && male && p.ucesNovy % 2 === 1;
+  return { p, age, male, r, stage, dite, seda, vlasy, kuze, uniforma, typ, latka, ples, mood, dead, prace, vezen, vzhled, gender };
+}
 
-  // Rozměry obličeje: t = temeno, b = brada, w = půl šířky lící, j = půl šířky čelisti, k = půl šířky brady
-  const [w0, j0, k0] = [[18.6, 13.4, 5], [20.2, 16.6, 7.5], [19.2, 16.8, 8.5], [19.6, 11.8, 4]][p.tvar];
-  const r = {
-    baby: { t: 24, b: 77, w: 26, j: 24, k: 12 }, child: { t: 25, b: 71.5, w: w0 + 1.6, j: j0 + 2, k: k0 + 1.5 }, teen: { t: 23, b: 72.5, w: w0, j: j0 + (male ? 0.6 : -0.4), k: k0 },
-    adult: { t: 21, b: 74, w: w0, j: j0 + (male ? 1.6 : -0.8), k: k0 + (male ? 1 : -0.6) }, senior: { t: 21.5, b: 74, w: w0, j: j0 + 1.2, k: k0 + 0.6 },
-  }[stage];
-  const ob = stage === 'baby' ? 14 : 9;
-  const L = 50 - r.w;
-  const R = 50 + r.w;
-  const s = r.t + (r.b - r.t) * 0.46;
-  const oblicej = `M50 ${r.t} C${50 + r.w * 0.72} ${r.t} ${R} ${r.t + ob} ${R} ${s} C${R} ${s + 12} ${50 + r.j + 2.5} ${r.b - 9} ${50 + r.k} ${r.b - 1.8} Q50 ${r.b + 1.4} ${50 - r.k} ${r.b - 1.8} C${50 - r.j - 2.5} ${r.b - 9} ${L} ${s + 12} ${L} ${s} C${L} ${r.t + ob} ${50 - r.w * 0.72} ${r.t} 50 ${r.t} Z`;
-  const oy = stage === 'baby' ? s + 6.5 : stage === 'child' ? s + 3.4 : s + 2;
-  const ox = stage === 'baby' ? 10.8 : dite ? 8.8 : 8;
-  const ow = (stage === 'baby' ? 5.2 : dite ? 4.5 : 4.2) + (p.oci === 1 ? 0.4 : 0);
-  const oh = (stage === 'baby' ? 5 : dite ? 3.9 : male ? 2.7 : 3.1) + (p.oci === 1 ? 0.5 : p.oci === 2 ? -0.4 : 0) - (stage === 'senior' ? 0.5 : 0);
-  const ny = oy + (dite ? 7 : 9.6);
-  const uy = ny + (stage === 'baby' ? 6 : dite ? 6.4 : 6.6);
-  const smutny = mood < 30;
-  const vesely = mood > 60;
-  const nadseny = mood > 82;
+const smichej = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
+
+function BarvyPostavy({ d, id }) {
+  const { kuze, vlasy, latka, p, r, male, dite } = d;
+  return (
+    <defs>
+      <radialGradient id={id('k')} cx=".36" cy=".3" r=".85"><stop offset="0" stopColor={odstin(kuze, 0.26)} /><stop offset=".45" stopColor={kuze} /><stop offset="1" stopColor={smichej(kuze, '#8a3f34', 0.36)} /></radialGradient>
+      <linearGradient id={id('n')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={smichej(kuze, '#5a231f', 0.5)} /><stop offset=".55" stopColor={smichej(kuze, '#8a3f34', 0.2)} /><stop offset="1" stopColor={kuze} /></linearGradient>
+      <linearGradient id={id('h')} x1=".1" y1="0" x2=".85" y2="1"><stop offset="0" stopColor={odstin(vlasy, 0.24)} /><stop offset=".4" stopColor={vlasy} /><stop offset="1" stopColor={odstin(vlasy, -0.36)} /></linearGradient>
+      <linearGradient id={id('z')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={odstin(vlasy, -0.12)} /><stop offset="1" stopColor={odstin(vlasy, -0.46)} /></linearGradient>
+      <radialGradient id={id('q')} cx=".35" cy=".28" r=".8"><stop offset="0" stopColor={odstin(vlasy, 0.26)} /><stop offset=".5" stopColor={vlasy} /><stop offset="1" stopColor={odstin(vlasy, -0.42)} /></radialGradient>
+      <linearGradient id={id('o')} x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stopColor={odstin(latka, 0.16)} /><stop offset=".5" stopColor={latka} /><stop offset="1" stopColor={odstin(latka, -0.36)} /></linearGradient>
+      <radialGradient id={id('i')} cx=".5" cy=".72" r=".75"><stop offset="0" stopColor={odstin(p.eyes, 0.5)} /><stop offset=".5" stopColor={p.eyes} /><stop offset="1" stopColor={odstin(p.eyes, -0.62)} /></radialGradient>
+      <linearGradient id={id('w')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c9c4c6" /><stop offset=".45" stopColor="#fdfcfb" /><stop offset="1" stopColor="#f3efee" /></linearGradient>
+      <radialGradient id={id('l')}><stop offset="0" stopColor="#e2574a" stopOpacity={dite ? 0.42 : male ? 0.2 : 0.32} /><stop offset="1" stopColor="#e2574a" stopOpacity="0" /></radialGradient>
+      <linearGradient id={id('s')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={smichej(kuze, '#4a1a18', 0.62)} stopOpacity=".62" /><stop offset="1" stopColor={smichej(kuze, '#4a1a18', 0.62)} stopOpacity="0" /></linearGradient>
+      <linearGradient id={id('r')} x1="0" y1="0" x2="1" y2="0"><stop offset=".55" stopColor="#5a1f1c" stopOpacity="0" /><stop offset="1" stopColor="#5a1f1c" stopOpacity=".34" /></linearGradient>
+      <clipPath id={id('f')}><path d={tvarObliceje(r)} /></clipPath>
+    </defs>
+  );
+}
+
+function tvarObliceje(r) {
+  const { t, b, w, j, k, L, R, stage } = r;
+  const s = t + (b - t) * 0.5;
+  const lice = stage === 'baby' ? 30 : 25;
+  return `M100 ${t} C${100 + w * 0.64} ${t} ${R} ${t + 24} ${R} ${s} C${R} ${s + lice} ${100 + j + 5} ${b - 16} ${100 + k + 3} ${b - 4} Q100 ${b + 5} ${100 - k - 3} ${b - 4} C${100 - j - 5} ${b - 16} ${L} ${s + lice} ${L} ${s} C${L} ${t + 24} ${100 - w * 0.64} ${t} 100 ${t} Z`;
+}
+
+function Oci({ d, id, url }) {
+  const { r, male, dite, stage, dead, p, mood, seda, vlasy, kuze, vzhled } = d;
+  const { e, ox } = r;
+  const rx = (stage === 'baby' ? 10.6 : dite ? 9.6 : male ? 8.2 : 8.8) + (p.oci === 1 ? 0.7 : 0);
+  const ry = (stage === 'baby' ? 11 : dite ? 9.4 : male ? 6.4 : 7.4) + (p.oci === 1 ? 0.8 : p.oci === 2 ? -0.9 : 0) - (stage === 'senior' ? 1.4 : 0) - (vzhled.unava ? 1.1 : 0) + (mood > 82 ? -0.5 : 0);
+  const sklon = p.oci === 2 ? 1.6 : 0.7;
+  const linka = '#2a1a17';
+  const stin = smichej(kuze, '#6d2a26', 0.5);
+  const oboci = stage === 'baby' ? smichej(kuze, vlasy, 0.4) : seda > 0.35 ? odstin(vlasy, -0.25) : odstin(vlasy, -0.18);
+  const nahoru = mood > 82 ? -2 : mood < 30 ? 0.6 : 0;
+  return (
+    <g>
+      {[-1, 1].map((z) => {
+        const x = 100 + z * ox;
+        const vni = x - z * rx;
+        const vne = x + z * rx;
+        const horni = `M${vni} ${e + 1.4} C${vni + z * rx * 0.35} ${e - ry * 1.12} ${vne - z * rx * 0.45} ${e - ry * 1.2} ${vne} ${e - sklon}`;
+        const oko = `${horni} C${vne - z * rx * 0.3} ${e + ry * 0.98} ${vni + z * rx * 0.4} ${e + ry * 0.96} ${vni} ${e + 1.4} Z`;
+        const duhovka = ry * (dite ? 0.86 : 0.88);
+        if (dead) return <path key={z} d={`M${x - rx} ${e} Q${x} ${e + 6} ${x + rx} ${e}`} fill="none" stroke={linka} strokeWidth="2.6" strokeLinecap="round" />;
+        return (
+          <g key={z}>
+            <ellipse cx={x} cy={e + 0.5} rx={rx + 4} ry={ry + 3.6} fill={stin} opacity={vzhled.unava || vzhled.nemoc ? 0.3 : 0.13} />
+            {(vzhled.unava || vzhled.nemoc) && <path d={`M${x - rx * 0.8} ${e + ry + 2} Q${x} ${e + ry + 7.5} ${x + rx * 0.8} ${e + ry + 2} Q${x} ${e + ry + 3.4} ${x - rx * 0.8} ${e + ry + 2} Z`} fill="#5a4668" opacity=".42" />}
+            <clipPath id={id(`e${z}`)}><path d={oko} /></clipPath>
+            <path d={oko} fill={url('w')} />
+            <g clipPath={url(`e${z}`)}>
+              <circle cx={x} cy={e - 0.4} r={duhovka} fill={url('i')} />
+              <circle cx={x} cy={e - 0.4} r={duhovka - 0.4} fill="none" stroke={odstin(p.eyes, -0.7)} strokeWidth="1" opacity=".75" />
+              <circle cx={x} cy={e - 0.4} r={duhovka * 0.47} fill="#120c0b" />
+              <path d={`M${x - duhovka * 0.6} ${e + duhovka * 0.35} A${duhovka * 0.75} ${duhovka * 0.75} 0 0 0 ${x + duhovka * 0.6} ${e + duhovka * 0.35}`} fill="none" stroke="#fff" strokeWidth="1.3" opacity=".28" strokeLinecap="round" />
+              <path d={`M${x - rx} ${e - ry * 1.4} H${x + rx} V${e - ry * 0.42} Q${x} ${e - ry * 0.8} ${x - rx} ${e - ry * 0.3} Z`} fill="#1c0f12" opacity=".24" />
+            </g>
+            <circle cx={x - duhovka * 0.36} cy={e - duhovka * 0.48} r={duhovka * 0.27} fill="#fff" />
+            <circle cx={x + duhovka * 0.4} cy={e + duhovka * 0.3} r={duhovka * 0.13} fill="#fff" opacity=".8" />
+            <path d={`${horni} C${vne - z * rx * 0.5} ${e - ry * 1.52} ${vni + z * rx * 0.4} ${e - ry * 1.32} ${vni} ${e + 1.4} Z`} fill={linka} />
+            {!male && stage !== 'baby' && <path d={`M${vne - z * 0.4} ${e - sklon - 0.4} q${z * 2.8} -.6 ${z * 4.6} -3.8 q${z * -2.6} 1 ${z * -5.4} .9 Z M${vne - z * rx * 0.3} ${e - ry * 0.86} q${z * 2.4} -1.6 ${z * 3} -4.4 q${z * -2.4} 1.6 ${z * -4.6} 3 Z`} fill={linka} />}
+            <path d={`M${vni + z * 2} ${e + ry * 0.55} Q${x} ${e + ry * 1.06} ${vne - z * 1.6} ${e + ry * 0.4}`} fill="none" stroke={stin} strokeWidth=".9" opacity=".6" />
+            {!dite && <path d={`M${vni + z * 0.6} ${e - ry * 0.95} Q${x} ${e - ry * 1.98} ${vne + z * 0.6} ${e - ry * 0.86}`} fill="none" stroke={stin} strokeWidth="1.2" opacity=".65" strokeLinecap="round" />}
+            {(() => {
+              const y = e - ry - (dite ? 9.5 : male ? 7.6 : 9) + nahoru;
+              const v = stage === 'baby' ? 2 : dite ? 2.6 : male ? 4.6 : 3;
+              const a = x - z * (rx * 0.95);
+              const c = x + z * (rx * 1.28);
+              const ya = y + (mood < 30 ? -2.6 : 1.4);
+              const yc = y + (mood < 30 ? 2.6 : 1.6);
+              return <path d={`M${a} ${ya + 0.4} C${a + z * rx * 0.5} ${ya - 2.6} ${x + z * rx * 0.3} ${y - 3.6} ${c} ${yc} C${x + z * rx * 0.35} ${y - 3.4 + v * 0.75} ${a + z * rx * 0.6} ${ya - 2 + v} ${a} ${ya + v * 0.82} Q${a - z * 0.9} ${ya + v * 0.4} ${a} ${ya + 0.4} Z`} fill={oboci} opacity={stage === 'baby' ? 0.6 : 0.95} />;
+            })()}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function Usta({ d }) {
+  const { r, male, dite, stage, dead, mood, kuze, vzhled } = d;
+  const { uy } = r;
+  const s = dite ? 0.8 : stage === 'teen' ? 0.94 : 1;
+  const x = (n) => 100 + n * s;
+  const y = (n) => uy + n * s;
+  const ret = male || dite ? smichej(kuze, '#a8403c', 0.42) : vzhled.nemoc ? '#b98480' : '#c94a55';
+  const dolni = odstin(ret, 0.16);
+  const linka = '#5f1f20';
+  if (stage === 'baby' && !dead) return mood < 30 ? <path d={`M91 ${uy + 4} Q100 ${uy - 5} 109 ${uy + 4} Q100 ${uy + 1} 91 ${uy + 4} Z`} fill="#a5383a" /> : <g><path d={`M88 ${uy - 2} Q100 ${uy + 14} 112 ${uy - 2} Q100 ${uy + 2} 88 ${uy - 2} Z`} fill="#8d2b30" /><path d={`M94 ${uy + 4.5} Q100 ${uy + 1.6} 106 ${uy + 4.5} Q100 ${uy + 9} 94 ${uy + 4.5} Z`} fill="#e88186" /><rect x="97.6" y={uy + 0.1} width="4.8" height="3" rx="1.2" fill="#fff" /></g>;
+  if (mood > 82 && !dead) {
+    return (
+      <g>
+        <path d={`M${x(-18)} ${y(-3)} Q${x(-8)} ${y(-3.8)} 100 ${y(-2)} Q${x(8)} ${y(-3.8)} ${x(18)} ${y(-3)} C${x(15)} ${y(10)} ${x(7)} ${y(14)} 100 ${y(14)} C${x(-7)} ${y(14)} ${x(-15)} ${y(10)} ${x(-18)} ${y(-3)} Z`} fill={ret} />
+        <path d={`M${x(-15.6)} ${y(-1.2)} Q100 ${y(1.6)} ${x(15.6)} ${y(-1.2)} C${x(13)} ${y(8)} ${x(6)} ${y(11.4)} 100 ${y(11.4)} C${x(-6)} ${y(11.4)} ${x(-13)} ${y(8)} ${x(-15.6)} ${y(-1.2)} Z`} fill="#6b1d23" />
+        <path d={`M${x(-7)} ${y(9.6)} Q100 ${y(4.6)} ${x(7)} ${y(9.6)} Q100 ${y(12)} ${x(-7)} ${y(9.6)} Z`} fill="#e07a7f" />
+        <path d={`M${x(-14.6)} ${y(-0.7)} Q100 ${y(2)} ${x(14.6)} ${y(-0.7)} C${x(13.2)} ${y(3.8)} ${x(8)} ${y(5.4)} 100 ${y(5.4)} C${x(-8)} ${y(5.4)} ${x(-13.2)} ${y(3.8)} ${x(-14.6)} ${y(-0.7)} Z`} fill="#fffdfa" />
+        {vzhled.rovnatka && <g stroke="#8d9aa8" fill="#c7d0da"><path d={`M${x(-13.6)} ${y(1.4)} Q100 ${y(4.2)} ${x(13.6)} ${y(1.4)}`} fill="none" strokeWidth=".9" />{[-10, -5, 0, 5, 10].map((n) => <rect key={n} x={x(n) - 1.3} y={y(3.3 - n * n * 0.014) - 1.3} width="2.6" height="2.6" rx=".6" strokeWidth=".5" />)}</g>}
+        <path d={`M${x(-20)} ${y(-5)} q-1.6 1.6 -1 4 M${x(20)} ${y(-5)} q1.6 1.6 1 4`} fill="none" stroke={smichej(kuze, '#6d2a26', 0.6)} strokeWidth="1.3" strokeLinecap="round" opacity=".7" />
+      </g>
+    );
+  }
+  const krivka = dead ? 1 : mood > 60 ? 4.6 : mood < 30 ? -4.4 : 1;
+  const kout = krivka > 0 ? -krivka * 0.55 : -krivka * 0.6;
+  const [hor, dol] = male || dite ? [2.6, 4.4] : [4, 6.4];
+  const sir = dite ? 13 : 14.5;
+  const stred = krivka * 0.55;
+  return (
+    <g>
+      <path d={`M${x(-sir)} ${y(kout)} C${x(-9)} ${y(stred - hor - 0.6)} ${x(-4)} ${y(stred - hor - 1.6)} 100 ${y(stred - hor)} C${x(4)} ${y(stred - hor - 1.6)} ${x(9)} ${y(stred - hor - 0.6)} ${x(sir)} ${y(kout)} Q100 ${y(stred + krivka * 0.5 + 0.8)} ${x(-sir)} ${y(kout)} Z`} fill={odstin(ret, -0.1)} />
+      <path d={`M${x(-sir)} ${y(kout)} Q100 ${y(stred + krivka * 0.5)} ${x(sir)} ${y(kout)} C${x(8)} ${y(stred + dol + krivka * 0.45)} ${x(-8)} ${y(stred + dol + krivka * 0.45)} ${x(-sir)} ${y(kout)} Z`} fill={dolni} />
+      <path d={`M${x(-sir - 1)} ${y(kout - 0.3)} Q100 ${y(stred + krivka * 0.5 + 0.4)} ${x(sir + 1)} ${y(kout - 0.3)}`} fill="none" stroke={linka} strokeWidth="1.7" strokeLinecap="round" />
+      <ellipse cx="97" cy={y(stred + dol * 0.55 + krivka * 0.2)} rx={5 * s} ry={1.3 * s} fill="#fff" opacity={male || dite ? 0.14 : 0.32} />
+      <path d={`M${x(-6)} ${y(stred + dol + krivka * 0.4 + 3.4)} Q100 ${y(stred + dol + krivka * 0.4 + 5)} ${x(6)} ${y(stred + dol + krivka * 0.4 + 3.4)}`} fill="none" stroke={smichej(kuze, '#6d2a26', 0.5)} strokeWidth="1.4" strokeLinecap="round" opacity=".4" />
+    </g>
+  );
+}
+
+function Pokryvka({ d }) {
+  const { r, prace, uniforma, vzhled } = d;
+  const { t, L, R } = r;
+  const zak = uniforma || !UNIFORMY[prace] ? !d.dite && !d.dead && !d.vezen && CEPICE[prace] : null;
+  const [druh, barva, doplnek] = zak || (vzhled.styl === 'skejt' && !d.dead ? ['ksiltovka', '#c2413a', '#8b2a25'] : vzhled.styl === 'umelec' && !d.dead ? ['baret', '#2f3350', '#2f3350'] : []);
+  if (!druh) return null;
+  const tm = odstin(barva, -0.3);
+  const sv = odstin(barva, 0.18);
+  if (druh === 'brigadyrka') return <g><path d={`M${L - 6} ${t + 14} C${L - 22} ${t - 16} 76 ${t - 32} 100 ${t - 32} C124 ${t - 32} ${R + 22} ${t - 16} ${R + 6} ${t + 14} Q100 ${t + 2} ${L - 6} ${t + 14} Z`} fill={barva} /><path d={`M${L - 8} ${t - 4} C${L + 6} ${t - 24} 82 ${t - 28} 100 ${t - 28} C84 ${t - 22} ${L + 12} ${t - 14} ${L - 8} ${t - 4} Z`} fill={sv} opacity=".7" /><path d={`M${L - 5} ${t + 12} Q100 ${t - 1} ${R + 5} ${t + 12} L${R + 3} ${t + 22} Q100 ${t + 10} ${L - 3} ${t + 22} Z`} fill={odstin(barva, -0.45)} /><path d={`M${L + 3} ${t + 20} Q100 ${t + 9} ${R - 3} ${t + 20} C${R - 14} ${t + 36} ${L + 14} ${t + 36} ${L + 3} ${t + 20} Z`} fill="#12151b" /><path d={`M${L + 14} ${t + 23} Q100 ${t + 14} ${R - 22} ${t + 21}`} fill="none" stroke="#fff" strokeWidth="1.6" opacity=".3" strokeLinecap="round" /><path d={`M100 ${t - 21} l3 6 6.6 .8 -4.8 4.5 1.2 6.6 -6 -3.2 -6 3.2 1.2 -6.6 -4.8 -4.5 6.6 -.8 Z`} fill={doplnek} /></g>;
+  if (druh === 'baret') return <g><path d={`M${L - 5} ${t + 18} C${L - 12} ${t - 12} 84 ${t - 26} 118 ${t - 22} C${R + 14} ${t - 18} ${R + 22} ${t + 2} ${R + 9} ${t + 16} C${R - 6} ${t + 8} 100 ${t + 6} ${L - 5} ${t + 18} Z`} fill={barva} /><path d={`M${L + 6} ${t + 2} C${L + 20} ${t - 14} 96 ${t - 19} 116 ${t - 17} C98 ${t - 11} ${L + 28} ${t - 6} ${L + 6} ${t + 2} Z`} fill={sv} opacity=".6" /><path d={`M${L - 5} ${t + 18} Q100 ${t + 4} ${R + 8} ${t + 16}`} fill="none" stroke={tm} strokeWidth="4" strokeLinecap="round" />{doplnek !== barva && <circle cx={L + 18} cy={t} r="4.6" fill={doplnek} />}</g>;
+  if (druh === 'kucharska') return <g><path d={`M${L + 2} ${t + 14} L${L - 2} ${t - 8} C${L - 24} ${t - 20} ${L - 2} ${t - 46} 78 ${t - 34} C84 ${t - 50} 118 ${t - 50} 122 ${t - 34} C${R + 2} ${t - 46} ${R + 24} ${t - 20} ${R + 2} ${t - 8} L${R - 2} ${t + 14} Q100 ${t + 5} ${L + 2} ${t + 14} Z`} fill={barva} stroke={doplnek} strokeWidth="1.2" /><path d={`M84 ${t + 6} V${t - 18} M100 ${t + 4} V${t - 22} M116 ${t + 6} V${t - 18}`} stroke={doplnek} strokeWidth="1.8" strokeLinecap="round" /><path d={`M${L - 1} ${t} Q100 ${t - 9} ${R + 1} ${t}`} fill="none" stroke={doplnek} strokeWidth="1.4" /></g>;
+  if (druh === 'helma') return <g><path d={`M${L - 5} ${t + 15} C${L - 10} ${t - 18} 78 ${t - 27} 100 ${t - 27} C122 ${t - 27} ${R + 10} ${t - 18} ${R + 5} ${t + 15} Z`} fill={barva} /><path d={`M${L + 4} ${t + 2} C${L + 8} ${t - 14} 82 ${t - 22} 92 ${t - 22} C82 ${t - 14} ${L + 18} ${t - 6} ${L + 4} ${t + 2} Z`} fill="#fff" opacity=".45" /><path d={`M93 ${t - 27} Q100 ${t - 31} 107 ${t - 27} V${t + 8} H93 Z`} fill={sv} /><path d={`M${L - 11} ${t + 14} Q100 ${t + 1} ${R + 11} ${t + 14} Q${R + 12} ${t + 20} ${R + 6} ${t + 21} Q100 ${t + 12} ${L - 6} ${t + 21} Q${L - 12} ${t + 20} ${L - 11} ${t + 14} Z`} fill={doplnek} /></g>;
+  if (druh === 'operacni') return <g><path d={`M${L - 4} ${t + 24} C${L - 10} ${t - 14} 76 ${t - 22} 100 ${t - 22} C124 ${t - 22} ${R + 10} ${t - 14} ${R + 4} ${t + 24} Q100 ${t + 6} ${L - 4} ${t + 24} Z`} fill={barva} /><path d={`M${L - 4} ${t + 24} Q100 ${t + 6} ${R + 4} ${t + 24} L${R + 3} ${t + 16} Q100 ${t - 2} ${L - 3} ${t + 16} Z`} fill={doplnek} /></g>;
+  if (druh === 'cylindr') return <g><path d={`M${L + 7} ${t + 8} L${L + 4} ${t - 38} Q100 ${t - 44} ${R - 4} ${t - 38} L${R - 7} ${t + 8} Z`} fill={barva} /><path d={`M${L + 12} ${t + 2} L${L + 10} ${t - 34} L${L + 20} ${t - 36} L${L + 21} ${t} Z`} fill="#fff" opacity=".12" /><ellipse cx="100" cy={t + 11} rx={r.w + 16} ry="8" fill={barva} /><path d={`M${L + 7} ${t + 6} Q100 ${t + 14} ${R - 7} ${t + 6} L${R - 6} ${t - 6} Q100 ${t + 2} ${L + 6} ${t - 6} Z`} fill={doplnek} /></g>;
+  if (druh === 'klobouk') return <g><path d={`M${L + 4} ${t + 12} C${L + 2} ${t - 20} 84 ${t - 32} 95 ${t - 25} Q100 ${t - 21} 105 ${t - 25} C116 ${t - 32} ${R - 2} ${t - 20} ${R - 4} ${t + 12} Z`} fill={barva} /><path d={`M${L - 20} ${t + 16} C${L + 4} ${t + 2} ${R - 4} ${t + 2} ${R + 20} ${t + 16} C${R} ${t + 24} ${L} ${t + 24} ${L - 20} ${t + 16} Z`} fill={tm} /><path d={`M${L + 3} ${t + 9} Q100 ${t} ${R - 3} ${t + 9} L${R - 4} ${t} Q100 ${t - 8} ${L + 4} ${t} Z`} fill={doplnek} /></g>;
+  return <g><path d={`M${L - 4} ${t + 18} C${L - 10} ${t - 14} 78 ${t - 25} 100 ${t - 25} C122 ${t - 25} ${R + 10} ${t - 14} ${R + 4} ${t + 18} Q100 ${t + 4} ${L - 4} ${t + 18} Z`} fill={barva} /><path d={`M${L + 4} ${t + 3} C${L + 10} ${t - 12} 84 ${t - 19} 96 ${t - 20} C84 ${t - 13} ${L + 18} ${t - 5} ${L + 4} ${t + 3} Z`} fill={sv} opacity=".7" /><path d={`M100 ${t - 25} V${t + 8} M80 ${t - 21} Q72 ${t - 4} 74 ${t + 10} M120 ${t - 21} Q128 ${t - 4} 126 ${t + 10}`} fill="none" stroke={tm} strokeWidth="1.3" opacity=".7" /><path d={`M${L + 2} ${t + 15} Q100 ${t + 1} ${R - 2} ${t + 15} C${R + 4} ${t + 30} 122 ${t + 33} 100 ${t + 32} C78 ${t + 33} ${L - 4} ${t + 30} ${L + 2} ${t + 15} Z`} fill={doplnek} /><circle cx="100" cy={t - 25} r="2.6" fill={doplnek} /></g>;
+}
+
+// Hlava bez těla. Vrstva „vzadu“ patří za ramena, vrstva „vpredu“ před ně
+function HlavaVzadu({ d, v, url }) {
+  if (v.kudryVzadu) return <g><path d={`M${d.r.L - 4} ${d.r.e} C${d.r.L - 8} ${d.r.t - 8} ${d.r.R + 8} ${d.r.t - 8} ${d.r.R + 4} ${d.r.e} L${d.r.R} ${d.r.e + (v.afro ? 4 : 40)} H${d.r.L} Z`} fill={odstin(d.vlasy, -0.4)} /><g opacity=".95"><Kudrny body={v.kudryVzadu} fill={url('z')} tma={odstin(d.vlasy, -0.55)} svetlo={odstin(d.vlasy, 0.12)} /></g></g>;
+  return v.vzadu ? <path d={v.vzadu} fill={url('z')} /> : null;
+}
+
+function HlavaVpredu({ d, v, id, url }) {
+  const { r, p, male, dite, stage, kuze, vlasy, dead, age, ples, vzhled } = d;
+  const { t, b, L, R, e, ny, uy, ox, k } = r;
+  const stin = smichej(kuze, '#6d2a26', 0.55);
+  const vlasyTma = odstin(vlasy, -0.42);
+  const vlasySvetlo = odstin(vlasy, 0.34);
+  const vousy = male && age >= 19 ? p.vousy : 0;
+  const vrasky = stage === 'senior' ? 0.62 : age > 48 ? 0.34 : 0;
+  const bryle = (p.bryle || (stage === 'senior' && p.nos !== 1) || vzhled.styl === 'sprt') && stage !== 'baby';
+  const oblicej = tvarObliceje(r);
+  return (
+    <g>
+      {/* uši */}
+      {[[L, -1], [R, 1]].map(([x, z]) => (
+        <g key={z}>
+          <path d={`M${x - z * 3} ${e - 8} C${x + z * 6} ${e - 15} ${x + z * 12} ${e - 6} ${x + z * 9} ${e + 4} C${x + z * 8} ${e + 12} ${x + z * 3} ${e + 18} ${x - z * 3} ${e + 14} Z`} fill={z < 0 ? kuze : smichej(kuze, '#8a3f34', 0.28)} />
+          <path d={`M${x + z * 1.5} ${e - 6} C${x + z * 8} ${e - 9} ${x + z * 7} ${e + 1} ${x + z * 3} ${e + 5}`} fill="none" stroke={stin} strokeWidth="1.5" strokeLinecap="round" opacity=".65" />
+          {!dite && !dead && (vzhled.sperky || (!male && p.oci !== 2)) && <g><circle cx={x + z * 4} cy={e + 17} r={vzhled.sperky ? 3 : 2.2} fill={vzhled.sperky ? '#e8f4ff' : '#f0cf6a'} stroke={vzhled.sperky ? '#f0cf6a' : 'none'} strokeWidth="1.2" /><circle cx={x + z * 4 - 0.7} cy={e + 16.2} r=".8" fill="#fff" /></g>}
+        </g>
+      ))}
+      {/* obličej */}
+      <path d={oblicej} fill={url('k')} />
+      <g clipPath={url('f')}>
+        <rect x={L} y={t} width={R - L} height={b - t + 6} fill={url('r')} />
+        <ellipse cx={100 - ox - 7} cy={ny + 3} rx="14" ry="11" fill={url('l')} /><ellipse cx={100 + ox + 7} cy={ny + 3} rx="14" ry="11" fill={url('l')} />
+        <ellipse cx="100" cy={ny - 1} rx="8" ry="6" fill={url('l')} opacity=".7" />
+        {!ples && stage !== 'baby' && <path d={`M${L - 2} ${t} H${R + 2} V${t + 40} Q100 ${t + 52} ${L - 2} ${t + 44} Z`} fill={url('s')} opacity=".8" />}
+        <ellipse cx="96" cy={b - 5} rx={k * 0.7 + 3} ry="3.6" fill="#fff" opacity=".12" />
+        {p.pihy && <g fill={smichej(kuze, '#7a3418', 0.6)} opacity=".7">{[[-26, 1], [-21, 4], [-29, 6], [-16, 1], [-23, -2], [26, 1], [21, 4], [29, 6], [16, 1], [23, -2], [-3, -4], [4, -5]].map(([x, y], i) => <circle key={i} cx={100 + x} cy={ny - 2 + y} r={1 + (i % 3) * 0.2} />)}</g>}
+        {vzhled.akne && <g>{[[-20, 13], [-27, 5], [19, 10], [25, 17], [-6, -40], [11, -36], [-12, 28]].map(([x, y], i) => <g key={i}><circle cx={100 + x} cy={ny + y} r="2.3" fill="#d2564b" opacity=".55" /><circle cx={100 + x - 0.4} cy={ny + y - 0.5} r=".8" fill="#f6c9b4" /></g>)}</g>}
+        {vousy === 1 && <path d={`M${L} ${e + 12} C${L + 6} ${ny + 12} 84 ${ny + 3} 100 ${ny + 5} C116 ${ny + 3} ${R - 6} ${ny + 12} ${R} ${e + 12} V${b + 8} H${L} Z`} fill={vlasyTma} opacity=".17" />}
+        {vousy === 4 && <path d={`M${L - 2} ${e + 4} C${L + 5} ${ny + 4} ${L + 11} ${ny + 14} 80 ${ny + 9} C88 ${ny + 4} 95 ${ny + 4} 100 ${ny + 6} C105 ${ny + 4} 112 ${ny + 4} 120 ${ny + 9} C${R - 11} ${ny + 14} ${R - 5} ${ny + 4} ${R + 2} ${e + 4} V${b + 8} H${L - 2} Z`} fill={url('h')} />}
+      </g>
+      {vousy === 4 && <g><path d={`M${100 - r.j - 5} ${b - 22} C${100 - r.j} ${b + 4} ${100 - k} ${b + 14} 100 ${b + 14} C${100 + k} ${b + 14} ${100 + r.j} ${b + 4} ${100 + r.j + 5} ${b - 22} Q100 ${b + 6} ${100 - r.j - 5} ${b - 22} Z`} fill={odstin(vlasy, -0.2)} /><path d={`M82 ${b - 5} l4 12 M92 ${b - 2} l2 13 M108 ${b - 2} l-2 13 M118 ${b - 5} l-4 12 M${L + 8} ${ny + 14} l6 14 M${R - 8} ${ny + 14} l-6 14`} stroke={vlasyTma} strokeWidth="1.4" strokeLinecap="round" opacity=".6" /></g>}
+      {vousy === 3 && <path d={`M89 ${uy + 9} Q100 ${uy + 5} 111 ${uy + 9} C113 ${b - 4} 109 ${b + 10} 100 ${b + 11} C91 ${b + 10} 87 ${b - 4} 89 ${uy + 9} Z`} fill={url('h')} />}
+      {vrasky > 0 && (
+        <g fill="none" stroke={stin} strokeWidth="1.3" strokeLinecap="round" opacity={vrasky}>
+          <path d={`M${100 - ox - 13} ${e + 2} l-5.5 -2.6 M${100 - ox - 13} ${e + 5} l-5.5 1.2 M${100 + ox + 13} ${e + 2} l5.5 -2.6 M${100 + ox + 13} ${e + 5} l5.5 1.2 M${100 - ox - 6} ${e + 11} q6 3.4 12 .4 M${100 + ox + 6} ${e + 11} q-6 3.4 -12 .4 M84 ${ny + 2} Q78 ${ny + 8} 80 ${uy + 3} M116 ${ny + 2} Q122 ${ny + 8} 120 ${uy + 3}`} />
+          {stage === 'senior' && <path d={`M83 ${t + 23} Q100 ${t + 19} 117 ${t + 23} M85 ${t + 30} Q100 ${t + 26.5} 115 ${t + 30} M96 ${e - 12} v5 M104 ${e - 12} v5`} />}
+        </g>
+      )}
+      <Oci d={d} id={id} url={url} />
+      {/* nos */}
+      <g strokeLinecap="round">
+        {!dite && <path d={`M${104.5 + p.nos} ${e + 3} C${106 + p.nos} ${e + 9} ${108 + p.nos} ${ny - 6} ${107 + p.nos * 1.2} ${ny}`} fill="none" stroke={stin} strokeWidth="2.4" opacity=".22" />}
+        <path d={dite ? `M95 ${ny} Q100 ${ny + 4} 105 ${ny} Q100 ${ny + 1.6} 95 ${ny} Z` : `M${92.6 - p.nos} ${ny - 1.6} C${91.5 - p.nos} ${ny + 3} 95.5 ${ny + 3.4} 97 ${ny + 1.6} Q100 ${ny + 4.6} 103 ${ny + 1.6} C104.5 ${ny + 3.4} ${108.5 + p.nos} ${ny + 3} ${107.4 + p.nos} ${ny - 1.6} C${106.5 + p.nos} ${ny + 0.6} 104.6 ${ny + 0.8} 103 ${ny - 0.2} Q100 ${ny + 2.2} 97 ${ny - 0.2} C95.4 ${ny + 0.8} ${93.5 - p.nos} ${ny + 0.6} ${92.6 - p.nos} ${ny - 1.6} Z`} fill={stin} opacity=".85" />
+        <ellipse cx="98.6" cy={ny - 4} rx={dite ? 2.6 : 3} ry="2" fill="#fff" opacity=".34" />
+        {!dite && <path d={`M98.4 ${e + 5} L98 ${ny - 8}`} stroke="#fff" strokeWidth="2.6" opacity=".13" />}
+      </g>
+      <Usta d={d} />
+      {(vousy === 2 || vousy === 3 || vousy === 4) && <g><path d={`M100 ${ny + 6} C93 ${ny + 3} 84 ${ny + 7} 79 ${uy + 2} C87 ${uy + 1} 94 ${uy - 2} 100 ${uy - 2.4} C106 ${uy - 2} 113 ${uy + 1} 121 ${uy + 2} C116 ${ny + 7} 107 ${ny + 3} 100 ${ny + 6} Z`} fill={url('h')} /><path d={`M97 ${ny + 7} C91 ${ny + 7} 87 ${ny + 9} 84 ${uy} M103 ${ny + 7} C109 ${ny + 7} 113 ${ny + 9} 116 ${uy}`} fill="none" stroke={vlasyTma} strokeWidth="1.2" opacity=".6" /></g>}
+      {/* vlasy */}
+      {v.boky && <path d={v.boky} fill={odstin(vlasy, -0.22)} opacity=".82" />}
+      {v.vpredu && <path d={v.vpredu} fill={url('h')} opacity={v.kratke ? 0.94 : 1} />}
+      {v.kudry && <Kudrny body={v.kudry} fill={url('q')} tma={vlasyTma} svetlo={vlasySvetlo} />}
+      <g fill="none" strokeLinecap="round">
+        {v.tma && <path d={v.tma} stroke={vlasyTma} strokeWidth="1.6" opacity=".36" />}
+        {v.svetlo && <path d={v.svetlo} stroke={vlasySvetlo} strokeWidth="1.8" opacity=".5" />}
+      </g>
+      {v.lesk && <path d={v.lesk} fill="#fff" opacity=".16" />}
+      {v.gumicka && <ellipse cx={v.gumicka[0]} cy={v.gumicka[1]} rx={v.gumicka[2]} ry={v.gumicka[3]} fill={p.shirt} />}
+      {v.pred === 'gumicka' && <ellipse cx={R - 2} cy={t + 9} rx="5" ry="7" fill={p.shirt} />}
+      {v.pred === 'gumicky' && [L - 3, R + 3].map((x) => <g key={x}><circle cx={x} cy={e - 9} r="5.4" fill={p.shirt} /><circle cx={x - 1.4} cy={e - 11} r="1.6" fill="#fff" opacity=".5" /></g>)}
+      {bryle && (
+        <g fill="#dff0ff" fillOpacity=".12" stroke={stage === 'senior' ? '#9a7746' : '#1f1f25'} strokeWidth="2.6">
+          {[-1, 1].map((z) => (p.tvar % 2 ? <circle key={z} cx={100 + z * ox} cy={e + 1} r="13.2" /> : <rect key={z} x={100 + z * ox - 13.6} y={e - 10} width="27.2" height="21.5" rx="7" />))}
+          <path d={`M${100 - ox + 13.4} ${e - 2} Q100 ${e - 6} ${100 + ox - 13.4} ${e - 2} M${100 - ox - 13.4} ${e - 3} L${L} ${e - 1} M${100 + ox + 13.4} ${e - 3} L${R} ${e - 1}`} fill="none" />
+          <path d={`M${100 - ox - 7} ${e - 6} l-3 6 M${100 + ox - 7} ${e - 6} l-3 6`} fill="none" stroke="#fff" strokeWidth="1.8" opacity=".55" strokeLinecap="round" />
+        </g>
+      )}
+      <Pokryvka d={d} />
+      {vzhled.styl === 'gamer' && !dead && <g><path d={`M${L - 7} ${e - 4} C${L - 16} ${t - 34} ${R + 16} ${t - 34} ${R + 7} ${e - 4}`} fill="none" stroke="#24262d" strokeWidth="7" /><path d={`M${L - 4} ${t + 4} C${L + 14} ${t - 22} ${R - 14} ${t - 22} ${R + 4} ${t + 4}`} fill="none" stroke="#5a5f6e" strokeWidth="1.6" /><rect x={L - 14} y={e - 12} width="14" height="27" rx="7" fill="#24262d" /><rect x={R} y={e - 12} width="14" height="27" rx="7" fill="#24262d" /><rect x={L - 11} y={e - 6} width="3" height="15" rx="1.5" fill="#4ade80" /><rect x={R + 8} y={e - 6} width="3" height="15" rx="1.5" fill="#4ade80" /></g>}
+      {vzhled.styl === 'sport' && !dead && <path d={`M${L - 1} ${t + 26} Q100 ${t + 12} ${R + 1} ${t + 26} L${R + 1} ${t + 36} Q100 ${t + 22} ${L - 1} ${t + 36} Z`} fill="#f4f4f5" stroke="#3f77b5" strokeWidth="1.6" />}
+    </g>
+  );
+}
+
+// Prameny a copánky, které padají přes ramena
+function VlasyPresRamena({ d, v, url, dole }) {
+  const { r, vlasy, p, dite } = d;
+  const { L, R, e, b } = r;
+  const tma = odstin(vlasy, -0.45);
+  const svetlo = odstin(vlasy, 0.3);
+  if (v.pred === 'rovne' || v.pred === 'vlny') {
+    const vlna = v.pred === 'vlny' ? 9 : 0;
+    return <g>{[[L, -1], [R, 1]].map(([x, z]) => <g key={z}><path d={`M${x + z * 5} ${e + 10} C${x + z * (15 + vlna)} ${e + 36} ${x + z * (9 - vlna)} ${e + 58} ${x + z * (15 + vlna * 0.6)} ${dole} L${x - z * (dite ? 6 : 13)} ${dole} C${x - z * (15 - vlna)} ${dole - 26} ${x - z * (4 + vlna * 0.5)} ${b - 8} ${x - z * 2} ${e + 34} Z`} fill={url('h')} /><path d={`M${x + z * 4} ${e + 26} C${x + z * (9 + vlna)} ${e + 46} ${x + z * (1 - vlna)} ${e + 66} ${x + z * 5} ${dole - 3} M${x + z} ${e + 38} C${x + z * (1 + vlna)} ${e + 54} ${x - z * (6 + vlna * 0.6)} ${e + 68} ${x - z * 5} ${dole - 3}`} fill="none" stroke={tma} strokeWidth="1.8" opacity=".45" strokeLinecap="round" /><path d={`M${x + z * 7} ${e + 24} C${x + z * (13 + vlna)} ${e + 42} ${x + z * (6 - vlna)} ${e + 62} ${x + z * 10} ${dole - 6}`} fill="none" stroke={svetlo} strokeWidth="1.8" opacity=".45" strokeLinecap="round" /></g>)}</g>;
+  }
+  if (v.copy) return <g>{[[L - 3, -1], [R + 3, 1]].map(([x, z]) => <g key={z}>{[0, 1, 2, 3, 4].map((i) => <g key={i}><ellipse cx={x + z * (2 + i * 0.6)} cy={e + 32 + i * 11} rx={9.4 - i * 0.9} ry="7.6" fill={url('q')} transform={`rotate(${(i % 2 ? 24 : -24) * z} ${x} ${e + 32 + i * 11})`} /><path d={`M${x - 5} ${e + 35 + i * 11} Q${x + z * 3} ${e + 38 + i * 11} ${x + 7} ${e + 29 + i * 11}`} fill="none" stroke={tma} strokeWidth="1.3" opacity=".5" /></g>)}<rect x={x + z * 4 - 5} y={e + 82} width="10" height="5.4" rx="2.4" fill={p.shirt} /><path d={`M${x + z * 4 - 4} ${e + 87} Q${x + z * 5} ${e + 104} ${x + z * 8} ${e + 100} Q${x + z * 7} ${e + 94} ${x + z * 4 + 4} ${e + 87} Z`} fill={vlasy} /></g>)}</g>;
+  return null;
+}
+
+// Poprsí: krk, ramena a výstřih oblečení
+function Popsi({ d, id, url, naTele = false }) {
+  const { r, male, dite, stage, kuze, latka, typ, p, prace, vzhled, dead } = d;
+  const { b, krk, ramena: s } = r;
+  const y = stage === 'baby' ? 164 : dite ? 163 : 164;
+  const tv = `M${100 - s} 206 C${100 - s + 1} 184 ${100 - s * 0.78} 174 ${100 - s * 0.42} ${y + 3} C${100 - krk - 5} ${y} ${100 - krk - 2} ${y - 2} ${100 - krk} ${y - 6} H${100 + krk} C${100 + krk + 2} ${y - 2} ${100 + krk + 5} ${y} ${100 + s * 0.42} ${y + 3} C${100 + s * 0.78} 174 ${100 + s - 1} 184 ${100 + s} 206 Z`;
+  const tm = odstin(latka, -0.34);
+  const sv = odstin(latka, 0.22);
+  const V = ['sako', 'kosile', 'plast', 'uniforma', 'monterky', 'bunda', 'saty'].includes(typ);
+  return (
+    <g>
+      <clipPath id={id('t')}><path d={tv} /></clipPath>
+      <path d={`M${100 - krk} ${b - 22} C${100 - krk} ${y - 4} ${100 - krk - 4} ${y + 2} ${100 - krk - 12} ${y + 6} Q100 ${y + 26} ${100 + krk + 12} ${y + 6} C${100 + krk + 4} ${y + 2} ${100 + krk} ${y - 4} ${100 + krk} ${b - 22} Z`} fill={url('n')} />
+      <path d={tv} fill={naTele ? latka : url('o')} />
+      {typ !== 'rolak' && <path d={`M${100 - krk - 7} ${y - 1} Q100 ${V ? y + 46 : y + 21} ${100 + krk + 7} ${y - 1} L${100 + krk} ${y - 7} H${100 - krk} Z`} fill={kuze} />}
+      {typ !== 'rolak' && <path d={`M${100 - krk} ${b - 16} H${100 + krk} V${y + 3} Q100 ${y + 13} ${100 - krk} ${y + 3} Z`} fill={url('n')} />}
+      {!dite && typ !== 'rolak' && <path d={`M${100 - krk - 3} ${y + 5} Q${100 - 9} ${y + 6} 97 ${y + 11} M${100 + krk + 3} ${y + 5} Q109 ${y + 6} 103 ${y + 11}`} fill="none" stroke={smichej(kuze, '#6d2a26', 0.5)} strokeWidth="1.5" strokeLinecap="round" opacity=".4" />}
+      <g clipPath={url('t')}>
+        {typ === 'tricko' && <g><path d={`M${100 - krk - 8} ${y - 1} Q100 ${y + 24} ${100 + krk + 8} ${y - 1}`} fill="none" stroke={tm} strokeWidth="5" /><path d={`M${100 - krk - 8} ${y - 2} Q100 ${y + 21} ${100 + krk + 8} ${y - 2}`} fill="none" stroke={sv} strokeWidth="1.4" />{vzhled.styl === 'metal' && <path d="M84 196 L92 188 L97 194 L104 184 L108 194 L118 187 L113 200 H88 Z" fill="#d8d8de" opacity=".85" />}</g>}
+        {typ === 'saty' && <g><path d={`M${100 - krk - 14} ${y - 2} C${100 - krk - 10} ${y + 16} 90 ${y + 24} 100 ${y + 28} C110 ${y + 24} ${100 + krk + 10} ${y + 16} ${100 + krk + 14} ${y - 2}`} fill="none" stroke={sv} strokeWidth="2.6" /><path d="M60 206 Q74 190 92 194 M140 206 Q126 190 108 194" fill="none" stroke={tm} strokeWidth="1.6" opacity=".6" /></g>}
+        {typ === 'rolak' && <g><path d={`M${100 - krk - 3} ${b - 3} Q100 ${b + 12} ${100 + krk + 3} ${b - 3} L${100 + krk + 6} ${y + 3} Q100 ${y + 17} ${100 - krk - 6} ${y + 3} Z`} fill={odstin(latka, 0.06)} /><path d={[-12, -6, 0, 6, 12].map((n) => `M${100 + n} ${b + 5 - Math.abs(n) * 0.2} L${100 + n * 1.2} ${y + 9 - Math.abs(n) * 0.25}`).join(' ')} stroke={tm} strokeWidth="1.3" opacity=".55" /></g>}
+        {typ === 'svetr' && <g fill="none"><path d={`M${100 - krk - 9} ${y} Q100 ${y + 25} ${100 + krk + 9} ${y}`} stroke={sv} strokeWidth="8" /><path d={`M${100 - krk - 5} ${y + 5} l3 5 M88 ${y + 11} l2 5 M100 ${y + 13} v5 M112 ${y + 11} l-2 5 M${100 + krk + 5} ${y + 5} l-3 5`} stroke={tm} strokeWidth="1.4" /><path d="M10 196 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6" stroke={odstin(latka, 0.5)} strokeWidth="2.4" opacity=".8" /></g>}
+        {typ === 'mikina' && <g><path d={`M${100 - krk - 22} ${y + 8} C${100 - krk - 14} ${y - 10} ${100 - krk - 4} ${y - 8} ${100 - krk - 6} ${y - 2} Q100 ${y + 28} ${100 + krk + 6} ${y - 2} C${100 + krk + 4} ${y - 8} ${100 + krk + 14} ${y - 10} ${100 + krk + 22} ${y + 8} Q100 ${y + 50} ${100 - krk - 22} ${y + 8} Z`} fill={odstin(latka, -0.16)} /><path d={`M${100 - krk - 14} ${y + 5} Q100 ${y + 36} ${100 + krk + 14} ${y + 5}`} fill="none" stroke={tm} strokeWidth="1.8" opacity=".7" /><path d={`M90 ${y + 19} V200 M110 ${y + 19} V200`} stroke="#f4f4f5" strokeWidth="2.6" strokeLinecap="round" /></g>}
+        {(typ === 'kosile' || typ === 'monterky') && <g><path d={`M${100 - krk - 4} ${y - 5} L100 ${y + 18} L87 ${y + 29} L${100 - krk - 14} ${y + 3} Z M${100 + krk + 4} ${y - 5} L100 ${y + 18} L113 ${y + 29} L${100 + krk + 14} ${y + 3} Z`} fill={odstin(latka, 0.24)} stroke={tm} strokeWidth="1" strokeLinejoin="round" /><path d={`M100 ${y + 19} V206`} stroke={tm} strokeWidth="1.6" /><circle cx="103.5" cy={y + 28} r="1.7" fill={odstin(latka, 0.7)} />{typ === 'monterky' && <g><path d={`M60 ${y + 5} L70 206 M140 ${y + 5} L130 206`} stroke="#e8b93c" strokeWidth="8" /><path d={`M60 ${y + 5} L70 206 M140 ${y + 5} L130 206`} stroke="#fff2c2" strokeWidth="1.6" /></g>}</g>}
+        {typ === 'bunda' && <g><path d={`M${100 - krk - 4} ${y - 3} L100 206 L${100 + krk + 4} ${y - 3} L112 206 H88 Z`} fill="#eceae6" /><path d={`M${100 - krk - 6} ${y - 5} L90 206 H60 L${100 - krk - 18} ${y + 8} Z M${100 + krk + 6} ${y - 5} L110 206 H140 L${100 + krk + 18} ${y + 8} Z`} fill={odstin(latka, 0.12)} stroke={tm} strokeWidth="1.2" /><path d={`M${100 - krk - 10} ${y + 2} L84 206 M${100 + krk + 10} ${y + 2} L116 206`} stroke="#e6c98a" strokeWidth="1.2" strokeDasharray="4 3" fill="none" /></g>}
+        {typ === 'sako' && <g><path d={`M${100 - krk - 3} ${y - 4} L100 ${y + 40} L${100 + krk + 3} ${y - 4} L124 206 H76 Z`} fill="#f7f6f3" /><path d={`M${100 - krk - 3} ${y - 4} L100 ${y + 15} L91 ${y + 25} L${100 - krk - 8} ${y + 4} Z M${100 + krk + 3} ${y - 4} L100 ${y + 15} L109 ${y + 25} L${100 + krk + 8} ${y + 4} Z`} fill="#fff" stroke="#cfccc6" strokeWidth=".9" />{male && <g><path d={`M95.5 ${y + 15} H104.5 L103 ${y + 22} H97 Z`} fill={p.shirt} /><path d={`M97 ${y + 22} H103 L108 206 H92 Z`} fill={p.shirt} /><path d={`M97 ${y + 30} L104 ${y + 25} M95 ${y + 38} L106 ${y + 31}`} stroke="#fff" strokeWidth="1.4" opacity=".4" /></g>}<path d={`M${100 - krk - 7} ${y - 3} L94 206 H64 L${100 - krk - 21} ${y + 9} L${100 - krk - 13} ${y + 12} Z M${100 + krk + 7} ${y - 3} L106 206 H136 L${100 + krk + 21} ${y + 9} L${100 + krk + 13} ${y + 12} Z`} fill={odstin(latka, 0.16)} stroke={tm} strokeWidth="1.1" strokeLinejoin="round" /><path d="M138 188 h12 v3 h-12 Z" fill="#f7f6f3" opacity=".9" /></g>}
+        {typ === 'plast' && <g><path d={`M${100 - krk - 3} ${y - 4} L100 ${y + 40} L${100 + krk + 3} ${y - 4} L116 206 H84 Z`} fill={['kuchar', 'michelin', 'pekar', 'cukrar', 'reznik'].includes(prace) ? '#f3f3f0' : '#7fb0c9'} /><path d={`M${100 - krk - 7} ${y - 3} L95 206 H66 L${100 - krk - 19} ${y + 8} Z M${100 + krk + 7} ${y - 3} L105 206 H134 L${100 + krk + 19} ${y + 8} Z`} fill="#fff" stroke="#b6c0c8" strokeWidth="1.2" strokeLinejoin="round" />{['lekar', 'chirurg', 'porodni', 'veterinar', 'sestra', 'lazenskylekar'].includes(prace) && <g fill="none"><path d={`M74 ${y + 2} C70 ${y + 30} 86 ${y + 34} 87 ${y + 22} M126 ${y + 2} C130 ${y + 26} 120 ${y + 32} 120 200`} stroke="#2f3a42" strokeWidth="3" strokeLinecap="round" /><circle cx="120" cy="200" r="4.4" fill="#aeb8c2" stroke="#2f3a42" strokeWidth="1.6" /></g>}{['kuchar', 'michelin', 'pekar', 'cukrar'].includes(prace) && <g fill="#c9c9c4">{[0, 1].map((i) => <g key={i}><circle cx="90" cy={y + 24 + i * 11} r="2" /><circle cx="110" cy={y + 24 + i * 11} r="2" /></g>)}</g>}</g>}
+        {typ === 'uniforma' && <g><path d={`M${100 - krk - 5} ${y - 5} L100 ${y + 17} L86 ${y + 26} L${100 - krk - 16} ${y + 4} Z M${100 + krk + 5} ${y - 5} L100 ${y + 17} L114 ${y + 26} L${100 + krk + 16} ${y + 4} Z`} fill={odstin(latka, 0.2)} stroke={tm} strokeWidth="1" /><path d={`M100 ${y + 17} V206`} stroke={tm} strokeWidth="2" /><path d={`M97.5 ${y + 17} H102.5 L105 206 H95 Z`} fill="#15181f" /><path d={`M${100 - s * 0.84} 183 L${100 - s * 0.5} 171 L${100 - s * 0.46} 177 L${100 - s * 0.8} 190 Z M${100 + s * 0.84} 183 L${100 + s * 0.5} 171 L${100 + s * 0.46} 177 L${100 + s * 0.8} 190 Z`} fill="#e0b84a" /><path d="M134 184 l2.6 5.2 5.6 .7 -4.1 4 1 5.6 -5.1 -2.7 -5.1 2.7 1 -5.6 -4.1 -4 5.6 -.7 Z" fill="#e0b84a" /></g>}
+        {typ === 'vezen' && <g><path d={`M${100 - krk - 8} ${y - 1} Q100 ${y + 24} ${100 + krk + 8} ${y - 1}`} fill="none" stroke="#8f4a14" strokeWidth="5" /><rect x="120" y="187" width="26" height="11" rx="2" fill="#f6f1e6" /><path d="M124 193 h18" stroke="#3a2a1a" strokeWidth="2.4" strokeDasharray="3 1.6" /></g>}
+        {naTele && <path d={tv} fill={url('x')} />}
+        {!naTele && <path d={`M${100 + s * 0.42} ${y} C${100 + s * 0.66} 184 ${100 + s * 0.62} 196 ${100 + s * 0.54} 206 H210 V${y} Z`} fill="#000" opacity=".16" />}
+        <path d={`M${100 - s * 0.7} 206 C${100 - s * 0.66} 194 ${100 - s * 0.62} 188 ${100 - s * 0.58} 184`} fill="none" stroke={tm} strokeWidth="1.8" opacity=".5" strokeLinecap="round" />
+      </g>
+      {vzhled.tetovani && !dite && typ !== 'rolak' && !dead && <path d={`M${100 + krk - 9} ${y - 5} q-3 -5 1 -8 q1 4 4 3 q-1 4 2 6 q-4 2 -7 -1 Z M${100 + krk - 12} ${y + 3} q3 -2 6 0`} fill="#27506b" stroke="#27506b" strokeWidth=".8" opacity=".75" />}
+      {vzhled.sperky && !dite && typ !== 'rolak' && !dead && <g fill="none"><path d={`M${100 - krk - 3} ${y + 1} Q100 ${y + 22} ${100 + krk + 3} ${y + 1}`} stroke="#f0cf6a" strokeWidth="2" /><circle cx="100" cy={y + 13.5} r="3" fill="#f7e3a1" stroke="#caa23a" strokeWidth="1" /></g>}
+    </g>
+  );
+}
+
+function Avatar({ size = 64, dead = false, ...postava }) {
+  const uid = useRef(`av${newId()}`).current;
+  const d = pripravPostavu({ ...postava, dead });
   const id = (x) => `${uid}${x}`;
   const url = (x) => `url(#${uid}${x})`;
-
-  /* --- Vlasy --- */
-  const u = p.ucesNovy;
-  const ples = stage === 'senior' && male && u % 2 === 1;
-  const kudrny = (body, polomer) => body.map(([x, y, q = 1], i) => <circle key={i} cx={x} cy={y} r={polomer * q} />);
-  const t = r.t;
-  let vzadu = null;
-  let vpredu = null;
-  let prameny = '';
-  if (stage === 'baby') {
-    vpredu = <path d={`M${L + 7} ${t + 7} C${L + 12} ${t - 3} ${R - 12} ${t - 4} ${R - 7} ${t + 7} C58 ${t + 2} 56 ${t + 5} 51 ${t + 6} C47 ${t + 3} 42 ${t + 3} ${L + 7} ${t + 7} Z M48 ${t + 1} C43 ${t - 5} 49 ${t - 10} 54 ${t - 6} C57 ${t - 3} 53 ${t} 51 ${t - 2} C54 ${t + 1} 52 ${t + 3} 48 ${t + 1} Z`} />;
-  } else if (male) {
-    if (ples) {
-      vpredu = <path d={`M${L - 1} ${s + 3} C${L - 3} ${s - 8} ${L} ${t + 11} ${L + 4} ${t + 9} C${L + 3} ${s - 6} ${L + 3} ${s - 2} ${L + 2} ${s + 3} Z M${R + 1} ${s + 3} C${R + 3} ${s - 8} ${R} ${t + 11} ${R - 4} ${t + 9} C${R - 3} ${s - 6} ${R - 3} ${s - 2} ${R - 2} ${s + 3} Z`} />;
-    } else if (u === 0) {
-      vpredu = <path d={`M${L - 1} ${s + 1} C${L - 4} ${t + 4} ${L + 6} ${t - 8} 49 ${t - 8} C${R - 4} ${t - 9} ${R + 5} ${t + 2} ${R + 1} ${s + 1} C${R - 1} ${s - 5} ${R - 2} ${t + 13} ${R - 5} ${t + 9} C${R - 14} ${t + 11} ${L + 17} ${t + 9} ${L + 10} ${t + 5} C${L + 5} ${t + 11} ${L + 2} ${s - 6} ${L - 1} ${s + 1} Z`} />;
-      prameny = `M${L + 10} ${t + 4} C48 ${t - 4} 60 ${t - 4} ${R - 3} ${t + 5} M${L + 13} ${t + 1} C49 ${t - 6} 58 ${t - 6} ${R - 6} ${t} M${L + 2} ${t + 8} C${L + 4} ${t + 2} ${L + 7} ${t} ${L + 10} ${t - 1}`;
-    } else if (u === 1) {
-      vpredu = <path d={`M${L - 1} ${s + 1} C${L - 5} ${t + 8} ${L - 3} ${t} ${L + 2} ${t - 1} L${L + 1} ${t - 5} L${L + 8} ${t - 4} L${L + 10} ${t - 9} L46 ${t - 6} L52 ${t - 11} L56 ${t - 6} L64 ${t - 9} L${R - 3} ${t - 3} L${R + 3} ${t - 3} L${R + 1} ${t + 3} C${R + 4} ${t + 8} ${R + 2} ${s - 4} ${R + 1} ${s + 1} C${R - 1} ${s - 5} ${R - 2} ${t + 13} ${R - 4} ${t + 9} L${R - 9} ${t + 13} L57 ${t + 8} L51 ${t + 14} L46 ${t + 8} L40 ${t + 13} L${L + 5} ${t + 9} C${L + 2} ${t + 14} ${L + 1} ${s - 5} ${L - 1} ${s + 1} Z`} />;
-      prameny = `M42 ${t - 4} L44 ${t + 5} M52 ${t - 6} L51 ${t + 6} M61 ${t - 4} L58 ${t + 4}`;
-    } else if (u === 2) {
-      vpredu = <g>{kudrny([[L + 1, s - 6, 0.8], [L + 1, t + 9], [L + 5, t + 2], [L + 12, t - 3], [50, t - 5, 1.05], [R - 12, t - 3], [R - 5, t + 2], [R - 1, t + 9], [R - 1, s - 6, 0.8], [L + 9, t + 6, 0.85], [45, t + 5, 0.9], [55, t + 5, 0.9], [R - 9, t + 6, 0.85]], 5.8)}</g>;
-      prameny = `M${L + 4} ${t + 4} a4 4 0 0 1 6 -4 M44 ${t - 3} a5 5 0 0 1 8 -1 M58 ${t - 1} a4 4 0 0 1 6 3 M48 ${t + 6} a3 3 0 0 0 5 0`;
-    } else if (u === 3) {
-      vpredu = <path d={`M${L} ${s} C${L - 2} ${t + 12} ${L - 2} ${t + 4} ${L + 4} ${t + 1} C${L + 3} ${t - 8} 46 ${t - 14} 58 ${t - 11} C${R + 1} ${t - 9} ${R + 3} ${t + 2} ${R + 1} ${t + 8} C${R + 2} ${s - 6} ${R + 1} ${s - 3} ${R} ${s} C${R - 1} ${s - 6} ${R - 2} ${t + 11} ${R - 5} ${t + 7} C58 ${t + 5} 46 ${t + 7} ${L + 6} ${t + 7} C${L + 3} ${t + 12} ${L + 1} ${s - 6} ${L} ${s} Z`} />;
-      prameny = `M${L + 7} ${t + 5} C${L + 9} ${t - 4} 50 ${t - 9} 60 ${t - 8} M44 ${t + 5} C46 ${t - 3} 56 ${t - 6} ${R - 4} ${t - 4} M54 ${t + 5} C57 ${t} 63 ${t - 1} ${R - 1} ${t + 2}`;
-    } else if (u === 4) {
-      vzadu = <path d={`M${L - 4} ${s} C${L - 5} ${t - 6} ${R + 5} ${t - 6} ${R + 4} ${s} C${R + 5} ${s + 12} ${R + 6} ${r.b - 6} ${R + 1} ${r.b} C${R - 6} ${r.b + 3} ${L + 6} ${r.b + 3} ${L - 1} ${r.b} C${L - 6} ${r.b - 6} ${L - 5} ${s + 12} ${L - 4} ${s} Z`} />;
-      vpredu = <path d={`M${L - 3} ${s + 12} C${L - 7} ${t + 4} ${L + 5} ${t - 8} 50 ${t - 8} C${R - 5} ${t - 8} ${R + 7} ${t + 4} ${R + 3} ${s + 12} C${R - 1} ${s} ${R - 3} ${t + 12} 52 ${t + 3} C${L + 7} ${t + 9} ${L + 1} ${s - 4} ${L - 3} ${s + 12} Z`} />;
-      prameny = `M52 ${t - 6} C${R - 9} ${t - 3} ${R - 1} ${t + 8} ${R + 1} ${s + 2} M49 ${t - 6} C${L + 9} ${t - 3} ${L + 1} ${t + 8} ${L - 1} ${s + 2} M51 ${t - 5} L52 ${t + 2}`;
-    } else {
-      vpredu = <path d={`M${L} ${s - 1} C${L - 3} ${t + 4} ${L + 7} ${t - 4} 50 ${t - 4} C${R - 7} ${t - 4} ${R + 3} ${t + 4} ${R} ${s - 1} C${R - 1} ${s - 7} ${R - 2} ${t + 12} ${R - 5} ${t + 8} C${R - 12} ${t + 6} ${L + 12} ${t + 6} ${L + 5} ${t + 8} C${L + 2} ${t + 12} ${L + 1} ${s - 7} ${L} ${s - 1} Z`} opacity=".93" />;
-    }
-  } else {
-    const ofina = u === 1 || u === 4;
-    if (u === 0) vzadu = <path d={`M${L - 4} ${s} C${L - 6} ${t - 8} ${R + 6} ${t - 8} ${R + 4} ${s} C${R + 6} ${s + 16} ${R + 6} ${r.b + 6} ${R + 4} 92 C${R - 4} 95 ${L + 4} 95 ${L - 4} 92 C${L - 6} ${r.b + 6} ${L - 6} ${s + 16} ${L - 4} ${s} Z`} />;
-    if (u === 1) vzadu = <path d={`M${L - 4} ${s} C${L - 6} ${t - 8} ${R + 6} ${t - 8} ${R + 4} ${s} C${R + 6} ${s + 10} ${R + 6} ${r.b - 8} ${R + 4} ${r.b - 1} C${R - 2} ${r.b + 3} ${L + 2} ${r.b + 3} ${L - 4} ${r.b - 1} C${L - 6} ${r.b - 8} ${L - 6} ${s + 10} ${L - 4} ${s} Z`} />;
-    if (u === 2) vzadu = <g><circle cx="50" cy={t - 9} r="8.5" /><path d={`M${L - 1} ${s} C${L - 3} ${t - 4} ${R + 3} ${t - 4} ${R + 1} ${s} C${R} ${s + 8} ${L} ${s + 8} ${L - 1} ${s} Z`} /></g>;
-    if (u === 3) vzadu = <path d={`M${L - 4} ${s} C${L - 7} ${t - 9} ${R + 7} ${t - 9} ${R + 4} ${s} C${R + 10} ${s + 7} ${R + 2} ${s + 14} ${R + 8} ${s + 21} C${R + 12} ${s + 28} ${R + 5} ${s + 33} ${R + 9} ${dite ? 82 : 92} C${R} 96 ${L} 96 ${L - 9} ${dite ? 82 : 92} C${L - 5} ${s + 33} ${L - 12} ${s + 28} ${L - 8} ${s + 21} C${L - 2} ${s + 14} ${L - 10} ${s + 7} ${L - 4} ${s} Z`} />;
-    if (u === 4) vzadu = dite ? <g><path d={`M${L + 1} ${s - 4} C${L - 14} ${s - 8} ${L - 15} ${s + 14} ${L - 7} ${s + 22} C${L - 6} ${s + 12} ${L - 1} ${s + 8} ${L + 1} ${s - 4} Z`} /><path d={`M${R - 1} ${s - 4} C${R + 14} ${s - 8} ${R + 15} ${s + 14} ${R + 7} ${s + 22} C${R + 6} ${s + 12} ${R + 1} ${s + 8} ${R - 1} ${s - 4} Z`} /></g>
-      : <path d={`M${R - 8} ${t + 1} C${R + 12} ${t - 6} ${R + 16} ${s + 4} ${R + 9} ${s + 20} C${R + 8} ${s + 28} ${R + 4} ${s + 32} ${R + 2} ${s + 34} C${R + 5} ${s + 20} ${R + 3} ${s + 6} ${R - 8} ${t + 10} Z`} />;
-    if (u === 5) vzadu = <g>{kudrny([[L - 3, s - 6], [L - 5, s + 3], [L - 5, s + 12], [L - 2, s + 20], [R + 3, s - 6], [R + 5, s + 3], [R + 5, s + 12], [R + 2, s + 20], [L + 4, t], [50, t - 5, 1.2], [R - 4, t]], 7.4)}</g>;
-    if (u === 5) {
-      vpredu = <g>{kudrny([[L + 2, t + 9], [L + 7, t + 3], [L + 14, t - 1], [50, t - 1, 1.05], [R - 14, t - 1], [R - 7, t + 3], [R - 2, t + 9], [45, t + 5, 0.8], [56, t + 5, 0.8]], 5.7)}</g>;
-      prameny = `M${L + 5} ${t + 5} a4 4 0 0 1 6 -4 M45 ${t - 1} a5 5 0 0 1 8 -1 M59 ${t + 1} a4 4 0 0 1 6 3 M${L - 6} ${s + 4} a4 4 0 0 0 4 5 M${R + 6} ${s + 4} a4 4 0 0 1 -4 5`;
-    } else if (ofina) {
-      vpredu = <path d={`M${L - 2} ${s + 6} C${L - 6} ${t} ${L + 6} ${t - 7} 50 ${t - 7} C${R - 6} ${t - 7} ${R + 6} ${t} ${R + 2} ${s + 6} C${R} ${s} ${R - 1} ${t + 17} ${R - 4} ${t + 14} C${R - 11} ${t + 16.5} 58 ${t + 14} 54 ${t + 15.5} C49 ${t + 16.5} 45 ${t + 14} 41 ${t + 15.5} C38 ${t + 16} ${L + 7} ${t + 15} ${L + 4} ${t + 14} C${L + 1} ${t + 17} ${L} ${s} ${L - 2} ${s + 6} Z`} />;
-      prameny = `M42 ${t - 5} C39 ${t + 2} 39 ${t + 9} 40 ${t + 14} M50 ${t - 6} C49 ${t + 2} 49 ${t + 9} 49 ${t + 15} M58 ${t - 5} C60 ${t + 2} 60 ${t + 9} 59 ${t + 14}`;
-    } else if (u === 2) {
-      vpredu = <path d={`M${L - 1} ${s} C${L - 4} ${t} ${L + 7} ${t - 6} 50 ${t - 6} C${R - 7} ${t - 6} ${R + 4} ${t} ${R + 1} ${s} C${R - 2} ${s - 8} ${R - 5} ${t + 9} 50 ${t + 5} C${L + 5} ${t + 9} ${L + 2} ${s - 8} ${L - 1} ${s} Z`} />;
-      prameny = `M50 ${t - 4} C${L + 11} ${t} ${L + 4} ${t + 6} ${L + 2} ${s - 5} M50 ${t - 4} C${R - 11} ${t} ${R - 4} ${t + 6} ${R - 2} ${s - 5} M50 ${t - 5} V${t + 4} M46 ${t - 15} C51 ${t - 17} 55 ${t - 12} 54 ${t - 7}`;
-    } else {
-      vpredu = <path d={`M${L - 3} ${s + 13} C${L - 8} ${t + 2} ${L + 5} ${t - 8} 50 ${t - 8} C${R - 4} ${t - 8} ${R + 8} ${t + 2} ${R + 3} ${s + 13} C${R} ${s + 2} ${R - 2} ${t + 15} 57 ${t + 2} C49 ${t + 12} ${L + 5} ${t + 13} ${L + 2} ${s - 1} C${L} ${s + 4} ${L - 1} ${s + 8} ${L - 3} ${s + 13} Z`} />;
-      prameny = `M57 ${t - 5} C48 ${t + 4} ${L + 8} ${t + 6} ${L + 1} ${s - 4} M53 ${t - 7} C44 ${t} ${L + 5} ${t + 3} ${L - 1} ${s + 1} M59 ${t - 5} C${R - 6} ${t + 1} ${R - 1} ${t + 10} ${R + 1} ${s + 3}`;
-    }
-  }
-
-  /* --- Oblečení --- */
-  const uniforma = !dead && !vezen && stage !== 'baby' && stage !== 'child' && UNIFORMY[prace];
-  const typ = vezen ? 'vezen' : uniforma ? uniforma.typ : dite ? (p.odev === 2 ? 'mikina' : 'tricko') : stage === 'teen' ? ['tricko', 'mikina'][p.odev % 2] : ['tricko', 'kosile', 'mikina', 'svetr', 'sako'][p.odev];
-  const latka = vezen ? '#d97a2b' : uniforma ? uniforma.barva : typ === 'sako' ? odstin(p.shirt, -0.55) : p.shirt;
-  const sirka = stage === 'baby' ? 27 : stage === 'child' ? 31 : male ? 42 : 36;
-  const ramena = `M${50 - sirka} 101 C${50 - sirka + 1} 88 ${50 - sirka * 0.72} 84 ${50 - sirka * 0.36} 80.5 C44 ${dite ? 79 : 78} 56 ${dite ? 79 : 78} ${50 + sirka * 0.36} 80.5 C${50 + sirka * 0.72} 84 ${50 + sirka - 1} 88 ${50 + sirka} 101 Z`;
-  const krk = male && !dite ? 8.4 : dite ? 6.4 : 6.8;
-  const usta = nadseny ? 'usmev' : vesely ? 'mirny' : smutny ? 'smutek' : 'klid';
-  const rty = male || dite ? odstin(kuze, -0.33) : '#c4545a';
-  const vrasky = stage === 'senior' ? 0.5 : age > 48 ? 0.26 : 0;
-  const maVousy = male && age >= 20 && p.vousy > 0;
-
+  const v = tvarVlasu(d.r, d.p.ucesNovy, d.male, d.ples, 206);
+  const [svetle, tmave] = POZADI_HLAV[d.p.pozadi];
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label="Podobizna postavy" className="block rounded-full" style={{ flex: 'none', filter: dead ? 'grayscale(1)' : 'none' }}>
+    <svg viewBox="0 0 200 200" width={size} height={size} role="img" aria-label="Podobizna postavy" className="block rounded-full" style={{ flex: 'none', filter: dead ? 'grayscale(1)' : 'none' }}>
+      <BarvyPostavy d={d} id={id} />
       <defs>
-        <clipPath id={id('c')}><circle cx="50" cy="50" r="50" /></clipPath>
-        <clipPath id={id('f')}><path d={oblicej} /></clipPath>
-        <clipPath id={id('t')}><path d={ramena} /></clipPath>
-        <linearGradient id={id('b')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={POZADI_HLAV[p.pozadi][0]} /><stop offset="1" stopColor={POZADI_HLAV[p.pozadi][1]} /></linearGradient>
-        <linearGradient id={id('k')} x1="0.15" y1="0" x2="0.95" y2="0.9"><stop offset="0" stopColor={odstin(kuze, 0.16)} /><stop offset=".5" stopColor={kuze} /><stop offset="1" stopColor={kuzeTma} /></linearGradient>
-        <linearGradient id={id('h')} x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stopColor={vlasySvetlo} /><stop offset=".42" stopColor={vlasy} /><stop offset="1" stopColor={vlasyTma} /></linearGradient>
-        <linearGradient id={id('o')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={odstin(latka, 0.1)} /><stop offset="1" stopColor={odstin(latka, -0.28)} /></linearGradient>
-        <radialGradient id={id('l')}><stop offset="0" stopColor="#e4574d" stopOpacity={dite ? 0.42 : male ? 0.16 : 0.27} /><stop offset="1" stopColor="#e4574d" stopOpacity="0" /></radialGradient>
+        <clipPath id={id('c')}><circle cx="100" cy="100" r="100" /></clipPath>
+        <radialGradient id={id('b')} cx=".4" cy=".28" r=".85"><stop offset="0" stopColor={odstin(svetle, 0.22)} /><stop offset=".55" stopColor={svetle} /><stop offset="1" stopColor={tmave} /></radialGradient>
       </defs>
       <g clipPath={url('c')}>
-        <rect width="100" height="100" fill={url('b')} />
-        {vzadu && <g fill={vlasyTma}>{vzadu}</g>}
-        {/* krk a oblečení */}
-        <path d={`M${50 - krk} ${r.b - 12} L${50 - krk - 0.6} 81 Q50 91 ${50 + krk + 0.6} 81 L${50 + krk} ${r.b - 12} Z`} fill={kuze} />
-        <path d={`M${50 - krk} ${r.b - 7} Q50 ${r.b + 9} ${50 + krk} ${r.b - 7} L${50 + krk + 0.3} ${r.b + 4} Q50 ${r.b + 11} ${50 - krk - 0.3} ${r.b + 1} Z`} fill={kuzeStin} opacity=".5" />
-        <path d={ramena} fill={url('o')} />
-        <path d={`M${50 - krk - 2.5} 80 Q50 ${typ === 'sako' || typ === 'kosile' || typ === 'plast' ? 97 : 91} ${50 + krk + 2.5} 80 L${50 + krk} 77 L${50 - krk} 77 Z`} fill={kuze} />
-        <path d={`M${50 - krk} 79 Q50 87 ${50 + krk} 79 L${50 + krk} 76 L${50 - krk} 76 Z`} fill={kuzeStin} opacity=".28" />
-        <g clipPath={url('t')}>
-          {typ === 'tricko' && <path d={`M${50 - krk - 3} 79.5 Q50 93 ${50 + krk + 3} 79.5`} fill="none" stroke={odstin(latka, -0.3)} strokeWidth="1.8" />}
-          {typ === 'svetr' && <g fill="none" stroke={odstin(latka, 0.22)}><path d={`M${50 - krk - 3} 80 Q50 93 ${50 + krk + 3} 80`} strokeWidth="3.4" /><path d="M8 95 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3" strokeWidth="1.3" opacity=".75" /></g>}
-          {typ === 'mikina' && <g><path d={`M${50 - krk - 8} 83 C${50 - krk - 4} 77 ${50 - krk} 78 ${50 - krk - 1} 80 Q50 95 ${50 + krk + 1} 80 C${50 + krk} 78 ${50 + krk + 4} 77 ${50 + krk + 8} 83 Q50 103 ${50 - krk - 8} 83 Z`} fill={odstin(latka, -0.2)} /><path d="M45 91 V99 M55 91 V99" stroke="#f4f4f5" strokeWidth="1.2" strokeLinecap="round" /></g>}
-          {(typ === 'kosile' || typ === 'monterky') && <g><path d={`M${50 - krk - 1.5} 78 L50 90 L43 96 L${50 - krk - 6} 82 Z M${50 + krk + 1.5} 78 L50 90 L57 96 L${50 + krk + 6} 82 Z`} fill={odstin(latka, 0.18)} stroke={odstin(latka, -0.3)} strokeWidth=".5" /><path d="M50 91 V101" stroke={odstin(latka, -0.34)} strokeWidth=".8" /><circle cx="50" cy="96" r=".9" fill={odstin(latka, 0.6)} />{typ === 'monterky' && <path d="M31 84 L35 101 M69 84 L65 101" stroke="#e8b93c" strokeWidth="3.4" />}</g>}
-          {typ === 'sako' && <g><path d={`M${50 - krk - 1} 79 L50 97 L${50 + krk + 1} 79 L60 101 L40 101 Z`} fill="#f4f4f2" />{male && <path d="M48.3 91 L51.7 91 L53 101 L47 101 Z M48 88.5 L52 88.5 L51.5 91.5 L48.5 91.5 Z" fill={p.shirt} />}<path d={`M${50 - krk - 3} 79 L46 101 L32 101 L${50 - krk - 10} 85 Z M${50 + krk + 3} 79 L54 101 L68 101 L${50 + krk + 10} 85 Z`} fill={odstin(latka, 0.12)} stroke={odstin(latka, -0.4)} strokeWidth=".5" /></g>}
-          {typ === 'plast' && <g><path d={`M${50 - krk - 1} 79 L50 96 L${50 + krk + 1} 79 L58 101 L42 101 Z`} fill="#8fb8cf" /><path d={`M${50 - krk - 3} 79 L47 101 L33 101 L${50 - krk - 9} 84 Z M${50 + krk + 3} 79 L53 101 L67 101 L${50 + krk + 9} 84 Z`} fill="#fff" stroke="#b9c3c9" strokeWidth=".6" />{prace === 'lekar' && <path d="M37 82 C35 96 43 98 43 92 M63 82 C65 94 60 97 60 99" fill="none" stroke="#3f4a52" strokeWidth="1.6" />}</g>}
-          {typ === 'uniforma' && <g><path d={`M${50 - krk - 2} 78 L50 89 L43 94 L${50 - krk - 7} 82 Z M${50 + krk + 2} 78 L50 89 L57 94 L${50 + krk + 7} 82 Z`} fill={odstin(latka, 0.16)} /><path d="M50 89 V101" stroke={odstin(latka, -0.4)} /><path d="M20 86 L31 83 L32 86 L21 89.5 Z M80 86 L69 83 L68 86 L79 89.5 Z" fill="#e0b84a" /><path d="M66 92 l1.3 2.6 2.8 .3 -2 2 .5 2.8 -2.6 -1.3 -2.6 1.3 .5 -2.8 -2 -2 2.8 -.3 Z" fill="#e0b84a" /></g>}
-          {typ === 'vezen' && <path d={`M${50 - krk - 3} 79.5 Q50 93 ${50 + krk + 3} 79.5`} fill="none" stroke="#8f4a14" strokeWidth="2" />}
-          <path d={`M${50 + sirka * 0.45} 80 C${50 + sirka * 0.6} 90 ${50 + sirka * 0.55} 96 ${50 + sirka * 0.5} 101 L100 101 L100 80 Z`} fill="#000" opacity=".13" />
+        <rect width="200" height="200" fill={url('b')} />
+        <g transform="translate(100 102) scale(1.06) translate(-100 -98)">
+          <HlavaVzadu d={d} v={v} url={url} />
+          <Popsi d={d} id={id} url={url} />
+          <HlavaVpredu d={d} v={v} id={id} url={url} />
+          <VlasyPresRamena d={d} v={v} url={url} dole={206} />
         </g>
-        {!male && stage !== 'baby' && [0, 3].includes(u) && <g fill={url('h')}><path d={`M${L - 3} ${s + 4} C${L - 7} ${s + 20} ${L - 7} 84 ${L - 8} 101 L${L + 7} 101 C${L + 8} 88 ${L + 2} 80 ${L + 2.5} 72 C${L + 2} ${s + 22} ${L + 1} ${s + 14} ${L - 3} ${s + 4} Z`} /><path d={`M${R + 3} ${s + 4} C${R + 7} ${s + 20} ${R + 7} 84 ${R + 8} 101 L${R - 7} 101 C${R - 8} 88 ${R - 2} 80 ${R - 2.5} 72 C${R - 2} ${s + 22} ${R - 1} ${s + 14} ${R + 3} ${s + 4} Z`} /></g>}
-        {/* uši */}
-        {[[L, -1], [R, 1]].map(([x, z]) => <g key={z}><ellipse cx={x + z * 0.8} cy={oy + 2.4} rx="3.4" ry="5" fill={z < 0 ? kuze : kuzeTma} /><path d={`M${x + z * 1.8} ${oy - 0.4} q${z * 1.6} 2.4 ${-z * 0.4} 4.6`} fill="none" stroke={kuzeStin} strokeWidth=".9" strokeLinecap="round" opacity=".7" />{!male && !dite && p.oci !== 2 && <circle cx={x + z * 1.4} cy={oy + 7.6} r="1.2" fill="#f0cf6a" />}</g>)}
-        {/* obličej */}
-        <path d={oblicej} fill={url('k')} />
-        <g clipPath={url('f')}>
-          <path d={`M${R + 2} ${t} L${R + 2} ${r.b + 4} L48 ${r.b + 4} C${R - 8} ${r.b - 8} ${R - 3} ${s + 8} ${R - 4} ${t} Z`} fill={kuzeStin} opacity=".2" />
-          <circle cx={50 - ox - 4} cy={ny + 1} r={dite ? 7.5 : 7} fill={url('l')} /><circle cx={50 + ox + 4} cy={ny + 1} r={dite ? 7.5 : 7} fill={url('l')} />
-          {p.pihy && <g fill={odstin(kuze, -0.42)} opacity=".6">{[[-12, 0], [-9, 1.6], [-14, 2.4], [-6.5, -0.4], [12, 0], [9, 1.6], [14, 2.4], [6.5, -0.4]].map(([x, y]) => <circle key={x} cx={50 + x} cy={ny - 1.6 + y} r=".62" />)}</g>}
-          {maVousy && p.vousy === 1 && <path d={`M${L} ${ny - 2} C${L + 3} ${ny + 5} 42 ${ny + 1} 50 ${ny + 2.6} C58 ${ny + 1} ${R - 3} ${ny + 5} ${R} ${ny - 2} V${r.b + 4} H${L} Z`} fill={vlasyTma} opacity=".3" />}
-          {maVousy && p.vousy === 4 && <path d={`M${L - 1} ${oy + 2} C${L + 2} ${ny + 3} ${L + 5} ${ny + 5} 41 ${ny + 3.6} C45 ${ny + 1.6} 48 ${ny + 1.8} 50 ${ny + 2.6} C52 ${ny + 1.8} 55 ${ny + 1.6} 59 ${ny + 3.6} C${R - 5} ${ny + 5} ${R - 2} ${ny + 3} ${R + 1} ${oy + 2} V${r.b + 4} H${L - 1} Z`} fill={url('h')} />}
-          {maVousy && p.vousy === 3 && <path d={`M43 ${uy + 4} Q50 ${uy + 2} 57 ${uy + 4} L56 ${r.b + 3} H44 Z`} fill={url('h')} />}
-          {vpredu && !dead && <path d={`M${L} ${t + 6} H${R} V${t + 13} Q50 ${t + 18} ${L} ${t + 13} Z`} fill={kuzeStin} opacity={ples || stage === 'baby' ? 0 : 0.16} />}
-        </g>
-        {maVousy && p.vousy === 4 && <path d={`M${50 - r.k - 5} ${r.b - 5} Q50 ${r.b + 8} ${50 + r.k + 5} ${r.b - 5} Q50 ${r.b + 1} ${50 - r.k - 5} ${r.b - 5} Z`} fill={vlasyTma} />}
-        {vrasky > 0 && <g fill="none" stroke={kuzeStin} strokeWidth=".9" strokeLinecap="round" opacity={vrasky + 0.15}>
-          <path d={`M${50 - ox - 6.6} ${oy + 1} l-2.6 -1.2 M${50 - ox - 6.4} ${oy + 2.6} l-2.6 .6 M${50 + ox + 6.6} ${oy + 1} l2.6 -1.2 M${50 + ox + 6.4} ${oy + 2.6} l2.6 .6 M${50 - ox - 2.6} ${oy + 5} q2.8 1.5 5.4 .2 M${50 + ox + 2.6} ${oy + 5} q-2.8 1.5 -5.4 .2 M42 ${ny + 1} Q39.5 ${ny + 4} 40.5 ${uy + 1} M58 ${ny + 1} Q60.5 ${ny + 4} 59.5 ${uy + 1}`} />
-          {stage === 'senior' && <path d={`M42 ${t + 11} Q50 ${t + 9.6} 58 ${t + 11} M43 ${t + 14} Q50 ${t + 12.8} 57 ${t + 14}`} />}
-        </g>}
-        {/* oči */}
-        {[-1, 1].map((z) => {
-          const x = 50 + z * ox;
-          const horni = `M${x - ow} ${oy + 0.5} Q${x - z * 0.4} ${oy - oh * 1.75} ${x + ow} ${oy + (z > 0 ? -0.4 : 0.5)}`;
-          return dead ? <path key={z} d={`M${x - ow} ${oy} Q${x} ${oy + 3} ${x + ow} ${oy}`} fill="none" stroke="#2b2320" strokeWidth="1.5" strokeLinecap="round" /> : (
-            <g key={z}>
-              <path d={`${horni} Q${x} ${oy + oh * 1.55} ${x - ow} ${oy + 0.5} Z`} fill="#fbfaf8" />
-              <clipPath id={id(`e${z}`)}><path d={`${horni} Q${x} ${oy + oh * 1.55} ${x - ow} ${oy + 0.5} Z`} /></clipPath>
-              <g clipPath={url(`e${z}`)}>
-                <circle cx={x} cy={oy - 0.1} r={oh * 0.98} fill={odstin(p.eyes, -0.45)} /><circle cx={x} cy={oy} r={oh * 0.8} fill={p.eyes} /><circle cx={x} cy={oy + oh * 0.3} r={oh * 0.45} fill={odstin(p.eyes, 0.3)} opacity=".7" />
-                <circle cx={x} cy={oy - 0.1} r={oh * 0.42} fill="#14100e" /><path d={`M${x - ow} ${oy - oh * 1.2} H${x + ow} V${oy - oh * 0.55} H${x - ow} Z`} fill="#000" opacity=".16" />
-              </g>
-              <circle cx={x - oh * 0.32} cy={oy - oh * 0.38} r={oh * 0.26} fill="#fff" />
-              <path d={horni} fill="none" stroke="#2a1f1b" strokeWidth={male || dite ? 1.1 : 1.5} strokeLinecap="round" />
-              {!male && stage !== 'baby' && <path d={`M${x + z * ow} ${oy} l${z * 1.8} -1.5 M${x + z * ow * 0.7} ${oy - oh * 0.72} l${z * 1.2} -1.6`} stroke="#2a1f1b" strokeWidth=".9" strokeLinecap="round" />}
-              {!dite && <path d={`M${x - ow * 0.86} ${oy - oh * 1.15} Q${x} ${oy - oh * 1.85} ${x + ow * 0.86} ${oy - oh * 1.15}`} fill="none" stroke={kuzeStin} strokeWidth=".7" opacity=".6" />}
-            </g>
-          );
-        })}
-        {/* obočí */}
-        <g fill={stage === 'baby' ? kuzeStin : seda > 0.35 ? vlasyTma : odstin(p.hair, -0.2)} opacity={stage === 'baby' ? 0.55 : 0.95}>
-          {[-1, 1].map((z) => {
-            const v = male ? 2.1 : 1.35;
-            const vnitrni = 50 + z * (ox - ow + 0.2);
-            const vnejsi = 50 + z * (ox + ow + 1);
-            const y = oy - oh - (dite ? 4 : 3.7);
-            const y1 = y + (smutny ? -1.6 : 0.5);
-            const y2 = y + (smutny ? 1.3 : 0.7);
-            return <path key={z} d={`M${vnitrni} ${y1} Q${50 + z * ox} ${y - 1.7} ${vnejsi} ${y2} Q${50 + z * ox} ${y - 1.7 + v} ${vnitrni} ${y1 + v} Z`} />;
-          })}
-        </g>
-        {/* nos */}
-        <g fill="none" strokeLinecap="round">
-          {!dite && <path d={`M${51.6 + (p.nos === 2 ? 0.6 : 0)} ${oy + 1} C52 ${oy + 4} ${53.4 + p.nos * 0.5} ${ny - 3} ${53 + p.nos * 0.5} ${ny - 0.6}`} stroke={kuzeStin} strokeWidth="1" opacity=".42" />}
-          <path d={dite ? `M48 ${ny} Q50 ${ny + 1.6} 52 ${ny}` : `M${46.8 - p.nos * 0.4} ${ny - 0.6} Q${47 - p.nos * 0.3} ${ny + 1.4} 49 ${ny + 0.8} Q50 ${ny + 2} 51 ${ny + 0.8} Q${53 + p.nos * 0.3} ${ny + 1.4} ${53.2 + p.nos * 0.4} ${ny - 0.6}`} stroke={kuzeStin} strokeWidth="1.15" opacity=".85" />
-          <ellipse cx="49.4" cy={ny - 1.6} rx="1.3" ry=".9" fill="#fff" opacity=".28" />
-        </g>
-        {/* ústa */}
-        {stage === 'baby' && !dead ? <g><path d={`M45.5 ${uy - 1} Q50 ${uy + (smutny ? -3 : 5.5)} 54.5 ${uy - 1} Q50 ${uy + (smutny ? 0 : 1)} 45.5 ${uy - 1} Z`} fill="#b8433f" /></g>
-          : usta === 'usmev' && !dead ? (
-            <g><path d={`M42.6 ${uy - 0.6} Q50 ${uy + 1} 57.4 ${uy - 0.6} Q55.5 ${uy + 6.2} 50 ${uy + 6.2} Q44.5 ${uy + 6.2} 42.6 ${uy - 0.6} Z`} fill="#7c2a2a" stroke={rty} strokeWidth="1.1" strokeLinejoin="round" /><path d={`M44 ${uy + 0.3} Q50 ${uy + 1.6} 56 ${uy + 0.3} Q55.2 ${uy + 2.7} 50 ${uy + 2.8} Q44.8 ${uy + 2.7} 44 ${uy + 0.3} Z`} fill="#fff" /><path d={`M46.5 ${uy + 5} Q50 ${uy + 3.4} 53.5 ${uy + 5} Q50 ${uy + 6.4} 46.5 ${uy + 5} Z`} fill="#d9686a" /></g>
-          ) : (
-            <g>
-              <path d={{ mirny: `M43.5 ${uy} Q47 ${uy - 0.8} 48.6 ${uy - 0.4} Q50 ${uy + 0.4} 51.4 ${uy - 0.4} Q53 ${uy - 0.8} 56.5 ${uy} Q50 ${uy + 5.4} 43.5 ${uy} Z`, klid: `M44 ${uy + 0.6} Q47.5 ${uy - 1.2} 50 ${uy - 0.3} Q52.5 ${uy - 1.2} 56 ${uy + 0.6} Q50 ${uy + 3.4} 44 ${uy + 0.6} Z`, smutek: `M44 ${uy + 2.4} Q47.5 ${uy - 1} 50 ${uy - 0.2} Q52.5 ${uy - 1} 56 ${uy + 2.4} Q50 ${uy + 2.6} 44 ${uy + 2.4} Z`, usmev: `M43.5 ${uy} Q50 ${uy + 5.4} 56.5 ${uy} Z` }[usta]} fill={rty} />
-              <path d={{ mirny: `M42.8 ${uy - 0.4} Q50 ${uy + 3.4} 57.2 ${uy - 0.4}`, klid: `M43.6 ${uy + 0.6} Q50 ${uy + 1.6} 56.4 ${uy + 0.6}`, smutek: `M43.6 ${uy + 2.8} Q50 ${uy - 0.4} 56.4 ${uy + 2.8}`, usmev: `M42.8 ${uy - 0.4} Q50 ${uy + 3.4} 57.2 ${uy - 0.4}` }[usta]} fill="none" stroke="#6b2622" strokeWidth="1.1" strokeLinecap="round" />
-            </g>
-          )}
-        {maVousy && (p.vousy === 2 || p.vousy === 3) && <path d={`M50 ${ny + 2.6} C46 ${ny + 1.6} 42 ${ny + 4} 40.5 ${uy + 1.6} C44 ${uy + 0.6} 47 ${uy - 0.8} 50 ${uy - 0.8} C53 ${uy - 0.8} 56 ${uy + 0.6} 59.5 ${uy + 1.6} C58 ${ny + 4} 54 ${ny + 1.6} 50 ${ny + 2.6} Z`} fill={url('h')} />}
-        {/* vlasy vpředu */}
-        {vpredu && <g fill={url('h')}>{vpredu}</g>}
-        {prameny && !ples && <path d={prameny} fill="none" stroke={vlasySvetlo} strokeWidth="1" strokeLinecap="round" opacity=".55" />}
-        {!male && u === 4 && stage !== 'baby' && (dite ? <g fill={p.shirt}><circle cx={L - 1} cy={s - 3} r="2.6" /><circle cx={R + 1} cy={s - 3} r="2.6" /></g> : <circle cx={R + 1} cy={t + 4} r="2.6" fill={p.shirt} />)}
-        {/* brýle */}
-        {(p.bryle || (stage === 'senior' && p.nos !== 1)) && stage !== 'baby' && (
-          <g fill="#fff" fillOpacity=".1" stroke={stage === 'senior' ? '#8b6b3e' : '#26262b'} strokeWidth="1.3">
-            <rect x={50 - ox - 6.2} y={oy - 4.8} width="12.4" height="10" rx={p.tvar === 2 ? 5 : 3} /><rect x={50 + ox - 6.2} y={oy - 4.8} width="12.4" height="10" rx={p.tvar === 2 ? 5 : 3} />
-            <path d={`M${50 - ox + 6.2} ${oy - 1} q${ox - 6.2} -1.8 ${2 * (ox - 6.2)} 0 M${50 - ox - 6.2} ${oy - 1.6} L${L} ${oy - 0.6} M${50 + ox + 6.2} ${oy - 1.6} L${R} ${oy - 0.6}`} fill="none" />
-          </g>
-        )}
-        {prace === 'policista' && uniforma && <g><path d={`M${L - 3} ${t + 6} C${L - 6} ${t - 8} 38 ${t - 14} 50 ${t - 14} C62 ${t - 14} ${R + 6} ${t - 8} ${R + 3} ${t + 6} Q50 ${t + 1} ${L - 3} ${t + 6} Z`} fill="#1f3a5f" /><path d={`M${L - 2} ${t + 6} Q50 ${t} ${R + 2} ${t + 6} L${R} ${t + 11} Q50 ${t + 14} ${L} ${t + 11} Z`} fill="#101a29" /><circle cx="50" cy={t - 5} r="3" fill="#e0b84a" /></g>}
-        {prace === 'vojak' && uniforma && <g><path d={`M${L - 2} ${t + 8} C${L - 5} ${t - 6} 42 ${t - 11} 56 ${t - 10} C${R + 6} ${t - 9} ${R + 9} ${t} ${R + 5} ${t + 7} C${R - 2} ${t + 4} 50 ${t + 3} ${L - 2} ${t + 8} Z`} fill="#6b2f36" /><path d={`M${L - 2} ${t + 8} Q50 ${t + 2} ${R + 4} ${t + 7}`} fill="none" stroke="#3e191e" strokeWidth="1.6" /><circle cx={L + 9} cy={t} r="2.2" fill="#e0b84a" /></g>}
-        {prace === 'kuchar' && uniforma && <path d={`M${L} ${t + 7} L${L - 1} ${t - 2} C${L - 9} ${t - 10} ${L + 4} ${t - 20} 42 ${t - 14} C46 ${t - 21} 58 ${t - 21} 60 ${t - 13} C${R - 2} ${t - 19} ${R + 9} ${t - 9} ${R + 1} ${t - 2} L${R} ${t + 7} Q50 ${t + 3} ${L} ${t + 7} Z`} fill="#f6f6f3" stroke="#c9c9c4" strokeWidth=".7" />}
-        <circle cx="50" cy="50" r="49.3" fill="none" stroke="#fff" strokeOpacity=".08" strokeWidth="1.4" />
+        <circle cx="100" cy="100" r="98.8" fill="none" stroke="#fff" strokeOpacity=".1" strokeWidth="2.4" />
       </g>
+    </svg>
+  );
+}
+
+// Celá postava. Tělo navazuje na poprsí ve stejném měřítku; „telo“ je kondice z vizáže (0 až 100)
+function Postava({ vyska = 320, telo = 55, dead = false, ...postava }) {
+  const uid = useRef(`po${newId()}`).current;
+  const d = pripravPostavu({ ...postava, dead });
+  const id = (x) => `${uid}${x}`;
+  const url = (x) => `url(#${uid}${x})`;
+  const { r, male, dite, stage, kuze, latka, typ, p, age, vzhled } = d;
+  const s = r.ramena;
+  const plnost = dite ? 0 : Math.max(-0.35, Math.min(1, (52 - telo) / 42));
+  const m = { baby: { pas: 246, bok: 262, kotnik: 306, wa: 40, hp: 40 }, child: { pas: 266, bok: 294, kotnik: 412, wa: 38, hp: 39 }, teen: { pas: 294, bok: 338, kotnik: 548, wa: male ? 46 : 39, hp: male ? 45 : 47 }, adult: { pas: 302, bok: 350, kotnik: 588, wa: male ? 54 : 43, hp: male ? 51 : 53 }, senior: { pas: 300, bok: 344, kotnik: 562, wa: male ? 57 : 50, hp: male ? 52 : 55 } }[stage];
+  const wa = m.wa + plnost * (male ? 22 : 17);
+  const hp = m.hp + plnost * 12;
+  const zapesti = m.bok + (dite ? -4 : 4);
+  const spodek = m.kotnik + (dite ? 20 : 26);
+  const sukne = !male && !dite && ['kosile', 'svetr', 'rolak', 'saty'].includes(typ) && p.tvar % 2 === 0 && !d.uniforma;
+  const kalhoty = typ === 'vezen' ? latka : ['sako', 'uniforma', 'monterky'].includes(typ) ? odstin(latka, -0.18) : typ === 'plast' ? '#48525f' : vzhled.styl === 'metal' ? '#17181d' : vzhled.styl === 'sport' ? '#2a3550' : dite ? '#4a5f86' : stage === 'senior' ? '#5d5548' : ['#34496b', '#2b3140', '#6a5a45', '#3f4b3e'][p.nos + (p.pihy ? 1 : 0)];
+  const boty = ['sako', 'uniforma', 'plast'].includes(typ) ? '#1a1a1f' : typ === 'monterky' ? '#5a4026' : vzhled.styl === 'metal' ? '#101013' : '#eceaea';
+  const kratky = typ === 'tricko' || typ === 'saty';
+  const dlouhy = typ === 'plast';
+  const lem = dlouhy ? m.bok + 92 : typ === 'sako' || typ === 'bunda' ? m.bok + 12 : m.bok - 4;
+  const loket = (206 + zapesti) / 2;
+  const sr = dite ? 10 : male ? 14.5 : 11;
+  const vlasyDole = dite ? 212 : 224;
+  const v = tvarVlasu(r, p.ucesNovy, male, d.ples, vlasyDole);
+  const horni = `M${100 - s * 0.74} 204 L${100 - s * 0.68} 214 C${100 - wa - 3} 248 ${100 - wa} ${m.pas - 14} ${100 - wa} ${m.pas} C${100 - wa} ${m.pas + 18} ${100 - hp - 3} ${m.bok - 12} ${100 - hp - (dlouhy ? 12 : 3)} ${lem} Q100 ${lem + 9} ${100 + hp + (dlouhy ? 12 : 3)} ${lem} C${100 + hp + 3} ${m.bok - 12} ${100 + wa} ${m.pas + 18} ${100 + wa} ${m.pas} C${100 + wa} ${m.pas - 14} ${100 + wa + 3} 248 ${100 + s * 0.68} 214 L${100 + s * 0.74} 204 Z`;
+  const ruka = (z) => {
+    const x = 100 + z * (s - sr * 0.98);
+    return { rukav: `M${100 + z * s} 203 C${100 + z * (s + 5)} 226 ${x + z * (sr + 5)} ${loket - 10} ${x + z * (sr + 3)} ${loket + 6} C${x + z * (sr + 4)} ${loket + 24} ${x + z * (sr - 1)} ${zapesti - 18} ${x + z * (sr - 3)} ${zapesti} L${x - z * (sr - 4)} ${zapesti} C${x - z * (sr - 1)} ${zapesti - 24} ${x - z * (sr - 1)} ${loket + 16} ${x - z * (sr - 1)} ${loket} C${x - z * sr} ${loket - 16} ${100 + z * s * 0.66} 230 ${100 + z * s * 0.62} 203 Z`, x };
+  };
+  const noha = (z) => {
+    const kot = dite ? 10 : male ? 13.5 : 10.5;
+    const stred = 100 + z * (hp * 0.5 + (dite ? 1 : 2));
+    return { d: `M${100 + z * (hp + 2)} ${m.bok - 10} C${100 + z * (hp + 5)} ${m.bok + 40} ${stred + z * (kot + 6)} ${(m.bok + m.kotnik) / 2} ${stred + z * kot} ${m.kotnik + 4} L${stred - z * kot} ${m.kotnik + 4} C${stred - z * (kot + 2)} ${(m.bok + m.kotnik) / 2} 100 ${m.bok + 50} ${100 - z * 0.5} ${m.bok + 14} L100 ${m.bok - 10} Z`, stred, kot };
+  };
+  const bota = ({ stred, kot }, z) => <g key={z}><path d={`M${stred - z * (kot - 1)} ${m.kotnik} C${stred - z * (kot + 2)} ${m.kotnik + 10} ${stred - z * (kot + 3)} ${spodek} ${stred - z * (kot + 2)} ${spodek} H${stred + z * (kot + 11)} C${stred + z * (kot + 15)} ${spodek - 12} ${stred + z * (kot + 4)} ${m.kotnik + 11} ${stred + z * (kot - 1)} ${m.kotnik} Z`} fill={boty} /><path d={`M${stred - z * (kot + 2)} ${spodek - 4} H${stred + z * (kot + 12)} V${spodek + 1} H${stred - z * (kot + 2)} Z`} fill={boty === '#eceaea' ? p.shirt : '#0b0b0d'} />{boty === '#eceaea' && <path d={`M${stred - 5} ${m.kotnik + 7} h10 M${stred - 5} ${m.kotnik + 12} h11`} stroke="#9a9aa2" strokeWidth="1.8" strokeLinecap="round" />}</g>;
+  const nahore = r.t - 52;
+  const vyskaBoxu = spodek + 16 - nahore;
+  const sirka = Math.max(236, s * 2 + 62);
+  return (
+    <svg viewBox={`${100 - sirka / 2} ${nahore} ${sirka} ${vyskaBoxu}`} height={vyska} width={(vyska * sirka) / vyskaBoxu} role="img" aria-label="Celá postava" className="block" style={{ flex: 'none', filter: dead ? 'grayscale(1)' : 'none' }}>
+      <BarvyPostavy d={d} id={id} />
+      <defs>
+        <linearGradient id={id('x')} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity=".14" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".34" /></linearGradient>
+        <radialGradient id={id('p')}><stop offset="0" stopColor="#000" stopOpacity=".6" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
+        <clipPath id={id('y')}><path d={horni} /></clipPath>
+      </defs>
+      <ellipse cx="100" cy={spodek + 2} rx={hp + 52} ry="12" fill={url('p')} />
+      {vzhled.styl === 'skejt' && <g transform={`translate(${100 + hp + 30} ${spodek - 58}) rotate(8)`}><rect x="-9" y="-62" width="18" height="118" rx="9" fill="#c98f4e" /><rect x="-9" y="-62" width="18" height="118" rx="9" fill="none" stroke="#6e4c22" strokeWidth="2" /><path d="M-5 -30 L5 -14 M5 -30 L-5 -14" stroke="#c2413a" strokeWidth="3" /><rect x="7" y="-44" width="7" height="12" rx="3" fill="#f4f4f5" /><rect x="7" y="26" width="7" height="12" rx="3" fill="#f4f4f5" /></g>}
+      {vzhled.styl === 'sport' && <g><circle cx={100 + hp + 32} cy={spodek - 15} r="17" fill="#f6f6f3" /><path d={`M${100 + hp + 32} ${spodek - 22} l7 5 -3 8 h-8 l-3 -8 Z`} fill="#1a1a1f" /></g>}
+      <HlavaVzadu d={d} v={v} url={url} />
+      {[-1, 1].map((z) => { const n = noha(z); return <g key={z}>{bota(n, z)}<path d={n.d} fill={sukne ? kuze : kalhoty} /><path d={n.d} fill={url('x')} />{!sukne && <path d={`M${n.stred - 6} ${(m.bok + m.kotnik) / 2 + 6} q6 4 12 0 M${n.stred - n.kot + 1} ${m.kotnik - 6} q${n.kot} 5 ${n.kot * 2 - 2} 0`} fill="none" stroke="#000" strokeWidth="2" opacity=".2" strokeLinecap="round" />}</g>; })}
+      {sukne && <g><path d={`M${100 - wa} ${m.pas - 4} C${100 - hp - 6} ${m.bok} ${100 - hp - 16} ${m.bok + 60} ${100 - hp - 18} ${m.bok + 104} Q100 ${m.bok + 118} ${100 + hp + 18} ${m.bok + 104} C${100 + hp + 16} ${m.bok + 60} ${100 + hp + 6} ${m.bok} ${100 + wa} ${m.pas - 4} Z`} fill={odstin(p.shirt, -0.5)} /><path d={`M84 ${m.bok + 8} L78 ${m.bok + 108} M102 ${m.bok + 8} L103 ${m.bok + 112} M118 ${m.bok + 8} L128 ${m.bok + 108}`} stroke="#000" strokeWidth="2.4" opacity=".24" /></g>}
+      {[-1, 1].map((z) => { const { rukav, x } = ruka(z); return (
+        <g key={z}>
+          <path d={`M${x - sr + 4.5} ${zapesti - 6} C${x - sr} ${zapesti + 10} ${x - sr + 1} ${zapesti + 22} ${x} ${zapesti + 25} C${x + sr - 1} ${zapesti + 22} ${x + sr} ${zapesti + 10} ${x + sr - 4.5} ${zapesti - 6} Z M${x - z * (sr - 5)} ${zapesti + 2} c${-z * 6} 3 ${-z * 7} 10 ${-z * 3} 15 l${z * 5} -5 Z`} fill={smichej(kuze, '#8a3f34', z > 0 ? 0.2 : 0.06)} />
+          <path d={rukav} fill={kratky ? kuze : latka} />
+          {kratky && <g><clipPath id={id(`r${z}`)}><rect x="-60" y="190" width="320" height={(dite ? 26 : 48)} /></clipPath><g clipPath={url(`r${z}`)}><path d={rukav} fill={latka} stroke={latka} strokeWidth="1.6" /></g></g>}
+          {vzhled.tetovani && kratky && z < 0 && <path d={`M${x - 5} ${loket + 2} q8 4 3 12 q-7 5 2 13 M${x + 4} ${loket + 4} q-6 9 1 20`} fill="none" stroke="#27506b" strokeWidth="3" opacity=".7" strokeLinecap="round" />}
+          <path d={rukav} fill={url('x')} opacity={z > 0 ? 1 : 0.55} />
+          {!kratky && <path d={`M${x - sr + 3} ${zapesti - 5} q${sr - 3} 5 ${(sr - 3) * 2} 0`} fill="none" stroke={odstin(latka, -0.4)} strokeWidth="2" opacity=".6" />}
+        </g>
+      ); })}
+      <path d={horni} fill={latka} />
+      <g clipPath={url('y')}>
+        {['sako', 'plast', 'bunda'].includes(typ) && <path d={`M${typ === 'plast' ? 84 : typ === 'sako' ? 76 : 88} 204 L${typ === 'bunda' ? 93 : 99} ${typ === 'bunda' ? lem + 10 : m.pas - 6} H${typ === 'bunda' ? 107 : 101} L${typ === 'plast' ? 116 : typ === 'sako' ? 124 : 112} 204 Z`} fill={typ === 'sako' ? '#f7f6f3' : typ === 'bunda' ? '#eceae6' : ['kuchar', 'michelin', 'pekar', 'cukrar', 'reznik'].includes(d.prace) ? '#f3f3f0' : '#7fb0c9'} />}
+        {typ === 'sako' && male && <path d={`M92 204 L100 ${m.pas - 22} L108 204 Z`} fill={p.shirt} />}
+        {['sako', 'plast'].includes(typ) && <g><path d={`M100 ${m.pas - 6} L102 ${lem + 10}`} stroke={odstin(latka, -0.5)} strokeWidth="2.4" /><circle cx="101" cy={m.pas + 4} r="3.2" fill={odstin(latka, 0.35)} /><path d={`M${100 - wa + 8} ${m.pas + 18} h22 M${100 + wa - 30} ${m.pas + 18} h22`} stroke={odstin(latka, -0.45)} strokeWidth="3" /></g>}
+        {['kosile', 'monterky', 'uniforma'].includes(typ) && <g><path d={`M100 200 V${lem + 10}`} stroke={odstin(latka, -0.34)} strokeWidth="1.8" />{[222, 246, 270, 294].filter((y) => y < lem).map((y) => <circle key={y} cx="103.5" cy={y} r="2" fill={odstin(latka, 0.7)} />)}</g>}
+        {typ === 'monterky' && <path d={`M70 204 L74 ${m.pas - 30} H126 L130 204`} fill="none" stroke="#e8b93c" strokeWidth="8" />}
+        {typ === 'uniforma' && <g><path d={`M95 200 H105 L107 ${m.pas - 8} L100 ${m.pas} L93 ${m.pas - 8} Z`} fill="#15181f" /><rect x="0" y={m.pas + 14} width="200" height="12" fill="#101216" /><rect x="91" y={m.pas + 12} width="18" height="16" rx="3" fill="#c9a03c" /></g>}
+        {typ === 'mikina' && <path d={`M${100 - wa * 0.62} ${m.pas - 4} L${100 - wa * 0.42} ${m.pas - 34} H${100 + wa * 0.42} L${100 + wa * 0.62} ${m.pas - 4} V${m.pas + 14} H${100 - wa * 0.62} Z`} fill={odstin(latka, -0.12)} stroke={odstin(latka, -0.34)} strokeWidth="1.8" />}
+        {typ === 'svetr' && [226, 262].filter((y) => y < lem - 20).map((y) => <path key={y} d={`M10 ${y} ${'l8 -6 l8 6 '.repeat(12)}`} fill="none" stroke={odstin(latka, 0.5)} strokeWidth="2.4" opacity=".8" />)}
+        {typ === 'tricko' && vzhled.styl === 'metal' && <path d="M66 214 L74 236 L84 218 L92 244 L100 222 L108 244 L116 218 L126 236 L134 214 L122 252 H78 Z" fill="#d8d8de" opacity=".8" />}
+        {typ === 'vezen' && <path d={`M100 206 V${lem}`} stroke="#8f4a14" strokeWidth="2" />}
+        <rect x={100 - s} y="205.6" width={s * 2} height={lem - 180} fill={url('x')} />
+        <path d={`M${100 - wa - 2} ${m.pas - 6} q14 8 26 5 M${100 + wa + 2} ${m.pas - 8} q-12 9 -24 7`} fill="none" stroke="#000" strokeWidth="2" opacity=".18" strokeLinecap="round" />
+      </g>
+      <Popsi d={d} id={id} url={url} naTele />
+      <HlavaVpredu d={d} v={v} id={id} url={url} />
+      <VlasyPresRamena d={d} v={v} url={url} dole={vlasyDole} />
+      {age >= 74 && !dead && <g fill="none" strokeLinecap="round"><path d={`M${100 + s - sr - 8} ${zapesti + 12} q4 -14 16 -8 q6 4 4 14 L${100 + s + 8} ${spodek}`} stroke="#6e4a26" strokeWidth="7" /><path d={`M${100 + s + 1} ${zapesti + 20} L${100 + s + 6} ${spodek - 6}`} stroke="#a87b48" strokeWidth="1.8" /></g>}
     </svg>
   );
 }
@@ -12321,7 +13044,7 @@ function ScenaChvile({ game, chvile }) {
   const Icon = ikona === 'svicka' ? Flame : LOG_ICONS[ikona] || Star;
   const [hlavni] = BARVY_CHVILE[barva];
   const jen = scena === 'osoba' && osoba;
-  const ja = <Avatar gender={game.gender} age={chvile.vek} look={game.look} mood={vzhledChvile(chvile.key).tise ? 20 : 95} size={156} prace={game.job ? game.job.id : null} vezen={Boolean(game.vezeni)} />;
+  const ja = <Avatar gender={game.gender} age={chvile.vek} look={game.look} mood={vzhledChvile(chvile.key).tise ? 20 : 95} size={156} prace={game.job ? game.job.id : null} vezen={Boolean(game.vezeni)} vzhled={vzhledPostavy(game)} />;
   return (
     <div className="relative flex justify-center" style={{ height: 172 }}>
       <span aria-hidden="true" className="zb-paprsky absolute rounded-full" style={{ width: 420, height: 420, top: -124, left: 'calc(50% - 210px)', background: `repeating-conic-gradient(${hlavni}2e 0 11deg, transparent 11deg 30deg)` }} />
@@ -12399,7 +13122,7 @@ function Header({ game, onMenu }) {
   return (
     <header className="px-5 pt-4 pb-3" style={{ flex: 'none' }}>
       <div className="flex items-center gap-3">
-        <span key={game.age} className="zb-poskok block" style={{ flex: 'none' }}><Avatar gender={game.gender} age={game.age} look={game.look} mood={game.stats.stesti} dead={Boolean(game.dead)} size={56} prace={game.job ? game.job.id : null} vezen={Boolean(game.vezeni)} /></span>
+        <span key={game.age} className="zb-poskok block" style={{ flex: 'none' }}><Avatar gender={game.gender} age={game.age} look={game.look} mood={game.stats.stesti} dead={Boolean(game.dead)} size={56} prace={game.job ? game.job.id : null} vezen={Boolean(game.vezeni)} vzhled={vzhledPostavy(game)} /></span>
         <div className="flex-1 min-w-0">
           <h1 className="text-lg font-semibold leading-tight break-words m-0">{fullName(game)}</h1>
           <p className="text-sm m-0 text-zinc-400">{role}, {mestoTed(game)}</p>
@@ -12913,7 +13636,7 @@ function SchoolSheet({ game, onClose, on, zalozka }) {
           <div>
             {school.stage !== 'zadna' && <LetosniPlan nadpis={school.approach ? 'Letošní škola' : 'Jak letos na školu?'} actions={schoolActions(game)} vybrano={school.approach} onAction={on.school} druh="skola" />}
             {job && <LetosniPlan nadpis={job.approach ? 'Letošní práce' : 'Jak letos na práci?'} actions={WORK_ACTIONS} vybrano={job.approach} onAction={on.work} druh="prace" />}
-            <Rozcestnik polozky={polozky} onOpen={setView} />
+            <Dlazdice polozky={polozky} onOpen={setView} sloupcu={2} />
           </div>
         )}
         {view === 'prace' && <MyJobTab game={game} on={on} />}
@@ -12935,7 +13658,7 @@ function PersonLine({ person, status }) {
   const work = personJob(person);
   return (
     <span className="flex items-center gap-3 w-full">
-      <Avatar gender={person.gender} age={person.age} look={person.look} mood={person.relation} dead={!person.alive} size={56} />
+      <Avatar gender={person.gender} age={person.age} look={person.look} mood={person.relation} dead={!person.alive} size={56} prace={person.jobId || null} vzhled={vzhledOsoby(person)} />
       <span className="block flex-1 min-w-0 text-left">
         <span className="block font-semibold">{person.firstName} {person.lastName}</span>
         <span className="block mb-1 text-sm text-zinc-400">{status}, {person.alive ? `${yearsLabel(person.age)}${work ? `, ${work}` : ''}` : `${tvar(person, 'zesnul', 'zesnula')} ve věku ${yearsGen(person.age)}`}</span>
@@ -12950,8 +13673,12 @@ const personStatus = (p) => (p.role === 'partner' ? PARTNER_STATUS[p.status](p) 
 function PersonView({ game, person, on }) {
   const isParent = person.role === 'father' || person.role === 'mother';
   const isPartner = person.role === 'partner';
+  const [cast, setCast] = useState('vztah');
+  const dospiva = pubertak(person);
+  if (dospiva && cast === 'dospivani') return <div><Tabs tabs={[['vztah', 'Vztah'], ['dospivani', 'Dospívání']]} value={cast} onChange={setCast} /><TeenView game={game} person={person} on={on} /></div>;
   return (
     <div>
+      {dospiva && <Tabs tabs={[['vztah', 'Vztah'], ['dospivani', 'Dospívání']]} value={cast} onChange={setCast} />}
       <PersonLine person={person} status={personStatus(person)} />
       {person.rys && person.age >= 3 && <p className="m-0 mt-3 text-base"><strong className="font-semibold">Povaha: {rysLabel(person)}.</strong> <span className="text-zinc-300">{RYSY[person.rys].popis}{isPartner && person.povaha ? ` Navíc ${person.povaha}.` : ''}</span></p>}
       {person.role === 'child' && <InfoRow label="Inteligence">{person.inteligence} %</InfoRow>}
@@ -13118,8 +13845,8 @@ function RelationsSheet({ game, onClose, on, zalozka }) {
                 <ul className="list-none m-0 p-0">{list.map((p) => <RadkaCloveka key={p.id} p={p} status={personStatus(p)} onOpen={() => setView(p.id)} />)}</ul>
               </div>
             ))}
-            {game.age >= 25 && !game.vezeni && (game.age <= 62 || game.adopce || game.pestoun) && <div><SectionTitle>Rozšíření rodiny</SectionTitle><Rozcestnik onOpen={setView} polozky={[{ id: 'pestoun', icon: Heart, label: 'Pěstounská péče', stav: !game.pestoun ? 'Pomoct dítěti na čas' : game.pestoun.dite ? `${game.pestoun.dite.firstName} bydlí u tebe` : 'Čekáš na telefon' }, (game.age <= 55 || game.adopce) && { id: 'adopce', icon: Baby, label: 'Adopce', stav: !game.adopce ? 'Dát dítěti domov' : game.adopce.faze === 'ceka' ? 'Žádost běží' : 'Vyber, koho vezmeš domů', vyrazne: Boolean(game.adopce) && game.adopce.faze === 'vyber' }].filter(Boolean)} /></div>}
-            {okoli.length > 0 && <div><SectionTitle>Lidé kolem</SectionTitle><Rozcestnik polozky={okoli} onOpen={setView} /></div>}
+            {game.age >= 25 && !game.vezeni && (game.age <= 62 || game.adopce || game.pestoun) && <div><SectionTitle>Rozšíření rodiny</SectionTitle><Dlazdice sloupcu={2} onOpen={setView} polozky={[{ id: 'pestoun', icon: Heart, label: 'Pěstounská péče', stav: !game.pestoun ? 'Pomoct dítěti na čas' : game.pestoun.dite ? `${game.pestoun.dite.firstName} bydlí u tebe` : 'Čekáš na telefon' }, (game.age <= 55 || game.adopce) && { id: 'adopce', icon: Baby, label: 'Adopce', stav: !game.adopce ? 'Dát dítěti domov' : game.adopce.faze === 'ceka' ? 'Žádost běží' : 'Vyber, koho vezmeš domů', vyrazne: Boolean(game.adopce) && game.adopce.faze === 'vyber' }].filter(Boolean)} /></div>}
+            {okoli.length > 0 && <div><SectionTitle>Lidé kolem</SectionTitle><Dlazdice polozky={okoli} onOpen={setView} sloupcu={2} /></div>}
           </div>
         )}
       </div>
@@ -13175,14 +13902,17 @@ function MoneyTab({ game }) {
       {game.pasivni.some(cenaPasivni) && <InfoRow label="Zdroje příjmů">{formatKc(game.pasivni.reduce((sum, p) => sum + cenaPasivni(p), 0))}</InfoRow>}
       {vsechnyInvestice(game) > 0 && <InfoRow label="Investice">{formatKc(vsechnyInvestice(game))}</InfoRow>}
       {game.firma && <InfoRow label="Firma">{formatKc(hodnotaFirmy(game.firma))}</InfoRow>}
+      {game.penzijko > 0 && <InfoRow label="Penzijko">{formatKc(game.penzijko)}</InfoRow>}
+      {dluhUveru(game) > 0 && <InfoRow label="Úvěry">−{formatKc(dluhUveru(game))}</InfoRow>}
       <InfoRow label="Čisté jmění">{formatKc(netWorth(game))}</InfoRow>
-      <InfoRow label="Bydlení">{homeLabel(game)}</InfoRow>
+      {game.jmeniVeku.length > 2 && <GrafJmeni body={game.dead ? game.jmeniVeku : [...game.jmeniVeku.filter(([vek]) => vek < game.age), [game.age, Math.round(netWorth(game))]]} />}
       {budget && (budget.prijmy.length > 0 || budget.vydaje.length > 0) && (
         <div>
           <SectionTitle>Bilance za poslední rok</SectionTitle>
           {budget.prijmy.map(([label, n]) => <InfoRow key={label} label={label}><span style={{ color: COLORS.zelena }}>+{formatKc(n)}</span></InfoRow>)}
           {budget.vydaje.map(([label, n]) => <InfoRow key={label} label={label}>−{formatKc(n)}</InfoRow>)}
           <InfoRow label="Celkem"><span style={{ color: budget.celkem < 0 ? COLORS.cervena : COLORS.zelena }}>{budget.celkem < 0 ? '−' : '+'}{formatKc(Math.abs(budget.celkem))}</span></InfoRow>
+          {budget.odlozeno > 0 && <InfoRow label="Z toho odloženo">{formatKc(budget.odlozeno)}</InfoRow>}
         </div>
       )}
     </div>
@@ -13238,7 +13968,7 @@ function BuyTab({ game, on }) {
         return (
           <div key={key} className="py-3 border-b border-zinc-800">
             <div className="flex justify-between gap-3 text-base font-semibold"><span>{p.label}</span><span>{formatKc(price)}</span></div>
-            <p className="m-0 mb-2 text-sm text-zinc-400">Akontace {formatKc(price * MORTGAGE.akontace)}{mortgageYears(game) >= 5 ? `, splátka ${formatKc(yearlyPayment(price * (1 - MORTGAGE.akontace), mortgageYears(game)) / 12)} měsíčně` : ''}</p>
+            <p className="m-0 mb-2 text-sm text-zinc-400">Akontace {formatKc(price * MORTGAGE.akontace)}{mortgageYears(game) >= 5 ? `, splátka ${formatKc(yearlyPayment(price * (1 - MORTGAGE.akontace), mortgageYears(game), sazbaHypoteky(game)) / 12)} měsíčně` : ''}</p>
             <div className="flex flex-wrap gap-2">
               <SmallButton onClick={() => on.buyHome(key, true)} disabled={Boolean(credit)}>Na hypotéku</SmallButton>
               <SmallButton onClick={() => on.buyHome(key, false)} disabled={Boolean(cash)}>Hotově</SmallButton>
@@ -13462,21 +14192,31 @@ function PropertySheet({ game, onClose, on, zalozka }) {
   const [druh] = (view || '').split('-');
   const dum = druh === 'dum' && game.nemovitosti.find((n) => n.id === view.slice(4));
   const pozemek = druh === 'pozemek' && game.pozemky.find((p) => p.id === view.slice(8));
-  const View = { finance: MoneyTab, bydleni: HomesTab, pozemky: LandTab, koupit: BuyTab, najem: RentTab, doplnky: TrinketsTab, zahrada: GardenTab, auta: CarsTab, investice: InvestTab, firma: BusinessTab, prijmy: PassiveTab, bazar: BazaarTab }[druh];
-  const nazvy = { finance: 'Účet', bydleni: 'Bydlení', pozemky: 'Pozemky a stavby', koupit: 'Realitní kancelář', najem: 'Bydlet v nájmu', doplnky: 'Drobnosti do bytu', zahrada: 'Zahrada', auta: 'Auta', investice: 'Investice', bazar: 'Bazar', firma: 'Firma', prijmy: 'Pasivní příjmy' };
+  const View = { finance: MoneyTab, bydleni: HomesTab, pozemky: LandTab, koupit: BuyTab, najem: RentTab, doplnky: TrinketsTab, zahrada: GardenTab, auta: CarsTab, investice: InvestTab, firma: BusinessTab, prijmy: PassiveTab, bazar: BazaarTab, rozpocet: BudgetView, uvery: LoansView, ekonomika: EconomyView }[druh];
+  const nazvy = { finance: 'Účet', bydleni: 'Bydlení', pozemky: 'Pozemky a stavby', koupit: 'Realitní kancelář', najem: 'Bydlet v nájmu', doplnky: 'Drobnosti do bytu', zahrada: 'Zahrada', auta: 'Auta', investice: 'Investice', bazar: 'Bazar', firma: 'Firma', prijmy: 'Pasivní příjmy', rozpocet: 'Rozpočet', uvery: 'Půjčky a hypotéky', ekonomika: 'Ekonomika' };
   const rodic = druh === 'pozemek' ? 'pozemky' : ['dum', 'koupit', 'najem', 'doplnky', 'zahrada'].includes(druh) ? 'bydleni' : null;
   const b = game.bilance;
   const kusy = (n) => (n === 1 ? '1 nemovitost' : n < 5 ? `${n} nemovitosti` : `${n} nemovitostí`);
-  const polozky = [
-    { id: 'finance', icon: Wallet, label: 'Účet', stav: b && game.age > 18 ? `Loni ${b.celkem < 0 ? 'chybělo' : 'zbylo'} ${formatKc(Math.abs(b.celkem))}` : formatKc(game.money), vyrazne: game.money < 0 },
-    { id: 'bydleni', icon: Home, label: 'Bydlení', stav: `${homeLabel(game)}${game.nemovitosti.length > 1 ? `, celkem ${kusy(game.nemovitosti.length)}` : ''}` },
-    game.age >= 15 && { id: 'pozemky', icon: LandPlot, label: 'Pozemky a stavby', stav: game.pozemky.length ? stavPozemku(game.pozemky.find(stavbaBezi) || game.pozemky[0]) : 'Kup půdu a postav si vlastní', vyrazne: game.pozemky.some((p) => p.stavba && p.stavba.stoji) },
-    { id: 'auta', icon: Car, label: 'Auta', stav: game.auta.length ? game.auta.map((c) => CARS[c.model].label).join(', ') : game.flags.includes('ridicak') ? 'Zatím žádné' : 'Chybí řidičák' },
-    { id: 'investice', icon: TrendingUp, label: 'Investice', stav: vsechnyInvestice(game) ? formatKc(vsechnyInvestice(game)) : 'Zatím nic' },
-    { id: 'prijmy', icon: Coins, label: 'Pasivní příjmy', stav: game.pasivni.length ? `${formatKc(pasivniRocne(game))} ročně` : 'Peníze, které chodí samy' },
-    game.age >= 12 && { id: 'bazar', icon: Armchair, label: 'Bazar a starožitnosti', stav: game.veci.length ? `Doma ${game.veci.length} ${game.veci.length === 1 ? 'kousek' : game.veci.length < 5 ? 'kousky' : 'kousků'}` : 'Smlouvání, šmejdi a poklady' },
-    { id: 'firma', icon: Store, label: 'Firma', stav: game.firma ? `${FIRMY[game.firma.typ].jmeno}, odhad ${formatKc(odhadFirmy(game))}` : 'Vlastní podnik' },
-  ].filter(Boolean);
+  const splatky = game.uvery.length + game.nemovitosti.filter((n) => n.hypoteka).length;
+  const skupiny = [
+    ['Peníze', [
+      { id: 'finance', icon: Wallet, label: 'Účet', stav: b && game.age > 18 ? `Loni ${b.celkem < 0 ? 'chybělo' : 'zbylo'} ${formatKc(Math.abs(b.celkem))}` : formatKc(game.money), vyrazne: game.money < 0 },
+      game.age >= 18 && { id: 'rozpocet', icon: Scale, label: 'Rozpočet', stav: `${UTRATA[game.rozpocet.utrata].label}, ${game.rozpocet.sporit ? `odkládáš ${game.rozpocet.sporit} %` : 'nic neodkládáš'}` },
+      game.age >= 18 && { id: 'uvery', icon: Landmark, label: 'Půjčky', stav: splatky ? `Splácíš ${formatKc((splatkyUveru(game) + game.nemovitosti.reduce((sum, n) => sum + (n.hypoteka ? n.hypoteka.splatka : 0), 0)) / 12)} měsíčně` : `Bonita ${bonitaSlovy(game.bonita)}` },
+      game.age >= 15 && { id: 'ekonomika', icon: Globe, label: 'Ekonomika', stav: FAZE_EKONOMIKY[game.ekonomika.faze].label },
+    ]],
+    ['Co vlastníš', [
+      { id: 'bydleni', icon: Home, label: 'Bydlení', stav: `${homeLabel(game)}${game.nemovitosti.length > 1 ? `, celkem ${kusy(game.nemovitosti.length)}` : ''}` },
+      game.age >= 15 && { id: 'pozemky', icon: LandPlot, label: 'Pozemky', stav: game.pozemky.length ? stavPozemku(game.pozemky.find(stavbaBezi) || game.pozemky[0]) : 'Kup půdu a postav si vlastní', vyrazne: game.pozemky.some((p) => p.stavba && p.stavba.stoji) },
+      game.age >= 15 && { id: 'auta', icon: Car, label: 'Auta', stav: game.auta.length ? game.auta.map((c) => CARS[c.model].label).join(', ') : game.flags.includes('ridicak') ? 'Zatím žádné' : 'Chybí řidičák' },
+      game.age >= 12 && { id: 'bazar', icon: Armchair, label: 'Bazar', stav: game.veci.length ? `Doma ${game.veci.length} ${game.veci.length === 1 ? 'kousek' : game.veci.length < 5 ? 'kousky' : 'kousků'}` : 'Smlouvání, šmejdi a poklady' },
+    ]],
+    ['Co vydělává', [
+      game.age >= 15 && { id: 'investice', icon: TrendingUp, label: 'Investice', stav: vsechnyInvestice(game) ? formatKc(vsechnyInvestice(game)) : 'Zatím nic' },
+      game.age >= 12 && { id: 'prijmy', icon: Coins, label: 'Pasivní příjmy', stav: game.pasivni.length ? `${formatKc(pasivniRocne(game))} ročně` : 'Peníze, které chodí samy' },
+      game.age >= 15 && { id: 'firma', icon: Store, label: 'Firma', stav: game.firma ? `${FIRMY[game.firma.typ].jmeno}, odhad ${formatKc(odhadFirmy(game))}` : 'Vlastní podnik' },
+    ]],
+  ].map(([nadpis, list]) => [nadpis, list.filter(Boolean)]);
   const titul = dum ? nazevDomu(dum) : pozemek ? nazevPozemku(pozemek) : nazvy[druh] || 'Majetek';
   return (
     <Dialog key={view || 'koren'} title={titul} onClose={onClose} onBack={view ? () => setView(rodic) : null}>
@@ -13488,7 +14228,7 @@ function PropertySheet({ game, onClose, on, zalozka }) {
           <div>
             <p className="m-0 text-sm text-zinc-400">Čisté jmění</p>
             <p className="m-0 mb-3 text-3xl font-semibold" style={{ letterSpacing: '-.02em', color: netWorth(game) < 0 ? COLORS.cervena : COLORS.text }}>{formatKc(netWorth(game))}</p>
-            <Rozcestnik polozky={polozky} onOpen={setView} />
+            <SkupinyDlazdic skupiny={skupiny} onOpen={setView} sloupcu={2} />
           </div>
         )}
       </div>
@@ -13830,7 +14570,7 @@ function BeautyView({ game, on }) {
       )}
       {zalozka !== 'pece' && (
         <div>
-          <div className="flex justify-center py-2"><Avatar gender={game.gender} age={game.age} look={nahled.look} mood={85} size={120} /></div>
+          <div className="flex justify-center py-2">{zalozka === 'saty' ? <Postava gender={game.gender} age={game.age} look={nahled.look} mood={85} vyska={260} telo={game.vizaz.postava} vzhled={{ ...vzhledPostavy(game), styl: null }} /> : <Avatar gender={game.gender} age={game.age} look={nahled.look} mood={85} size={150} vzhled={{ ...vzhledPostavy(game), styl: null }} />}</div>
           {zalozka === 'ucet' && <LookPicker label="Účes" candidate={nahled} vek={game.age} moznosti={UCESY[game.gender]} hodnota={podoba(nahled.look).ucesNovy} zmena={(i) => ({ ucesNovy: i })} onChange={(z) => setZmena({ ...zmena, ...z })} />}
           {zalozka === 'ucet' && <Swatches label="Barva vlasů" colors={HAIR_COLORS} value={nahled.look.hair} onChange={(hair) => setZmena({ ...zmena, hair })} />}
           {zalozka === 'ucet' && game.gender === 'm' && game.age >= 17 && <LookPicker label="Vousy" candidate={nahled} vek={game.age} moznosti={VOUSY} hodnota={podoba(nahled.look).vousy} zmena={(i) => ({ vousy: i })} onChange={(z) => setZmena({ ...zmena, ...z })} />}
@@ -14054,6 +14794,242 @@ function AncestorView({ predek }) {
   );
 }
 
+/* --- Dlaždice: rychlý rozcestník bez dlouhých řádků --- */
+function Dlazdice({ polozky, onOpen, sloupcu = 3 }) {
+  const siroke = sloupcu === 2;
+  return (
+    <ul className="list-none m-0 p-0 grid gap-2" style={{ gridTemplateColumns: `repeat(${sloupcu}, minmax(0, 1fr))` }}>
+      {polozky.map(({ id, icon: Icon, label, stav, vyrazne }) => (
+        <li key={id} className="flex">
+          <button type="button" data-dlazdice onClick={() => onOpen(id)} aria-label={`${label}${stav ? `. ${stav}` : ''}`} className={`zb-press relative flex-1 min-w-0 rounded-2xl flex flex-col ${siroke ? 'items-start text-left p-3' : 'items-center justify-center text-center px-1 py-3'}`} style={{ background: COLORS.plocha2, minHeight: siroke ? 88 : 84 }}>
+            <Icon size={22} strokeWidth={1.8} aria-hidden="true" style={{ flex: 'none', color: vyrazne ? COLORS.zluta : COLORS.starsi }} />
+            {vyrazne && <span aria-hidden="true" className="absolute rounded-full" style={{ width: 8, height: 8, top: 10, right: 10, background: COLORS.zluta }} />}
+            <span className={`block font-semibold leading-tight mt-2`} style={{ fontSize: siroke ? 16 : sloupcu === 4 ? 13 : 14, overflowWrap: 'anywhere' }}>{label}</span>
+            {siroke && stav && <span className="block mt-1 text-sm leading-snug w-full" style={{ color: vyrazne ? COLORS.zluta : COLORS.starsi, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{stav}</span>}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+function SkupinyDlazdic({ skupiny, onOpen, sloupcu }) {
+  return skupiny.filter(([, polozky]) => polozky.length).map(([nadpis, polozky]) => (
+    <section key={nadpis} className="mt-4">
+      <h3 className="m-0 mb-2 text-sm font-medium text-zinc-400">{nadpis}</h3>
+      <Dlazdice polozky={polozky} onOpen={onOpen} sloupcu={sloupcu || (polozky.length === 4 ? 4 : 3)} />
+    </section>
+  ));
+}
+
+// Kde se která akce ve hře dělá, aby ji hledání našlo i pod jejím jménem
+const KDE_JE_AKCE = {
+  krasa: 'aktivity:vizaz', klinika: 'aktivity:klinika', tradice: 'aktivity:k-tradice', sluzba: 'aktivity:policie', policie: 'aktivity:policie', politika: 'aktivity:politika', armada: 'aktivity:armada', slava: 'aktivity:slava', rod: 'aktivity:rod', stari: 'aktivity:stari',
+  gang: 'aktivity:podsveti', cizina: 'aktivity:cesty', cesty: 'aktivity:cesty', spory: 'aktivity:soudy', zdravi: 'aktivity:zdravi', pratele: 'vztahy:novi', parta: 'vztahy:novi', privydelek: 'skola:vedle', firma: 'majetek:firma', zahrada: 'majetek:zahrada',
+};
+const JINDE = [
+  ['Hypotéka', 'majetek:uvery'], ['Půjčka a úvěr', 'majetek:uvery'], ['Bonita', 'majetek:uvery'], ['Rozpočet', 'majetek:rozpocet'], ['Penzijní spoření', 'majetek:rozpocet'], ['Ekonomika a úroky', 'majetek:ekonomika'], ['Koupit byt nebo dům', 'majetek:koupit'],
+  ['Bydlení v nájmu', 'majetek:najem'], ['Pozemky a stavba domu', 'majetek:pozemky'], ['Auta a řidičák', 'majetek:auta'], ['Akcie, krypto a spoření', 'majetek:investice'], ['Bazar', 'majetek:bazar'], ['Založit firmu', 'majetek:firma'], ['Pasivní příjmy', 'majetek:prijmy'],
+  ['Najít práci', 'skola:nabidky'], ['Kurzy', 'skola:kurzy'], ['Vysoká škola', 'skola:skola'], ['Přivýdělky a brigády', 'skola:vedle'], ['Seznamka', 'vztahy:seznamka'], ['Adopce', 'vztahy:adopce'], ['Pěstounská péče', 'vztahy:pestoun'], ['Děti a výchova', 'vztahy'],
+];
+const NAZEV_OKNA = { aktivity: 'Aktivity', majetek: 'Majetek', skola: 'Škola a práce', vztahy: 'Vztahy' };
+const bezHacku = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function najdiVeHre(game, dotaz) {
+  const co = bezHacku(dotaz.trim());
+  if (co.length < 2) return [];
+  const vse = [
+    ...Object.entries(SYSTEMY).filter(([, s]) => vidiSystem(game, s)).map(([id, s]) => [s.label, `aktivity:${id}`]), ...JINDE.filter(([, kam]) => game.age >= (/seznamka|adopce|pestoun|uvery|rozpocet/.test(kam) ? 18 : 6)),
+    ...Object.values(ACTIVITIES).map((a) => [a.label, 'aktivity:k-volno']), ...(game.age >= 6 && game.age <= 17 ? Object.values(KROUZKY).map((k) => [`Kroužek: ${k.label}`, 'aktivity:k-volno']) : []), ...Object.values(LOTTERY).map((l) => [l.label, 'aktivity:k-tradice']),
+    ...Object.values(AKCE).filter((a) => KDE_JE_AKCE[a.skupina] && (!a.min || game.age >= a.min) && (!a.kdy || a.kdy(game))).map((a) => [a.label, KDE_JE_AKCE[a.skupina]]),
+  ];
+  const videno = new Set();
+  return vse.filter(([label, kam]) => bezHacku(label).includes(co) && !videno.has(label + kam) && videno.add(label + kam)).sort((a, b) => Number(bezHacku(b[0]).startsWith(co)) - Number(bezHacku(a[0]).startsWith(co))).slice(0, 8);
+}
+const kdeToJe = (kam) => { const [okno, view] = kam.split(':'); return okno === 'aktivity' && SYSTEMY[view] ? SYSTEMY[view].label : NAZEV_OKNA[okno]; };
+function Hledani({ game, dotaz, onDotaz, onOpen }) {
+  const nalezy = najdiVeHre(game, dotaz);
+  return (
+    <div style={{ minHeight: dotaz.trim().length > 1 ? 420 : 0 }}>
+      <label className="zb-hledat flex items-center gap-2 rounded-2xl px-3" style={{ background: COLORS.pozadi, minHeight: 48 }}>
+        <Search size={18} aria-hidden="true" style={{ color: COLORS.tlumeny, flex: 'none' }} /><span className="sr-only">Najít aktivitu nebo sekci</span>
+        <input type="search" value={dotaz} onChange={(e) => onDotaz(e.target.value)} placeholder="Najít cokoliv, třeba jóga" autoComplete="off" className="flex-1 min-w-0 bg-transparent border-0" style={{ outline: 'none', fontSize: 16, minHeight: 48, color: COLORS.text }} />
+      </label>
+      {dotaz.trim().length > 1 && (nalezy.length ? (
+        <ul className="list-none m-0 mt-2 p-0">
+          {nalezy.map(([label, kam]) => (
+            <li key={label + kam} className="border-b border-zinc-800">
+              <button type="button" onClick={() => onOpen(kam)} className="zb-press flex items-center gap-3 w-full text-left py-3" style={{ minHeight: 56 }}>
+                <span className="flex-1 min-w-0"><span className="block font-semibold leading-tight">{label}</span><span className="block mt-1 text-sm text-zinc-400">{kdeToJe(kam)}</span></span><ArrowRight size={18} aria-hidden="true" style={{ color: COLORS.tlumeny, flex: 'none' }} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="m-0 mt-3 text-base text-zinc-400" role="status">Nic takového tu není. Zkus jiné slovo.</p>)}
+    </div>
+  );
+}
+
+/* --- Vývoj jmění: jedna čára, osa a hodnota pod prstem --- */
+const kratceKc = (n) => { const a = Math.abs(n); const cislo = (x) => String(Math.round(x * 10) / 10).replace('.', ','); return `${n < 0 ? '−' : ''}${a >= 1e9 ? `${cislo(a / 1e9)} mld.` : a >= 1e6 ? `${cislo(a / 1e6)} mil.` : a >= 1e3 ? `${Math.round(a / 1e3)} tis.` : Math.round(a)}`; };
+function hezkeDilky(min, max) {
+  const hruby = Math.max(1, (max - min) / 3);
+  const rad = 10 ** Math.floor(Math.log10(hruby));
+  const krok = [1, 2, 5, 10].map((x) => x * rad).find((x) => x >= hruby);
+  const od = Math.floor(min / krok) * krok;
+  return Array.from({ length: Math.ceil((max - od) / krok) + 1 }, (_, i) => od + i * krok);
+}
+const BARVA_GRAFU = '#3987e5';
+function GrafJmeni({ body }) {
+  const [vybrany, setVybrany] = useState(null);
+  const [tabulka, setTabulka] = useState(false);
+  const W = 340;
+  const H = 168;
+  const vlevo = 52;
+  const vpravo = 12;
+  const dole = 22;
+  const nejvic = Math.max(1000, ...body.map((b) => b[1]));
+  const nejmin = Math.min(0, ...body.map((b) => b[1]));
+  // Drobný minus proti milionům nestojí za celý dílek osy
+  const dilky = hezkeDilky(-nejmin < nejvic * 0.04 ? 0 : nejmin, nejvic);
+  const [dno, strop] = [dilky[0], dilky[dilky.length - 1]];
+  const [prvni, posledni] = [body[0][0], body[body.length - 1][0]];
+  const x = (vek) => vlevo + ((vek - prvni) / Math.max(1, posledni - prvni)) * (W - vlevo - vpravo);
+  const y = (n) => 8 + ((strop - Math.max(dno, n)) / (strop - dno)) * (H - 8 - dole);
+  const i = vybrany === null ? body.length - 1 : Math.min(vybrany, body.length - 1);
+  const [vek, castka] = body[i];
+  const cara = body.map((b, k) => `${k ? 'L' : 'M'}${x(b[0]).toFixed(1)} ${y(b[1]).toFixed(1)}`).join(' ');
+  const najdi = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * W;
+    setVybrany(body.reduce((nej, b, k) => (Math.abs(x(b[0]) - px) < Math.abs(x(body[nej][0]) - px) ? k : nej), 0));
+  };
+  const klavesa = (e) => { const o = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (o) { e.preventDefault(); setVybrany(Math.max(0, Math.min(body.length - 1, i + o))); } };
+  const popisky = [...new Set([prvni, Math.round((prvni + posledni) / 2), posledni])];
+  return (
+    <section className="mt-5">
+      <h3 className="m-0 text-lg font-semibold">Vývoj jmění</h3>
+      <p className="m-0 mb-1 text-base" aria-live="polite"><strong className="font-semibold">{formatKc(castka)}</strong> <span className="text-zinc-400">{vybrany === null ? 'teď' : `v ${vek} letech`}</span></p>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Čisté jmění od ${prvni} do ${posledni} let, naposledy ${formatKc(body[body.length - 1][1])}. Šipkami projdeš jednotlivé roky.`} tabIndex={0} onPointerMove={najdi} onPointerDown={najdi} onPointerLeave={() => setVybrany(null)} onKeyDown={klavesa} className="block w-full" style={{ touchAction: 'pan-y' }}>
+        {dilky.map((n) => <g key={n}><line x1={vlevo} x2={W - vpravo} y1={y(n)} y2={y(n)} stroke={n === 0 && dno < 0 ? COLORS.tlumeny : COLORS.linka} strokeWidth="1" /><text x={vlevo - 8} y={y(n) + 4} textAnchor="end" fontSize="11" fill={COLORS.tlumeny}>{kratceKc(n)}</text></g>)}
+        {popisky.map((v) => <text key={v} x={x(v)} y={H - 4} textAnchor={v === posledni ? 'end' : v === prvni ? 'start' : 'middle'} fontSize="11" fill={COLORS.tlumeny}>{yearsLabel(v)}</text>)}
+        <path d={`${cara} L${x(posledni)} ${y(Math.max(0, dno))} L${x(prvni)} ${y(Math.max(0, dno))} Z`} fill={BARVA_GRAFU} opacity=".1" />
+        <path d={cara} fill="none" stroke={BARVA_GRAFU} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        {vybrany !== null && <line x1={x(vek)} x2={x(vek)} y1="8" y2={H - dole} stroke={COLORS.tlumeny} strokeWidth="1" />}
+        <circle cx={x(vek)} cy={y(castka)} r="4.5" fill={BARVA_GRAFU} stroke={COLORS.plocha} strokeWidth="2" />
+      </svg>
+      <button type="button" aria-expanded={tabulka} onClick={() => setTabulka(!tabulka)} className="zb-press w-full flex items-center justify-between text-sm text-zinc-400" style={{ minHeight: 44 }}><span>{tabulka ? 'Skrýt čísla' : 'Zobrazit čísla'}</span><ChevronDown size={18} aria-hidden="true" style={{ transform: tabulka ? 'rotate(180deg)' : 'none' }} /></button>
+      {tabulka && body.filter((b, k) => b[0] % 5 === 0 || k === body.length - 1).map(([v, n]) => <InfoRow key={v} label={yearsLabel(v)}>{formatKc(n)}</InfoRow>)}
+    </section>
+  );
+}
+
+/* --- Ekonomika, rozpočet a úvěry --- */
+function EconomyView({ game }) {
+  const e = game.ekonomika;
+  const posun = (ted, loni, jednotka) => { const d = loni === undefined ? 0 : ted - loni; return Math.abs(d) < jednotka ? 'beze změny' : d > 0 ? 'roste' : 'klesá'; };
+  const oproti = (n) => { const d = Math.round((n - 1) * 100); return Math.abs(d) <= 1 ? 'obvyklé' : `o ${Math.abs(d)} % ${d > 0 ? 'dražší' : 'levnější'}`; };
+  const l = e.loni || {};
+  const radky = [['Ceny v obchodech', oproti(e.ceny), posun(e.ceny, l.ceny, 0.01)], ['Byty a domy', oproti(e.byty), posun(e.byty, l.byty, 0.01)], ['Úrok na hypotéce', procent(sazbaHypoteky(game) * 100), posun(e.sazba, l.sazba, 0.1)], ['Lidé bez práce', procent(e.nezam), posun(e.nezam, l.nezam, 0.1)]];
+  const rady = radyEkonomiky(game);
+  return (
+    <div>
+      <p className="m-0 text-xl font-semibold">{FAZE_EKONOMIKY[e.faze].label}</p>
+      <p className="m-0 mt-1 mb-3 text-base text-zinc-400">{FAZE_EKONOMIKY[e.faze].popis}</p>
+      {radky.map(([label, hodnota, smer]) => <InfoRow key={label} label={label}>{hodnota}<span className="block text-sm font-normal text-zinc-400">{smer}</span></InfoRow>)}
+      {game.svet.udalost && <InfoRow label="Ve světě">{SVET[game.svet.udalost].label}</InfoRow>}
+      <SectionTitle>Co to znamená pro tebe</SectionTitle>
+      {rady.length ? <ul className="list-none m-0 p-0">{rady.map((r) => <li key={r} className="flex gap-3 py-2 text-base"><Lightbulb size={18} aria-hidden="true" style={{ color: COLORS.zluta, flex: 'none', marginTop: 3 }} />{r}</li>)}</ul> : <Poznamka>Nic zvláštního. Obyčejný rok, obyčejné ceny.</Poznamka>}
+    </div>
+  );
+}
+function BudgetView({ game, on }) {
+  if (game.age < 18) return <Poznamka>Rozpočet zatím drží rodiče. Přijde na tebe v osmnácti.</Poznamka>;
+  const r = game.rozpocet;
+  const odhad = computeBudget(game).celkem;
+  return (
+    <div>
+      <p className="m-0 text-sm text-zinc-400">Odhad na příští rok</p>
+      <p className="m-0 text-3xl font-semibold" style={{ letterSpacing: '-.02em', color: odhad < 0 ? COLORS.cervena : COLORS.text }}>{odhad < 0 ? '−' : '+'}{formatKc(Math.abs(odhad))}</p>
+      <SectionTitle>Jak utrácíš</SectionTitle>
+      <Tabs tabs={Object.entries(UTRATA).map(([k, u]) => [k, u.label])} value={r.utrata} onChange={(utrata) => on.rozpocet({ utrata })} />
+      <p className="m-0 text-sm text-zinc-400">{UTRATA[r.utrata].popis} {UTRATA[r.utrata].stesti ? `Štěstí ${UTRATA[r.utrata].stesti > 0 ? 'míří výš' : 'míří níž'}.` : ''}</p>
+      <SectionTitle>Kolik z přebytku odložit</SectionTitle>
+      <Tabs tabs={SPORENI_PODIL} value={r.sporit} onChange={(sporit) => on.rozpocet({ sporit })} />
+      {r.sporit > 0 && <Tabs tabs={Object.entries(SPORENI_KAM)} value={r.kam} onChange={(kam) => on.rozpocet({ kam })} />}
+      <p className="m-0 text-sm text-zinc-400">{r.sporit ? 'Každý rok se odloží samo, jen když něco zbude.' : 'Všechno zůstane na účtu.'}</p>
+      <SectionTitle>Na penzi měsíčně</SectionTitle>
+      {game.age < RETIREMENT_AGE ? <Tabs tabs={PENZIJKO} value={r.penzijko} onChange={(penzijko) => on.rozpocet({ penzijko })} /> : <Poznamka>Teď už se z penzijka vyplácí.</Poznamka>}
+      <InfoRow label="Naspořeno">{formatKc(game.penzijko)}</InfoRow>
+      <p className="m-0 mt-2 text-sm text-zinc-400">Stát přidá pětinu navíc. Vyplácí se od {RETIREMENT_AGE} let.</p>
+    </div>
+  );
+}
+function LoansView({ game, on }) {
+  if (game.age < 18) return <Poznamka>Půjčit si můžeš od osmnácti. Do té doby platí babička.</Poznamka>;
+  const domy = game.nemovitosti.filter((n) => n.hypoteka);
+  return (
+    <div>
+      <Meter label={`Bonita: ${bonitaSlovy(game.bonita)}`} value={game.bonita} />
+      <p className="m-0 mt-1 text-sm text-zinc-400">Roste, když splácíš včas. V minusu rychle padá. Lepší bonita znamená levnější půjčky.</p>
+      {(domy.length > 0 || game.uvery.length > 0) && <SectionTitle>Co splácíš</SectionTitle>}
+      <ul className="list-none m-0 p-0">
+        {domy.map((n) => <OfferRow key={n.id} title={`Hypotéka: ${nazevDomu(n)}`} detail={`Zbývá ${formatKc(n.hypoteka.zbyva)} na ${yearsLabel(n.hypoteka.roky)}, úrok ${procent((n.hypoteka.sazba || MORTGAGE.sazba) * 100)}`} price={`${formatKc(n.hypoteka.splatka / 12)} měsíčně`} blocker={game.money < Math.min(MIMORADNA, n.hypoteka.zbyva) ? 'Na mimořádnou splátku chybí peníze' : ''} action={`Splatit ${kratceKc(Math.min(MIMORADNA, n.hypoteka.zbyva))}`} onClick={() => on.mimoradna(n.id)} />)}
+        {game.uvery.map((u) => <OfferRow key={u.id} title={UVERY[u.typ].label} detail={`Zbývá ${formatKc(u.zbyva)} na ${yearsLabel(u.roky)}, úrok ${procent(u.sazba * 100)}`} price={`${formatKc(u.splatka / 12)} měsíčně`} blocker={game.money < u.zbyva ? `Na doplacení chybí ${formatKc(u.zbyva - game.money)}` : ''} action="Doplatit" onClick={() => on.doplatit(u.id)} />)}
+      </ul>
+      <SectionTitle>Půjčit si</SectionTitle>
+      <ul className="list-none m-0 p-0">
+        {Object.entries(UVERY).map(([key, u]) => <OfferRow key={key} title={u.label} detail={`${u.hint}. Úrok ${procent(sazbaUveru(game, key) * 100)}, ${yearsLabel(u.roky)}, ${formatKc(yearlyPayment(u.castka, u.roky, sazbaUveru(game, key)) / 12)} měsíčně`} price={formatKc(u.castka)} blocker={uverBankyBlocker(game, key)} action="Půjčit" onClick={() => on.pujcit(key)} />)}
+      </ul>
+    </div>
+  );
+}
+
+/* --- Dospívání --- */
+function GrowingView({ game, on }) {
+  const d = game.dospivani;
+  if (!vPuberte(game)) return <Poznamka>Tahle etapa už je za tebou.</Poznamka>;
+  return (
+    <div>
+      <div className="flex items-center gap-4">
+        <Postava gender={game.gender} age={game.age} look={game.look} mood={game.stats.stesti} vyska={190} vzhled={vzhledPostavy(game)} telo={game.vizaz.postava} />
+        <div className="flex-1 min-w-0">
+          {d.sebevedomi !== null && <Meter label="Sebevědomí" value={d.sebevedomi} />}
+          {d.vzdor !== null && <Meter label="Vzdor" value={d.vzdor} spatne />}
+        </div>
+      </div>
+      <p className="m-0 mt-2 text-sm text-zinc-400">Klid doma krotí vzdor. Kamarádi a parta zvedají sebevědomí.</p>
+      <SectionTitle>Kam patříš</SectionTitle>
+      <ul className="list-none m-0 p-0">
+        {Object.entries(PARTY_STYLY).filter(([key]) => d.styl === key).map(([key, s]) => (
+          <li key={key} className="flex items-center gap-3 py-3 border-b border-zinc-800"><div className="flex-1 min-w-0"><p className="m-0 font-semibold leading-tight">{s.label}</p><p className="m-0 mt-1 text-sm text-zinc-400">{s.vliv}</p></div><Check size={22} role="img" aria-label="Tvoje parta" style={{ color: COLORS.zelena, flex: 'none' }} /></li>
+        ))}
+      </ul>
+      <OfferList offers={Object.entries(PARTY_STYLY).filter(([key]) => d.styl !== key).map(([key, s]) => ({ id: key, title: s.label, detail: s.popis, price: s.vliv, blocker: partaBlocker(game, key), action: 'Přidat se', onClick: () => on.partaStyl(key) }))} />
+    </div>
+  );
+}
+function TeenView({ game, person, on }) {
+  const u = person.puberta;
+  return (
+    <div>
+      <div className="flex items-center gap-4">
+        <Postava gender={person.gender} age={person.age} look={person.look} mood={person.relation} vyska={180} vzhled={vzhledOsoby(person)} />
+        <div className="flex-1 min-w-0"><Meter label="Vzdor" value={u.vzdor} spatne /><Meter label="Škola" value={u.skola} /></div>
+      </div>
+      <p className="m-0 mt-1 mb-3 text-base"><strong className="font-semibold">Baví {tvar(person, 'ho', 'ji')}: {ZAJMY_DETI[u.zajem].label.toLowerCase()}.</strong> <span className="text-zinc-400">{ZAJMY_DETI[u.zajem].popis}</span></p>
+      {person.vyzivne ? <Poznamka>Bydlí u druhého rodiče. Pravidla se domlouvají tam.</Poznamka> : (
+        <div>
+          <p className="m-0 mb-2 text-base text-zinc-400">Večerka</p>
+          <Tabs tabs={Object.entries(VECERKA).map(([k, v]) => [k, v.label])} value={u.vecerka} onChange={(vecerka) => on.puberta(person.id, { vecerka })} />
+          <p className="m-0 mb-3 text-sm text-zinc-400">{VECERKA[u.vecerka].popis}</p>
+          <p className="m-0 mb-2 text-base text-zinc-400">Kapesné měsíčně</p>
+          <Tabs tabs={Object.entries(KAPESNE_DETI).map(([k, v]) => [k, v.label])} value={u.kapesne} onChange={(kapesne) => on.puberta(person.id, { kapesne })} />
+        </div>
+      )}
+      <ul className="list-none m-0 p-0">{Object.entries(AKCE_PUBERTAK).filter(([key]) => !person.vyzivne || key === 'promluvit').map(([key, a]) => <OfferRow key={key} title={a.label} detail={a.hint} price={a.cena ? formatKc(a.cena) : ''} blocker={pubertakBlocker(game, person, key)} action="Udělat" onClick={() => on.pubertak(person.id, key)} />)}</ul>
+    </div>
+  );
+}
+
 function PrisonView({ game, on }) {
   const { vezeni } = game;
   return (
@@ -14073,19 +15049,16 @@ function PrisonView({ game, on }) {
 }
 
 /* --- Aktivity rozdělené do několika málo dveří --- */
-const KATEGORIE = {
-  volno: { label: 'Volný čas', icon: Dumbbell, stav: () => 'Sport, knihy, kino, výlety' },
-  tradice: { label: 'Tradice a loterie', icon: PartyPopper, stav: () => 'Svátky, houby, gril, los' },
-  zdravi: { label: 'Zdraví', icon: HeartPulse, systemy: ['klinika', 'plastika', 'zdravi'], stav: (g) => (g.nemoci.length ? ILLNESSES[nejhorsiNemoc(g)].label : g.yearly.lekar.includes('prohlidka') ? 'Letos po prohlídce' : 'Lékař, terapie, pojištění'), pozor: (g) => g.nemoci.length > 0 },
-  styl: { label: 'Styl a vzhled', icon: Sparkles, systemy: ['zivotniStyl', 'vizaz'], stav: (g) => (g.age < 12 ? 'Účes a první móda' : `${stylVolba(g, 'rytmus').label}, ${stylVolba(g, 'pohyb').label.toLowerCase()}`) },
-  domov: { label: 'Rod a zvířata', icon: PawPrint, systemy: ['mazlicci', 'rod', 'stari'], stav: (g) => (g.mazlicci.length ? g.mazlicci.map((m) => m.jmeno).join(', ') : 'Mazlíčci, sídlo, závěť') },
-  svet: { label: 'Cesty a město', icon: Plane, systemy: ['cesty', 'mesto'], stav: (g) => (g.cizina ? `Žiješ v zahraničí: ${mestoTed(g)}` : 'Dovolená, stěhování, cizina') },
-  verejne: { label: 'Veřejný život', icon: Landmark, systemy: ['politika', 'armada', 'slava', 'sbirka'], stav: (g) => (g.politika.funkce ? nazevFunkce(g) : g.age >= 18 && volbyLetos(rok(g)).length ? 'Letos se volí' : 'Volby, armáda, sláva'), pozor: (g) => g.age >= 18 && volbyLetos(rok(g)).some((typ) => !g.politika.hlasy[typ]) },
-  pravo: { label: 'Právo a podsvětí', icon: Scale, systemy: ['policie', 'soudy', 'podsveti'], stav: (g) => (g.policie.vysetrovani ? 'Vyšetřují tě' : g.spor ? 'Běží soudní spor' : g.gang ? gangTitul(g) : 'Policie, soudy, zločin'), pozor: (g) => Boolean(g.policie.vysetrovani || g.spor) },
-};
-const kategorieSystemu = (key) => `k-${Object.keys(KATEGORIE).find((k) => (KATEGORIE[k].systemy || []).includes(key))}`;
-const radkySystemu = (game, klice) => klice.filter((key) => !SYSTEMY[key].kdy || SYSTEMY[key].kdy(game)).map((key) => ({ id: key, icon: SYSTEMY[key].icon, label: SYSTEMY[key].label, stav: SYSTEMY[key].stav(game) }));
-
+// Rozdělení aktivit na dlaždice. Co pro daný věk nedává smysl, se neukáže
+const AKTIVITY_SKUPINY = [
+  ['Pro radost', ['k-volno', 'k-tradice', 'cesty']],
+  ['Tělo a hlava', ['k-zdravi', 'klinika', 'zdravi', 'zivotniStyl', 'vizaz', 'plastika']],
+  ['Ty a okolí', ['dospivani', 'mazlicci', 'mesto', 'rod', 'stari', 'sbirka']],
+  ['Kariéra a zákon', ['politika', 'armada', 'slava', 'policie', 'soudy', 'podsveti']],
+];
+const vidiSystem = (g, s) => (!s.od || g.age >= s.od) && (!s.kdy || s.kdy(g));
+// Nejvýš tři věci, které teď opravdu spěchají
+const spechaTed = (g) => AKTIVITY_SKUPINY.flatMap(([, klice]) => klice).filter((key) => vidiSystem(g, SYSTEMY[key]) && SYSTEMY[key].pozor && SYSTEMY[key].pozor(g)).slice(0, 3);
 function LeisureView({ game, on }) {
   const krouzky = game.age >= 6 && game.age <= 17 && (
     <div key="krouzky">
@@ -14123,22 +15096,28 @@ function DoctorView({ game, on }) {
   );
 }
 
-function ActivitiesSheet({ game, onClose, on, zalozka }) {
+function ActivitiesSheet({ game, onClose, on, zalozka, onJinam }) {
   const [view, setView] = useState(zalozka || null);
-  const View = { zivotniStyl: LifestyleView, vizaz: BeautyView, policie: PoliceView, podsveti: UnderworldView, soudy: CourtView, cesty: TravelView, klinika: ClinicView, plastika: SurgeryView, zdravi: HealthView, mesto: CityView, rod: DynastyView, stari: SeniorView, politika: PoliticsView, armada: ArmyView, slava: FameView, mazlicci: PetsView, sbirka: ChallengeView }[view];
-  const kategorie = view && view.startsWith('k-') ? view.slice(2) : null;
+  const [dotaz, setDotaz] = useState('');
+  const View = { 'k-volno': LeisureView, 'k-tradice': TraditionView, 'k-zdravi': DoctorView, dospivani: GrowingView, zivotniStyl: LifestyleView, vizaz: BeautyView, policie: PoliceView, podsveti: UnderworldView, soudy: CourtView, cesty: TravelView, klinika: ClinicView, plastika: SurgeryView, zdravi: HealthView, mesto: CityView, rod: DynastyView, stari: SeniorView, politika: PoliticsView, armada: ArmyView, slava: FameView, mazlicci: PetsView, sbirka: ChallengeView }[view];
   if (game.vezeni) return <Dialog title="Vězení" onClose={onClose}><div className="px-5 pb-6"><PrisonView game={game} on={on} /></div></Dialog>;
-  const nazev = View ? { politika: 'Volby a politika', sbirka: 'Životní výzva', zdravi: 'Hlava a pojištění', soudy: 'Soudní spory', cesty: 'Cesty a cizina', mesto: 'Město a stěhování' }[view] || SYSTEMY[view].label : kategorie ? KATEGORIE[kategorie].label : 'Aktivity';
+  const polozka = (key) => ({ id: key, icon: SYSTEMY[key].icon, label: SYSTEMY[key].label, stav: SYSTEMY[key].stav(game), vyrazne: Boolean(SYSTEMY[key].pozor && SYSTEMY[key].pozor(game)) });
+  const specha = spechaTed(game);
+  const nazev = !view ? 'Aktivity' : { politika: 'Volby a politika', sbirka: 'Životní výzva', soudy: 'Soudní spory', cesty: 'Cesty a cizina', mesto: 'Město a stěhování', plastika: 'Plastická chirurgie' }[view] || SYSTEMY[view].label;
+  const otevri = (kam) => { const [okno, cil] = kam.split(':'); if (okno === 'aktivity') setView(cil); else onJinam(kam); };
   return (
-    <Dialog key={view || 'koren'} title={nazev} onClose={onClose} onBack={view ? () => setView(View ? kategorieSystemu(view) : null) : null}>
+    <Dialog key={view || 'koren'} title={nazev} onClose={onClose} onBack={view ? () => setView(null) : null}>
       <div className="px-5 pt-1 pb-6">
         {View && <View game={game} on={on} />}
-        {!view && aktualniSezona() && <ul className="list-none m-0 mb-2 p-0"><OfferRow title={`Právě teď: ${SEZONY[aktualniSezona()].label}`} detail={SEZONY[aktualniSezona()].text} blocker={sezonaBlocker(game, aktualniSezona())} action="Slavit" onClick={() => on.sezona(aktualniSezona())} /></ul>}
-        {!view && <Rozcestnik onOpen={(key) => setView(`k-${key}`)} polozky={Object.entries(KATEGORIE).map(([id, k]) => ({ id, icon: k.icon, label: k.label, stav: k.stav(game), vyrazne: Boolean(k.pozor && k.pozor(game)) }))} />}
-        {kategorie === 'volno' && <LeisureView game={game} on={on} />}
-        {kategorie === 'tradice' && <TraditionView game={game} on={on} />}
-        {kategorie === 'zdravi' && <DoctorView game={game} on={on} />}
-        {kategorie && KATEGORIE[kategorie].systemy && <Rozcestnik polozky={radkySystemu(game, KATEGORIE[kategorie].systemy)} onOpen={setView} />}
+        {!view && <Hledani game={game} dotaz={dotaz} onDotaz={setDotaz} onOpen={otevri} />}
+        {!view && dotaz.trim().length < 2 && (
+          <div>
+            {aktualniSezona() && !sezonaBlocker(game, aktualniSezona()) && <ul className="list-none m-0 mt-1 p-0"><OfferRow title={`Právě teď: ${SEZONY[aktualniSezona()].label}`} detail={SEZONY[aktualniSezona()].text} action="Slavit" onClick={() => on.sezona(aktualniSezona())} /></ul>}
+            {specha.length > 0 && <div className="mt-2"><Rozcestnik polozky={specha.map(polozka)} onOpen={setView} /></div>}
+            <SkupinyDlazdic skupiny={AKTIVITY_SKUPINY.map(([nadpis, klice]) => [nadpis, klice.filter((key) => vidiSystem(game, SYSTEMY[key])).map(polozka)])} onOpen={setView} />
+            {game.age < 18 && <p className="m-0 mt-4 text-sm text-zinc-400">S věkem tu přibudou další dlaždice.</p>}
+          </div>
+        )}
       </div>
     </Dialog>
   );
@@ -14222,23 +15201,29 @@ function Graveyard({ game, rekord, onRestart, onContinue, onToast }) {
 
 function MenuSheet({ onFiltr, onClose, onSave, onOverview, onReset, onTree, onCollection, nastaveni, onNastaveni }) {
   const [confirming, setConfirming] = useState(false);
-  return (
-    <Dialog title="Menu" onClose={onClose}>
-      <div className="px-5 pt-2 pb-6 flex flex-col gap-2">
-        <div className="grid grid-cols-2 gap-2">
-          <PrimaryButton tone="vedlejsi" onClick={onOverview}><ScrollText size={20} aria-hidden="true" />Přehled</PrimaryButton>
-          <PrimaryButton tone="vedlejsi" onClick={onFiltr}><ListFilter size={20} aria-hidden="true" />Filtr</PrimaryButton>
-          <PrimaryButton tone="vedlejsi" onClick={onTree}><Network size={20} aria-hidden="true" />Rodokmen</PrimaryButton>
-          <PrimaryButton tone="vedlejsi" onClick={onCollection}><Trophy size={20} aria-hidden="true" />Sbírka</PrimaryButton>
-        </div>
-        <div className="px-2">
-          <Toggle label="Velké chvíle" icon={PartyPopper} value={nastaveni.chvile} onChange={(chvile) => onNastaveni({ ...nastaveni, chvile })} />
-          <Toggle label="Vnitřní hlas s nápady" icon={Brain} value={nastaveni.hlas} onChange={(hlas) => onNastaveni({ ...nastaveni, hlas })} />
+  const [view, setView] = useState(null);
+  if (view) {
+    return (
+      <Dialog key="nastaveni" title="Nastavení" onClose={onClose} onBack={() => setView(null)}>
+        <div className="px-5 pt-1 pb-6">
+          <Toggle label="Velké chvíle" detail="Okna u důležitých událostí" icon={PartyPopper} value={nastaveni.chvile} onChange={(chvile) => onNastaveni({ ...nastaveni, chvile })} />
+          <Toggle label="Vnitřní hlas" detail="Nápady, co dělat dál" icon={Brain} value={nastaveni.hlas} onChange={(hlas) => onNastaveni({ ...nastaveni, hlas })} />
           <Toggle label="Hvězdičky pro vlastní zkratky" icon={Star} value={nastaveni.hvezdy} onChange={(hvezdy) => onNastaveni({ ...nastaveni, hvezdy })} />
+          <Toggle label="Rady průvodce" icon={Lightbulb} value={nastaveni.rady} onChange={(rady) => onNastaveni({ ...nastaveni, rady, videno: rady ? [] : nastaveni.videno })} />
           <Toggle label="Zvuky a melodie" icon={Volume2} value={nastaveni.zvuk} onChange={(zvuk) => onNastaveni({ ...nastaveni, zvuk })} />
           {Boolean(navigator.vibrate) && <Toggle label="Vibrace" icon={Vibrate} value={nastaveni.vibrace} onChange={(vibrace) => onNastaveni({ ...nastaveni, vibrace })} />}
-          <Toggle label="Rady průvodce" icon={Lightbulb} value={nastaveni.rady} onChange={(rady) => onNastaveni({ ...nastaveni, rady, videno: rady ? [] : nastaveni.videno })} />
         </div>
+      </Dialog>
+    );
+  }
+  const polozky = [
+    { id: 'prehled', icon: ScrollText, label: 'Přehled života', jit: onOverview }, { id: 'rodokmen', icon: Network, label: 'Rodokmen', jit: onTree }, { id: 'sbirka', icon: Trophy, label: 'Sbírka', jit: onCollection },
+    { id: 'filtr', icon: ListFilter, label: 'Filtr deníku', jit: onFiltr }, { id: 'nastaveni', icon: Settings, label: 'Nastavení', jit: () => setView('nastaveni') }, { id: 'ulozit', icon: Download, label: 'Uložit hru', jit: onSave },
+  ];
+  return (
+    <Dialog key="menu" title="Menu" onClose={onClose}>
+      <div className="px-5 pt-1 pb-6 flex flex-col gap-4">
+        <Dlazdice polozky={polozky} onOpen={(id) => polozky.find((x) => x.id === id).jit()} />
         {confirming ? (
           <div className="rounded-2xl p-4" style={{ background: COLORS.plocha2 }}>
             <p className="m-0 mb-3 font-medium">Současný život se nenávratně smaže, sbírka zůstane. Začít znovu?</p>
@@ -14250,7 +15235,7 @@ function MenuSheet({ onFiltr, onClose, onSave, onOverview, onReset, onTree, onCo
         ) : (
           <PrimaryButton tone="nebezpeci" onClick={() => setConfirming(true)}><RotateCcw size={20} aria-hidden="true" />Nový život</PrimaryButton>
         )}
-        <button type="button" onClick={onSave} className="zb-press text-sm text-zinc-400" style={{ minHeight: 44 }}>Hra se ukládá sama. Uložit ručně</button>
+        <p className="m-0 text-center text-sm text-zinc-400">Hra se ukládá sama.</p>
       </div>
     </Dialog>
   );
@@ -14260,9 +15245,15 @@ function OverviewSheet({ game, onClose }) {
   return (
     <Dialog title="Přehled života" onClose={onClose}>
       <div className="px-5 pb-6">
-        <InfoRow label="Jméno">{fullName(game)}</InfoRow>
-        <InfoRow label="Věk">{yearsLabel(game.age)}</InfoRow>
-        <InfoRow label="Práce">{game.job ? jobTitle(game) : game.pension ? 'V důchodu' : 'Bez práce'}</InfoRow>
+        <div className="flex items-center gap-5 mb-2">
+          <Postava gender={game.gender} age={game.age} look={game.look} mood={game.stats.stesti} vyska={230} telo={game.vizaz.postava} prace={game.job ? game.job.id : null} vezen={Boolean(game.vezeni)} dead={Boolean(game.dead)} vzhled={vzhledPostavy(game)} />
+          <div className="flex-1 min-w-0">
+            <p className="m-0 text-xl font-semibold leading-tight break-words">{fullName(game)}</p>
+            <p className="m-0 mt-1 text-base text-zinc-400">{yearsLabel(game.age)}</p>
+            <p className="m-0 mt-3 text-base">{game.job ? jobTitle(game) : game.pension ? 'V důchodu' : game.age < 15 ? 'Dětství v plném proudu' : 'Bez práce'}</p>
+            {vPuberte(game) && game.dospivani.styl && <p className="m-0 mt-1 text-base text-zinc-400">Parta: {PARTY_STYLY[game.dospivani.styl].label.toLowerCase()}</p>}
+          </div>
+        </div>
         <InfoRow label="Rodné město">{game.rodneMesto || game.city.name}</InfoRow>
         {game.rodneMesto && <InfoRow label="Bydliště">{game.city.name}</InfoRow>}
         {game.scenar && <InfoRow label="Scénář">{SCENARE[game.scenar.id].label}: {game.scenarStav === 'splneno' ? 'splněno' : game.scenarStav ? 'nevyšel' : SCENARE[game.scenar.id].cil}</InfoRow>}
@@ -14550,19 +15541,23 @@ function InvestTab({ game, on }) {
 }
 
 const SYSTEMY = {
-  zivotniStyl: { label: 'Životní styl', icon: Clover, stav: (g) => `Jídlo: ${stylVolba(g, 'strava').label.toLowerCase()}` },
+  'k-volno': { label: 'Volný čas', icon: Dumbbell, stav: () => 'Sport, knihy, kino, výlety' },
+  'k-tradice': { label: 'Tradice a loterie', icon: PartyPopper, stav: () => 'Svátky, houby, gril, los' },
+  'k-zdravi': { label: 'Lékař', icon: Activity, stav: (g) => (g.nemoci.length ? ILLNESSES[nejhorsiNemoc(g)].label : g.yearly.lekar.includes('prohlidka') ? 'Letos po prohlídce' : 'Prohlídka a léky'), pozor: (g) => g.nemoci.length > 0 },
+  dospivani: { label: 'Dospívání', icon: Flame, kdy: vPuberte, stav: (g) => (g.dospivani.styl ? PARTY_STYLY[g.dospivani.styl].label : 'Zatím bez party'), pozor: (g) => !g.dospivani.styl },
+  zivotniStyl: { label: 'Životní styl', icon: Clover, od: 12, stav: (g) => `Jídlo: ${stylVolba(g, 'strava').label.toLowerCase()}` },
   vizaz: { label: 'Vizáž', icon: Sparkles, stav: (g) => `Upravenost ${prumerVizaze(g)} %` },
-  policie: { label: 'Policie', icon: Siren, stav: (g) => (jePolicista(g) ? `${g.policie.vyreseno} vyřešených` : g.policie.vysetrovani ? 'Vyšetřují tě' : g.policie.podezreni >= 15 ? `Podezření ${g.policie.podezreni} %` : g.flags.includes('trestany') ? 'Máš záznam' : 'Čistý štít') },
-  politika: { label: 'Volby', icon: Vote, stav: (g) => (g.politika.funkce ? nazevFunkce(g) : volbyLetos(rok(g)).length && g.age >= 18 ? 'Letos se volí' : `Rok ${rok(g)}`) },
-  armada: { label: 'Armáda', icon: Shield, stav: (g) => (jeVojak(g) ? jobTitle(g) : g.armada.zaloha ? 'Aktivní záloha' : 'Civil') },
-  slava: { label: 'Sláva', icon: Mic, stav: (g) => (g.slava.obor ? `Popularita ${g.slava.popularita} %` : 'Zatím v utajení') },
+  policie: { label: 'Policie', icon: Siren, od: 12, pozor: (g) => Boolean(g.policie.vysetrovani), stav: (g) => (jePolicista(g) ? `${g.policie.vyreseno} vyřešených` : g.policie.vysetrovani ? 'Vyšetřují tě' : g.policie.podezreni >= 15 ? `Podezření ${g.policie.podezreni} %` : g.flags.includes('trestany') ? 'Máš záznam' : 'Čistý štít') },
+  politika: { label: 'Volby', icon: Vote, od: 16, pozor: (g) => g.age >= 18 && volbyLetos(rok(g)).some((typ) => !g.politika.hlasy[typ]), stav: (g) => (g.politika.funkce ? nazevFunkce(g) : volbyLetos(rok(g)).length && g.age >= 18 ? 'Letos se volí' : `Rok ${rok(g)}`) },
+  armada: { label: 'Armáda', icon: Shield, od: 16, stav: (g) => (jeVojak(g) ? jobTitle(g) : g.armada.zaloha ? 'Aktivní záloha' : 'Civil') },
+  slava: { label: 'Sláva', icon: Mic, od: 10, stav: (g) => (g.slava.obor ? `Popularita ${g.slava.popularita} %` : 'Zatím v utajení') },
   mazlicci: { label: 'Mazlíčci', icon: PawPrint, stav: (g) => (g.mazlicci.length ? g.mazlicci.map((m) => m.jmeno).join(', ') : 'Doma ticho') },
-  podsveti: { label: 'Podsvětí', icon: Skull, stav: (g) => (g.gang ? gangTitul(g) : 'Čisté ruce') },
-  soudy: { label: 'Soudy', icon: Scale, stav: (g) => (g.spor ? SPORY[g.spor.typ].label : 'Žádný spor') },
+  podsveti: { label: 'Podsvětí', icon: Skull, od: 12, stav: (g) => (g.gang ? gangTitul(g) : 'Čisté ruce') },
+  soudy: { label: 'Soudy', icon: Gavel, od: 18, pozor: (g) => Boolean(g.spor), stav: (g) => (g.spor ? SPORY[g.spor.typ].label : 'Žádný spor') },
   cesty: { label: 'Cesty', icon: Plane, stav: (g) => (g.cizina ? ZEME[g.cizina.zeme].mesto : `${g.procestovano.length} ${g.procestovano.length === 1 ? 'razítko' : g.procestovano.length > 1 && g.procestovano.length < 5 ? 'razítka' : 'razítek'} v pasu`) },
-  klinika: { label: 'Klinika', icon: HeartPulse, stav: (g) => (g.nemoci.length ? `Léčba v zařízení: ${LECBA[g.klinika.kde].label.toLowerCase()}` : 'Vyšetření, zákroky, dárcovství') },
-  plastika: { label: 'Plastická chirurgie', icon: Sparkles, stav: (g) => (g.plastiky.length ? `${g.plastiky.length}krát pod nožem` : 'Nos, víčka, vlasy, lifting') },
-  zdravi: { label: 'Hlava a pojištění', icon: Brain, stav: (g) => (Math.max(g.zavislost.alkohol, g.zavislost.automaty) >= 45 ? 'Potřebuješ pomoc' : maPojisteni(g, 'zivotni') || maPojisteni(g, 'zdravotni') ? 'Pojištění platí' : 'Terapie a pojištění') },
+  klinika: { label: 'Klinika', icon: HeartPulse, od: 12, stav: (g) => (g.nemoci.length ? `Léčba v zařízení: ${LECBA[g.klinika.kde].label.toLowerCase()}` : 'Vyšetření, zákroky, dárcovství') },
+  plastika: { label: 'Plastika', icon: Smile, od: 18, stav: (g) => (g.plastiky.length ? `${g.plastiky.length}krát pod nožem` : 'Nos, víčka, vlasy, lifting') },
+  zdravi: { label: 'Hlava a pojištění', icon: Brain, od: 12, pozor: (g) => Math.max(g.zavislost.alkohol, g.zavislost.automaty) >= 45 || g.vyhoreni >= 60, stav: (g) => (Math.max(g.zavislost.alkohol, g.zavislost.automaty) >= 45 ? 'Potřebuješ pomoc' : maPojisteni(g, 'zivotni') || maPojisteni(g, 'zdravotni') ? 'Pojištění platí' : 'Terapie a pojištění') },
   mesto: { label: 'Město', icon: MapIcon, stav: (g) => `${g.city.name}, ${mesto(g).label.toLowerCase()}` },
   rod: { label: 'Rod', icon: Castle, stav: (g) => `Pověst ${g.rod.povest} %` },
   stari: { label: 'Stáří a závěť', icon: Hourglass, kdy: (g) => g.age >= 50, stav: (g) => (vDomove(g) ? 'Bydlíš v domově' : g.zavet ? 'Závěť sepsaná' : 'Bez závěti') },
@@ -15654,7 +16649,7 @@ function CharacterEditor({ candidate, onChange, onClose }) {
   return (
     <Dialog title="Tvoje postava" onClose={onClose}>
       <div className="px-5 pb-6">
-        <div className="flex justify-center gap-2 mb-4">{[1, 9, 25, 75].map((age) => <Avatar key={age} gender={candidate.gender} age={age} look={candidate.look} mood={85} size={74} />)}</div>
+        <div className="flex justify-center gap-2 mb-4">{[7, 15, 28, 75].map((age) => <Postava key={age} gender={candidate.gender} age={age} look={candidate.look} mood={85} vyska={{ 7: 104, 15: 138, 28: 150, 75: 142 }[age]} />)}</div>
         <Tabs tabs={[['f', 'Holka'], ['m', 'Kluk']]} value={candidate.gender} onChange={(gender) => zmen({ gender })} />
         <div className="grid grid-cols-2 gap-3">
           <label className="block text-sm text-zinc-400">Jméno<input type="text" value={candidate.firstName} maxLength={20} autoComplete="off" onChange={(e) => zmen({ firstName: e.target.value })} className="block w-full mt-1 rounded-xl px-3" style={pole} /></label>
@@ -15829,6 +16824,8 @@ export default function App() {
     breakUp: () => act(breakUp),
     vyznat: (id) => act((g) => vyznej(g, id)),
     vychova: (id, styl) => setGame(nastavVychovu(game, id, styl)),
+    puberta: (id, zmena) => setGame(nastavPubertu(game, id, zmena)),
+    pubertak: (id, key) => act((g) => resPubertaka(g, id, key)),
     dating: (key) => setGame(openDating(game, key)),
     askOut: (id) => act((g) => askOut(g, id)),
     bar: () => act(jdiDoBaru),
@@ -15866,6 +16863,10 @@ export default function App() {
     vybavit: (id, key) => act((g) => vybav(g, id, key)),
     doplnek: (key) => act((g) => kupDoplnek(g, key)),
     sellHome: (id) => act((g) => sellProperty(g, id)),
+    rozpocet: (zmena) => setGame(nastavRozpocet(game, zmena)),
+    pujcit: (key) => setGame(vezmiUver(game, key)),
+    doplatit: (id) => setGame(splatUver(game, id)),
+    mimoradna: (id) => setGame(mimoradnaSplatka(game, id)),
     investovat: (key, castka) => setGame(investuj(game, key, castka)),
     poridPasivni: (key) => act((g) => poridPasivni(g, key)),
     zrusPasivni: (key) => act((g) => zrusPasivni(g, key)),
@@ -15882,6 +16883,7 @@ export default function App() {
   const activities = {
     activity: (k) => krok({ t: 'aktivita', k }),
     krouzek: (k) => krok({ t: 'krouzek', k }),
+    partaStyl: (key) => setGame(zvolPartuStyl(game, key)),
     sezona: (klic) => act((g) => oslavSezonu(g, klic)),
     styl: (cast, key) => setGame(nastavStyl(game, cast, key)),
     ucesat: (kdo, zmena) => act((g) => ucesat(g, kdo, zmena)),
@@ -15939,7 +16941,7 @@ export default function App() {
             {okno === 'skola' && <SchoolSheet game={game} zalozka={zalozka} onClose={closeSheet} on={schoolAndWork} />}
             {okno === 'majetek' && <PropertySheet game={game} zalozka={zalozka} onClose={closeSheet} on={property} />}
             {okno === 'vztahy' && <RelationsSheet game={game} zalozka={zalozka} onClose={closeSheet} on={relations} />}
-            {okno === 'aktivity' && <ActivitiesSheet game={game} zalozka={zalozka} onClose={closeSheet} on={activities} />}
+            {okno === 'aktivity' && <ActivitiesSheet onJinam={setSheet} game={game} zalozka={zalozka} onClose={closeSheet} on={activities} />}
             {sheet === 'menu' && <MenuSheet onClose={closeSheet} onSave={manualSave} onOverview={() => setSheet('prehled')} onReset={restart} onTree={() => setSheet('rodokmen')} onCollection={() => setSheet('sbirka')} onFiltr={() => { setFiltr('vse'); setSheet(null); }} nastaveni={nastaveni} onNastaveni={zmenNastaveni} />}
             {sheet === 'rodokmen' && <FamilyTreeSheet game={game} onClose={closeSheet} />}
             {sheet === 'vlivy' && <StatsSheet game={game} onClose={closeSheet} onStyl={() => setSheet('aktivity:zivotniStyl')} />}
