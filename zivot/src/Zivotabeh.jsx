@@ -15248,20 +15248,21 @@ function Graveyard({ game, rekord, onRestart, onContinue, onToast }) {
   );
 }
 
-// Kopírování do schránky i tam, kde nové rozhraní prohlížeče není dostupné
+// Kopírování do schránky. Starší způsob jde první, funguje i ve vložené stránce
 async function zkopiruj(text) {
+  const pole = document.createElement('textarea');
+  pole.value = text;
+  pole.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+  document.body.appendChild(pole);
+  pole.select();
+  const hotovo = document.execCommand('copy');
+  pole.remove();
+  if (hotovo) return true;
   try {
     await navigator.clipboard.writeText(text);
     return true;
   } catch (error) {
-    const pole = document.createElement('textarea');
-    pole.value = text;
-    pole.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
-    document.body.appendChild(pole);
-    pole.select();
-    const hotovo = document.execCommand('copy');
-    pole.remove();
-    return hotovo;
+    return false;
   }
 }
 
@@ -15271,6 +15272,8 @@ function BackupSheet({ game, sbirka, onClose, onObnovit, onToast }) {
   const [text, setText] = useState('');
   const [chyba, setChyba] = useState(false);
   const soubor = useRef(null);
+  // Vložená stránka nesmí stahovat soubory, zbude v ní kopírování
+  const vlozena = window.top !== window;
   const over = (obsah) => {
     const zaloha = prectiZalohu(obsah);
     setChyba(!zaloha);
@@ -15292,7 +15295,7 @@ function BackupSheet({ game, sbirka, onClose, onObnovit, onToast }) {
     odkaz.click();
     setTimeout(() => URL.revokeObjectURL(odkaz.href), 10000);
   };
-  const kopirovat = async () => onToast(await zkopiruj(vytvorZalohu(game, sbirka)) ? 'Záloha je zkopírovaná.' : 'Kopírování se nepovedlo, zkus soubor.');
+  const kopirovat = async () => onToast(await zkopiruj(vytvorZalohu(game, sbirka)) ? 'Záloha je zkopírovaná.' : 'Kopírování se nepovedlo.');
   const vlozit = async () => {
     try {
       over(await navigator.clipboard.readText());
@@ -15318,8 +15321,8 @@ function BackupSheet({ game, sbirka, onClose, onObnovit, onToast }) {
     <Dialog key="zaloha" title="Záloha" onClose={onClose}>
       <div className="px-5 pt-1 pb-6 flex flex-col gap-2">
         <p className="m-0 mb-2 text-base text-zinc-400">Přenese život i sbírku na jiný telefon nebo počítač.</p>
-        {game && <PrimaryButton onClick={ulozSoubor}><Download size={20} aria-hidden="true" />Uložit do souboru</PrimaryButton>}
-        {game && <PrimaryButton tone="vedlejsi" onClick={kopirovat}>Zkopírovat zálohu</PrimaryButton>}
+        {game && !vlozena && <PrimaryButton onClick={ulozSoubor}><Download size={20} aria-hidden="true" />Uložit do souboru</PrimaryButton>}
+        {game && <PrimaryButton tone={vlozena ? 'hlavni' : 'vedlejsi'} onClick={kopirovat}>Zkopírovat zálohu</PrimaryButton>}
         <h3 className="m-0 mt-4 mb-1 text-lg font-semibold">Nahrát hru</h3>
         <input ref={soubor} type="file" accept=".txt,.json,text/plain,application/json" aria-label="Soubor se zálohou" className="hidden" onChange={async (e) => { const [file] = e.target.files; e.target.value = ''; if (file) over(await file.text()); }} />
         <div className="grid grid-cols-2 gap-2">

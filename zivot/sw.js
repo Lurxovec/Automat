@@ -1,4 +1,4 @@
-const CACHE = 'zivotabeh-84f9d46a4192';
+const CACHE = 'zivotabeh-d9cfb96015f1';
 const PISMO = 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap';
 const SOUBORY = ['./', './manifest.webmanifest', './ikony/ikona-180.png', './ikony/ikona-192.png', './ikony/ikona-512.png'];
 
