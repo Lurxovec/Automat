@@ -11206,7 +11206,15 @@ function uloz(key, value) {
 
 function loadGame() {
   try {
-    const data = JSON.parse(window.localStorage.getItem(SAVE_KEY));
+    return pripravHru(JSON.parse(window.localStorage.getItem(SAVE_KEY)));
+  } catch (error) {
+    return null;
+  }
+}
+
+// Doplní starší uložené hře nová pole, u nesmyslných dat vrátí null
+function pripravHru(data) {
+  try {
     if (!data || !data.stats || !Array.isArray(data.people) || !Array.isArray(data.log) || !data.school) return null;
     if (data.pending && !getEvent(data.pending.eventId)) data.pending = null;
     const nacteno = { ...NOVA_POLE(), flags: [], usedEvents: [], decisions: 0, dead: null, pending: null, ...data, yearly: { ...novyRok(), ...data.yearly }, kariera: data.kariera || (data.job && !JOBS[data.job.id].brigada ? data.job.id : null), version: SAVE_VERSION, loni: (data.loni || []).filter(znamyKrok), opakovani: [], people: data.people.map((p) => ({ ...p, rys: p.rys || pick(Object.keys(RYSY)) })), mazlicci: data.mazlicci || (data.flags && data.flags.includes('pes') ? [{ id: newId(), druh: 'pes', jmeno: 'Řízek', vek: 5, vztah: 75, zdravi: 85, rizek: true }] : []) };
@@ -11214,6 +11222,44 @@ function loadGame() {
   } catch (error) {
     return null;
   }
+}
+
+const druhHodnoty = (x) => (Array.isArray(x) ? 'pole' : x === null ? 'nic' : typeof x);
+
+// Text zálohy: rozehraný život i sbírka, aby šly přenést na jiné zařízení
+function vytvorZalohu(game, sbirka) {
+  return JSON.stringify({ hra: 'zivotabeh', verze: SAVE_VERSION, game, sbirka });
+}
+
+function prectiZalohu(text) {
+  try {
+    const zaloha = JSON.parse(text);
+    if (zaloha.hra !== 'zivotabeh' || !(zaloha.verze <= SAVE_VERSION)) return null;
+    const game = pripravHru(zaloha.game);
+    const vzor = createCharacter();
+    if (!game || Object.keys(vzor).some((k) => vzor[k] !== null && druhHodnoty(vzor[k]) !== druhHodnoty(game[k]))) return null;
+    if (Object.keys(vzor.stats).some((k) => !Number.isFinite(game.stats[k])) || !Number.isFinite(game.age) || !Number.isFinite(game.money)) return null;
+    return { game, sbirka: druhHodnoty(zaloha.sbirka) === 'object' ? zaloha.sbirka : PRAZDNA_SBIRKA() };
+  } catch (error) {
+    return null;
+  }
+}
+
+// Sbírky se sečtou tak, aby se nic získaného neztratilo
+function spojSbirky(moje, cizi) {
+  const vysledna = {};
+  Object.entries(PRAZDNA_SBIRKA()).forEach(([key, vychozi]) => {
+    if (typeof vychozi === 'number') {
+      vysledna[key] = Math.max(moje[key] || 0, Number(cizi[key]) || 0);
+      return;
+    }
+    const b = druhHodnoty(cizi[key]) === 'object' ? cizi[key] : {};
+    vysledna[key] = { ...b, ...moje[key] };
+    Object.keys(b).forEach((k) => {
+      if (typeof b[k] === 'number' && typeof vysledna[key][k] === 'number') vysledna[key][k] = Math.max(b[k], vysledna[key][k]);
+    });
+  });
+  return vysledna;
 }
 
 function saveGame(g) {
@@ -12403,7 +12449,10 @@ const GLOBAL_CSS = `
 .zb-hledat:focus-within { box-shadow: 0 0 0 2px #fafafa; }
 .zb-hledat input:focus-visible { outline: none !important; }
 
-  html, body, #root { height: 100%; margin: 0; background: ${COLORS.pozadi}; }
+  html, body, #root { height: 100%; margin: 0; background: ${COLORS.pozadi}; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+  /* Výřez, zaoblené rohy a spodní čára iPhonu */
+  .zb-app { box-sizing: border-box; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) max(0px, calc(env(safe-area-inset-bottom, 0px) - 10px)) env(safe-area-inset-left, 0px); touch-action: manipulation; }
+  .zb-app button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .zb-app { font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; color-scheme: dark; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
   .zb-app button:focus-visible, .zb-app main:focus-visible { outline: 2px solid ${COLORS.text}; outline-offset: 2px; }
   .zb-app main:focus-visible { outline-offset: -2px; }
@@ -15199,7 +15248,99 @@ function Graveyard({ game, rekord, onRestart, onContinue, onToast }) {
   );
 }
 
-function MenuSheet({ onFiltr, onClose, onSave, onOverview, onReset, onTree, onCollection, nastaveni, onNastaveni }) {
+// Kopírování do schránky i tam, kde nové rozhraní prohlížeče není dostupné
+async function zkopiruj(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (error) {
+    const pole = document.createElement('textarea');
+    pole.value = text;
+    pole.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+    document.body.appendChild(pole);
+    pole.select();
+    const hotovo = document.execCommand('copy');
+    pole.remove();
+    return hotovo;
+  }
+}
+
+function BackupSheet({ game, sbirka, onClose, onObnovit, onToast }) {
+  const [nahled, setNahled] = useState(null);
+  const [rucne, setRucne] = useState(false);
+  const [text, setText] = useState('');
+  const [chyba, setChyba] = useState(false);
+  const soubor = useRef(null);
+  const over = (obsah) => {
+    const zaloha = prectiZalohu(obsah);
+    setChyba(!zaloha);
+    setNahled(zaloha);
+  };
+  const ulozSoubor = async () => {
+    const file = new File([vytvorZalohu(game, sbirka)], `zivotabeh-${game.age}-let.txt`, { type: 'text/plain' });
+    if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    const odkaz = document.createElement('a');
+    odkaz.href = URL.createObjectURL(file);
+    odkaz.download = file.name;
+    odkaz.click();
+    setTimeout(() => URL.revokeObjectURL(odkaz.href), 10000);
+  };
+  const kopirovat = async () => onToast(await zkopiruj(vytvorZalohu(game, sbirka)) ? 'Záloha je zkopírovaná.' : 'Kopírování se nepovedlo, zkus soubor.');
+  const vlozit = async () => {
+    try {
+      over(await navigator.clipboard.readText());
+    } catch (error) {
+      setRucne(true);
+    }
+  };
+  if (nahled) {
+    return (
+      <Dialog key="nahled" title="Nahrát tuhle hru?" onClose={onClose} onBack={() => setNahled(null)}>
+        <div className="px-5 pt-1 pb-6">
+          <div className="flex items-center gap-4 mb-4">
+            <Avatar gender={nahled.game.gender} age={nahled.game.age} look={nahled.game.look} mood={nahled.game.stats.stesti} dead={Boolean(nahled.game.dead)} size={76} />
+            <p className="m-0 min-w-0"><span className="block text-xl font-semibold break-words">{fullName(nahled.game)}</span><span className="block text-base text-zinc-400">{yearsLabel(nahled.game.age)}, {formatKc(nahled.game.money)}</span></p>
+          </div>
+          {game && <p className="m-0 mb-4 text-base text-zinc-300">Nahradí současný život ({fullName(game)}, {yearsLabel(game.age)}). Sbírky se spojí.</p>}
+          <PrimaryButton onClick={() => onObnovit(nahled)}>Nahrát</PrimaryButton>
+        </div>
+      </Dialog>
+    );
+  }
+  return (
+    <Dialog key="zaloha" title="Záloha" onClose={onClose}>
+      <div className="px-5 pt-1 pb-6 flex flex-col gap-2">
+        <p className="m-0 mb-2 text-base text-zinc-400">Přenese život i sbírku na jiný telefon nebo počítač.</p>
+        {game && <PrimaryButton onClick={ulozSoubor}><Download size={20} aria-hidden="true" />Uložit do souboru</PrimaryButton>}
+        {game && <PrimaryButton tone="vedlejsi" onClick={kopirovat}>Zkopírovat zálohu</PrimaryButton>}
+        <h3 className="m-0 mt-4 mb-1 text-lg font-semibold">Nahrát hru</h3>
+        <input ref={soubor} type="file" accept=".txt,.json,text/plain,application/json" aria-label="Soubor se zálohou" className="hidden" onChange={async (e) => { const [file] = e.target.files; e.target.value = ''; if (file) over(await file.text()); }} />
+        <div className="grid grid-cols-2 gap-2">
+          <PrimaryButton tone="vedlejsi" onClick={() => soubor.current.click()}>Ze souboru</PrimaryButton>
+          <PrimaryButton tone="vedlejsi" onClick={vlozit}>Ze schránky</PrimaryButton>
+        </div>
+        {rucne && (
+          <div className="mt-2 flex flex-col gap-2">
+            <label className="block text-sm text-zinc-400">Sem vlož zkopírovanou zálohu
+              <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} autoComplete="off" spellCheck={false} className="block w-full mt-1 rounded-xl p-3" style={{ background: COLORS.pozadi, color: COLORS.text, border: `1px solid ${COLORS.linka}`, fontSize: 16, resize: 'none' }} />
+            </label>
+            <PrimaryButton onClick={() => over(text)}>Nahrát</PrimaryButton>
+          </div>
+        )}
+        {chyba && <p role="alert" className="m-0 mt-2 text-base" style={{ color: COLORS.cervena }}>Tohle není celá záloha Životaběhu.</p>}
+      </div>
+    </Dialog>
+  );
+}
+
+function MenuSheet({ onFiltr, onClose, onBackup, onOverview, onReset, onTree, onCollection, nastaveni, onNastaveni }) {
   const [confirming, setConfirming] = useState(false);
   const [view, setView] = useState(null);
   if (view) {
@@ -15218,7 +15359,7 @@ function MenuSheet({ onFiltr, onClose, onSave, onOverview, onReset, onTree, onCo
   }
   const polozky = [
     { id: 'prehled', icon: ScrollText, label: 'Přehled života', jit: onOverview }, { id: 'rodokmen', icon: Network, label: 'Rodokmen', jit: onTree }, { id: 'sbirka', icon: Trophy, label: 'Sbírka', jit: onCollection },
-    { id: 'filtr', icon: ListFilter, label: 'Filtr deníku', jit: onFiltr }, { id: 'nastaveni', icon: Settings, label: 'Nastavení', jit: () => setView('nastaveni') }, { id: 'ulozit', icon: Download, label: 'Uložit hru', jit: onSave },
+    { id: 'filtr', icon: ListFilter, label: 'Filtr deníku', jit: onFiltr }, { id: 'nastaveni', icon: Settings, label: 'Nastavení', jit: () => setView('nastaveni') }, { id: 'ulozit', icon: Download, label: 'Záloha', jit: onBackup },
   ];
   return (
     <Dialog key="menu" title="Menu" onClose={onClose}>
@@ -16671,7 +16812,7 @@ function CharacterEditor({ candidate, onChange, onClose }) {
   );
 }
 
-function StartScreen({ onStart, onCollection, denniRekord, sbirka }) {
+function StartScreen({ onStart, onCollection, onBackup, denniRekord, sbirka }) {
   const [obtiznost, setObtiznost] = useState('normalni');
   const [denni] = useState(() => denniPostava(dnesniDatum()));
   const [candidate, setCandidate] = useState(createCharacter);
@@ -16705,7 +16846,10 @@ function StartScreen({ onStart, onCollection, denniRekord, sbirka }) {
               <PrimaryButton tone="vedlejsi" onClick={() => setOkno('obtiznost')}><span><span className="block text-sm font-normal text-zinc-400">Obtížnost</span>{OBTIZNOSTI[obtiznost].label}</span></PrimaryButton>
             </div>
             <button type="button" onClick={() => setOkno('scenar')} className="zb-press flex items-center gap-3 w-full rounded-2xl px-4 py-3 text-left" style={{ background: COLORS.plocha2 }}><ScrollText size={20} aria-hidden="true" style={{ flex: 'none' }} /><span className="flex-1 min-w-0"><span className="block text-sm text-zinc-400">Scénář týdne</span><span className="block font-semibold leading-tight">{SCENARE[scenarTydne()].label}</span></span><ChevronRight size={18} aria-hidden="true" style={{ flex: 'none' }} /></button>
+            <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setOkno('vyzva')} className="zb-press text-sm text-zinc-400" style={{ minHeight: 44 }}>{vyzva ? `Výzva: ${VYZVY[vyzva].label}` : 'Přidat životní výzvu'}</button>
+            <button type="button" onClick={onBackup} className="zb-press text-sm text-zinc-400" style={{ minHeight: 44 }}>Nahrát uloženou hru</button>
+            </div>
           </div>
         </div>
       </div>
@@ -16780,7 +16924,14 @@ export default function App() {
   const radaPrectena = (id) => zmenNastaveni({ ...nastaveni, videno: [...new Set([...nastaveni.videno, ...PRUVODCE.slice(0, PRUVODCE.findIndex((x) => x.id === id) + 1).filter((x) => x.kdy(game)).map((x) => x.id)])] });
   const zestarni = () => { setSheet(null); setGame(ageUp(game), 'rok'); };
   const restart = () => { clearSave(); setSheet(null); setGameState(null); };
-  const manualSave = () => { showToast(saveGame(game) ? 'Hra je uložená.' : 'Prohlížeč nedovolil hru uložit.'); setSheet(null); };
+  const obnovit = (zaloha) => {
+    const spojena = spojSbirky(sbirka, zaloha.sbirka);
+    setSbirka(spojena);
+    uloz(COLLECTION_KEY, spojena);
+    setGameState(zaloha.game);
+    setSheet(null);
+    showToast('Hra je nahraná.');
+  };
   const prijmout = (key, zaklad = game) => {
     setGame(prijmiNapad(zaklad, key));
     setSheet(NAPADY[key].okno || null);
@@ -16926,8 +17077,8 @@ export default function App() {
     <Oblibene.Provider value={oblibenost}>
     <div className="zb-app flex justify-center h-screen" style={{ height: '100dvh', background: COLORS.pozadi, color: COLORS.text }}>
       <style>{GLOBAL_CSS}</style>
-      <div className="relative w-full h-full flex flex-col overflow-hidden" style={{ maxWidth: 480, boxShadow: `0 0 0 1px ${COLORS.linka}` }}>
-        {!game ? <StartScreen onStart={(g) => setGame(g, 'dobre')} onCollection={() => setSheet('sbirka')} denniRekord={sbirka.denni} sbirka={sbirka} /> : (
+      <div className="relative w-full h-full flex flex-col overflow-hidden" style={{ maxWidth: 480, boxShadow: `1px 0 ${COLORS.linka}, -1px 0 ${COLORS.linka}` }}>
+        {!game ? <StartScreen onStart={(g) => setGame(g, 'dobre')} onCollection={() => setSheet('sbirka')} onBackup={() => setSheet('zaloha')} denniRekord={sbirka.denni} sbirka={sbirka} /> : (
           <>
             <Header game={game} onMenu={() => setSheet('menu')} />
             <Upozorneni game={game} rada={rada} onSeen={radaPrectena} onDoctor={() => setSheet('aktivity:k-zdravi')} />
@@ -16942,7 +17093,7 @@ export default function App() {
             {okno === 'majetek' && <PropertySheet game={game} zalozka={zalozka} onClose={closeSheet} on={property} />}
             {okno === 'vztahy' && <RelationsSheet game={game} zalozka={zalozka} onClose={closeSheet} on={relations} />}
             {okno === 'aktivity' && <ActivitiesSheet onJinam={setSheet} game={game} zalozka={zalozka} onClose={closeSheet} on={activities} />}
-            {sheet === 'menu' && <MenuSheet onClose={closeSheet} onSave={manualSave} onOverview={() => setSheet('prehled')} onReset={restart} onTree={() => setSheet('rodokmen')} onCollection={() => setSheet('sbirka')} onFiltr={() => { setFiltr('vse'); setSheet(null); }} nastaveni={nastaveni} onNastaveni={zmenNastaveni} />}
+            {sheet === 'menu' && <MenuSheet onClose={closeSheet} onBackup={() => setSheet('zaloha')} onOverview={() => setSheet('prehled')} onReset={restart} onTree={() => setSheet('rodokmen')} onCollection={() => setSheet('sbirka')} onFiltr={() => { setFiltr('vse'); setSheet(null); }} nastaveni={nastaveni} onNastaveni={zmenNastaveni} />}
             {sheet === 'rodokmen' && <FamilyTreeSheet game={game} onClose={closeSheet} />}
             {sheet === 'vlivy' && <StatsSheet game={game} onClose={closeSheet} onStyl={() => setSheet('aktivity:zivotniStyl')} />}
             {sheet === 'prehled' && <OverviewSheet game={game} onClose={closeSheet} />}
@@ -16951,6 +17102,7 @@ export default function App() {
             {!sheet && !game.pending && game.dead && <Graveyard game={game} rekord={game.denni ? sbirka.denni[game.denni] : 0} onRestart={restart} onContinue={(id) => setGame(continueAsChild(game, id), 'dobre')} onToast={showToast} />}
           </>
         )}
+        {sheet === 'zaloha' && <BackupSheet game={game} sbirka={sbirka} onClose={closeSheet} onObnovit={obnovit} onToast={showToast} />}
         {sheet === 'sbirka' && <CollectionSheet sbirka={sbirka} onClose={closeSheet} />}
         {toast && <div key={toast.id} role="status" className="zb-up absolute left-4 right-4 z-30 rounded-2xl px-4 py-3 text-center text-base font-semibold" style={{ top: 16, background: COLORS.text, color: COLORS.pozadi }}>{toast.text}</div>}
       </div>

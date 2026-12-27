@@ -629,6 +629,24 @@ for (let i = 0; i < 40; i += 1) { const d = new Date(2026, 0, 5 + i * 7); assert
   assert.equal(G.continueAsChild({ ...g, zavet: { komu: 'rovne' } }, 'a').money <= 300000, true);
 }
 
+/* --- Záloha přenese celý život a nesmysly odmítne --- */
+{
+  let g = G.createCharacter();
+  for (let i = 0; i < 30 && !g.dead; i++) g = liveYear(G.ageUp(g));
+  const sbirka = { ...G.PRAZDNA_SBIRKA(), zivoty: 3, stuhy: { 'Magnát': 2 } };
+  const text = G.vytvorZalohu(g, sbirka);
+  const zpet = G.prectiZalohu(text);
+  assert.equal(zpet.game.age, g.age);
+  assert.equal(zpet.game.money, g.money);
+  assert.equal(zpet.game.people.length, g.people.length);
+  assert.deepEqual(zpet.sbirka, sbirka);
+  if (!g.dead) assert.ok(liveYear(G.ageUp(zpet.game)));
+  const s = JSON.parse(text);
+  for (const spatne of ['', 'ahoj', 'null', '{}', text.slice(0, -40), JSON.stringify({ ...s, hra: 'jina' }), JSON.stringify({ ...s, verze: 999 }), JSON.stringify({ ...s, game: { ...s.game, stats: {} } }), JSON.stringify({ ...s, game: { ...s.game, money: 'moc' } }), JSON.stringify({ ...s, game: { ...s.game, city: null } })]) assert.equal(G.prectiZalohu(spatne), null);
+  const spojena = G.spojSbirky({ ...G.PRAZDNA_SBIRKA(), zivoty: 1, stuhy: { 'Magnát': 1, 'Hvězda': 1 } }, sbirka);
+  assert.deepEqual([spojena.zivoty, spojena.stuhy], [3, { 'Magnát': 2, 'Hvězda': 1 }]);
+}
+
 /* --- Zopakování roku udělá totéž co loni --- */
 {
   let g = { ...G.createCharacter(), age: 30, money: 500000, education: 'maturita' };
