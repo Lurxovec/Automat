@@ -1,0 +1,14 @@
+[
+{"id": "hook", "scene": "intro", "text": "Patrick *Jane* tohle vyřešil za *vteřinu.*", "say": "Petrik Džejn tohle vyřešil za vteřinu.", "sfx": [["stamp", "vyřešil", 0.12], ["ticks", "vteřinu", 0]]},
+{"id": "hook2", "scene": "intro", "text": "Dokážeš to *i ty?*", "say": "Dokážeš to i ty?", "gap": 0.23},
+{"id": "theft", "scene": "necklace", "text": "Z vily *zmizel* rubínový *náhrdelník.*", "gap": 0.2, "sfx": [["sparkle", "zmizel", 0]]},
+{"id": "storm", "scene": "storm", "text": "O půlnoci uhodil *blesk* a v celém domě vypadl *proud.*", "gap": 0.2, "sfx": [["thunder", "blesk", 0], ["powerdown", "proud", 0]]},
+{"id": "dawn", "scene": "dawn", "text": "Elektřina naskočila *až ráno.*", "sfx": [["chime", "ráno", 0.1]]},
+{"id": "three", "scene": "lineup", "text": "*Tři podezřelí.*", "gap": 0.2, "sfx": [["stomps", "Tři", 0]]},
+{"id": "s1", "scene": "pianist", "text": "Klavírista celou noc hrál *potmě.*", "gap": 0.23, "sfx": [["pop", "hrál", -0.1], ["piano", "celou", 0]]},
+{"id": "s2", "scene": "butler", "text": "Komorník si četl *při svíčce.*", "sfx": [["pop", "četl", -0.1]]},
+{"id": "s3", "scene": "niece", "text": "Neteř si *ve dvě ráno* ohřála mléko v *mikrovlnce.*", "sfx": [["pop", "ohřála", -0.1], ["hum", "ohřála", 0]]},
+{"id": "lie", "scene": "lens", "text": "Jeden z nich *lže.*", "gap": 0.23},
+{"id": "knew", "scene": "knew", "text": "Patrick *Jane* to věděl *hned.*", "say": "Petrik Džejn to věděl hned.", "gap": 0.2, "sfx": [["ticks", "Patrick", 0.3], ["reveal", "hned", 0]]},
+{"id": "cta", "scene": "cta", "text": "A co ty? Napiš *1, 2,* nebo *3.*", "say": "A co ty? Napiš jedna, dva, nebo tři.", "gap": 0.17, "sfx": [["blips", "co", 0.2]]}
+]
