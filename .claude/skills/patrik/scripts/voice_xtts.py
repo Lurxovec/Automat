@@ -5,7 +5,7 @@ torch.set_num_threads(4)
 from TTS.tts.configs.xtts_config import XttsConfig
 from TTS.tts.models.xtts import Xtts
 from faster_whisper import WhisperModel
-TEMPO=float(os.environ.get('TEMPO','1.0')); MAXT=int(os.environ.get('MAXT','8')); JEN=[x for x in os.environ.get('JEN','').split(',') if x]
+TEMPO=float(os.environ.get('TEMPO','1.1')); MAXT=int(os.environ.get('MAXT','8')); JEN=[x for x in os.environ.get('JEN','').split(',') if x]
 c=XttsConfig(); c.load_json('xtts/config.json'); m=Xtts.init_from_config(c); m.load_checkpoint(c,checkpoint_dir='xtts',use_deepspeed=False); m.eval()
 g,s=torch.load(sys.argv[1],weights_only=True)
 W=WhisperModel('small',compute_type='int8',cpu_threads=4)

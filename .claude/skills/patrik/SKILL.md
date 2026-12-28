@@ -72,7 +72,7 @@ Výchozí hlas je v `hlas/patrik.pt` (otisk hlasu pro model XTTS-v2). Když soub
 - **Soubor nepatří do gitu:** repozitář je veřejný a otisk by si mohl vzít kdokoli. Proto ho `.gitignore` vynechává a je jen v balíčku `patrik.skill`. Když v čerstvém klonu chybí, požádej uživatele o ten balíček.
 - **Licence:** XTTS-v2 je pod Coqui Public Model License, jen pro nekomerční použití. Pro výdělečný účet je potřeba jiný model nebo nahrávka přímo od autora.
 - **Generování trvá několik minut**, takže `patrik.sh voice` pouštěj na pozadí. Každá věta má až 8 pokusů a vybere se ten, kterému přepis rozumí nejlíp. Věty se skóre pod 0.9 přegeneruj: `JEN=s1,s3 MAXT=16 patrik.sh voice $D`, nebo je přeformuluj. Velmi krátké věty (do 3 slov) modelu nejdou.
-- **Tempo:** uživatel chce svižný hlas. `TEMPO=1.1` zrychlí (Piper má výchozí 1.27). `HLAS=piper` vynutí záložní hlas.
+- **Tempo:** uživatel chce svižný hlas. Výchozí `TEMPO` je 1.1 (Piper 1.27), vyšší číslo zrychlí. `HLAS=piper` vynutí záložní hlas.
 - **Vlastní nahrávka:** rozděl ji na `vo_<id>.wav` (mono, 16 bit), zapiš délky do `durs.json` a spusť jen `timeline.py` a `audio.py`.
 
 ## Potíže
