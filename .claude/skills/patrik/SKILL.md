@@ -33,7 +33,7 @@ Výstup: MP4 1080×1920, 30 fps, 25–30 s, česky (pokud uživatel nechce jinak
 | Háček | `intro` | „Patrick Jane tohle vyřešil za vteřinu. Dokážeš to i ty?“ Štítek PŘÍPAD Č. N, razítko, stopky, přiblížení a otazník |
 | Čin | vlastní | Co zmizelo, předmět se rozplyne na daném slově |
 | Klíčový fakt | 1–2 vlastní | Fakt je vidět v obraze i ve štítku |
-| Řada | `lineup` | „Tři podezřelí.“ Siluety se postupně rozsvítí |
+| Řada | `lineup` | „Máme tři podezřelé.“ Siluety se postupně rozsvítí |
 | Alibi 1–3 | 3 vlastní | Každý ve svém prostředí, štítek PODEZŘELÝ/PODEZŘELÁ N a bublina s výpovědí |
 | Lež | `lens` | „Jeden z nich lže.“ Lupa přejíždí po tvářích |
 | Patrik ví | `knew` | Ťuká si na spánek, stopky, paprsky |
@@ -66,7 +66,14 @@ Každá scéna je `nazev(t,s,e)` (čas, začátek, konec) a vrací SVG řetězec
 
 ## Hlas
 
-Uživatel chtěl po první verzi rychlejší hlas, proto je výchozí `TEMPO=1.27`. Změna: `TEMPO=1.35 patrik.sh voice $D`, potom znovu `render`. Pošle-li vlastní nahrávku, rozděl ji na `vo_<id>.wav` (mono, 16 bit), zapiš délky do `durs.json` a spusť jen `timeline.py` a `audio.py`.
+Výchozí hlas je v `hlas/patrik.pt` (otisk hlasu pro model XTTS-v2). Když soubor chybí, použije se záložní počítačový hlas Piper.
+
+- **Čí je:** skutečný hlas autora instagramového účtu, který uživateli podle jeho slov dovolil použít ho z reelu do těchto videí. Používej ho jen pro videa Patrik, neříkej jím nic jménem toho člověka a do popisku videa navrhni uvést autora a že jde o AI hlas.
+- **Soubor nepatří do gitu:** repozitář je veřejný a otisk by si mohl vzít kdokoli. Proto ho `.gitignore` vynechává a je jen v balíčku `patrik.skill`. Když v čerstvém klonu chybí, požádej uživatele o ten balíček.
+- **Licence:** XTTS-v2 je pod Coqui Public Model License, jen pro nekomerční použití. Pro výdělečný účet je potřeba jiný model nebo nahrávka přímo od autora.
+- **Generování trvá několik minut**, takže `patrik.sh voice` pouštěj na pozadí. Každá věta má až 8 pokusů a vybere se ten, kterému přepis rozumí nejlíp. Věty se skóre pod 0.9 přegeneruj: `JEN=s1,s3 MAXT=16 patrik.sh voice $D`, nebo je přeformuluj. Velmi krátké věty (do 3 slov) modelu nejdou.
+- **Tempo:** uživatel chce svižný hlas. `TEMPO=1.1` zrychlí (Piper má výchozí 1.27). `HLAS=piper` vynutí záložní hlas.
+- **Vlastní nahrávka:** rozděl ji na `vo_<id>.wav` (mono, 16 bit), zapiš délky do `durs.json` a spusť jen `timeline.py` a `audio.py`.
 
 ## Potíže
 
